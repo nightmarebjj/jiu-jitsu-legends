@@ -1,0 +1,26 @@
+# Jiu-Jitsu Legends
+
+## Play
+
+Open `public/index.html` for Campaign and Sparring. Open the same file path you have used before if you want the browser to retain its saved worlds. Each browser and website address has its own local saves.
+
+To play online, install Node.js 22 or newer, open this folder, and run:
+
+```sh
+node server.mjs
+```
+
+Open <http://127.0.0.1:3095>. For two devices on the same trusted Wi-Fi, run `JJL_HOST=0.0.0.0 node server.mjs` and use the host computer’s local network address with port 3095 on both devices. To test two players on one device, open two tabs at the same address and select a different named world in each tab. Each world has its own online identity, friend code, friend list, and room invitations. For play over the internet, run the server on a host with a reachable HTTPS address.
+
+Named worlds stay on the device. The server stores online identities, friendships, pending invites, and waiting rooms in `data/players.json`. After a server restart, players in a waiting room need to ready up again. Live bouts and tournament results are session-only.
+
+## Online modes
+
+- **Waiting rooms.** Join by a five-digit code, accept a friend invite, or find a discoverable Quick Match room. All players must be ready. Touch, Keyboard & Mouse, and Mixed rules filter the input types reported by the browser.
+- **Quick Match.** An even group gets one match per player. Mutual opponent picks pair together, then the other players are paired randomly. A submission ends the bout and awards 20 points. Standings compare each player’s final points, then the elapsed time when they reached that score. Identical results share the place.
+- **Tournament.** Five-minute bouts use JJWL-style scoring: hold a scoring position for three seconds, submit to win immediately, or win by points. The last scorer wins a points tie. For a scoreless tie, the game uses recorded attempts and then a short first-score overtime if needed. The game omits penalties and out-of-bounds calls. Three players play round robin and are ranked by wins, submissions, points, then head-to-head. An exact three-way head-to-head cycle is a shared place. Larger groups play an elimination bracket with a watchable third-place bout before the final. Odd bracket rounds get one rotating bye. Between bouts, only the next scheduled players press **Next Match**. The results show the podium.
+- **Battle Again.** When all players opt in after results, the server opens a new room with a new code and clears Ready.
+
+## Checks
+
+Run `node --test --test-isolation=none test/*.test.mjs` to verify room, match, notice, and save rules.
