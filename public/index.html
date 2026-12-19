@@ -1211,27 +1211,31 @@ function smoothNetworkPositions(dt){
     const gap=Math.hypot(player.targetX-rival.targetX,player.targetY-rival.targetY);
     const canMove=live&&gap>57&&!player.ground&&!player.lock;
     const local=canMove&&!online.spectating&&player.id===online.id&&!paused&&elapsed<.35;
+    const direction=local?input():{x:0,y:0};
+    const strength=Math.hypot(direction.x,direction.y);
+    const moving=strength>.05;
+    const ux=moving?direction.x/strength:0;
+    const uy=moving?direction.y/strength:0;
     const predictionRoom=Math.max(0,(gap-57)/2);
-    const serverLead=canMove?Math.min(elapsed*210,38,predictionRoom):0;
+    const aligned=!local||moving&&player.input.x*ux+player.input.y*uy>0;
+    const serverLead=canMove&&aligned?Math.min(elapsed*210,38,predictionRoom):0;
     const targetX=Math.max(55,Math.min(845,player.targetX+player.input.x*serverLead));
     const targetY=Math.max(55,Math.min(445,player.targetY+player.input.y*serverLead));
-    const direction=local?input():{x:0,y:0};
-    const moving=Math.hypot(direction.x,direction.y)>.05;
+    const leash=moving?Math.min(42,Math.max(0,predictionRoom-serverLead)):0;
+    let errorX=player.x-targetX,errorY=player.y-targetY;
     if(moving){
-      const length=Math.max(1,Math.hypot(direction.x,direction.y));
-      player.x+=direction.x/length*210*dt;
-      player.y+=direction.y/length*210*dt;
+      const along=errorX*ux+errorY*uy;
+      const step=Math.min(210*dt*Math.min(1,strength),Math.max(0,leash-along));
+      errorX+=ux*step;
+      errorY+=uy*step;
       player.angle=Math.atan2(direction.y,direction.x);
     }
-    // Keep visual prediction inside the available gap and close to the server position.
-    const leash=moving?Math.min(42,Math.max(0,predictionRoom-serverLead)):0;
-    const errorX=player.x-targetX,errorY=player.y-targetY;
+    // Correct sideways drift without pulling the fighter against held input.
     const distance=Math.hypot(errorX,errorY);
-    if(distance>leash){
-      const correction=blend*(distance-leash)/distance;
-      player.x-=errorX*correction;
-      player.y-=errorY*correction;
-    }
+    const correction=distance>leash?blend*(distance-leash)/distance:0;
+    const backward=moving?Math.max(0,(errorX*ux+errorY*uy)*correction):0;
+    player.x=targetX+errorX*(1-correction)+ux*backward;
+    player.y=targetY+errorY*(1-correction)+uy*backward;
     player.x=Math.max(55,Math.min(845,player.x));
     player.y=Math.max(55,Math.min(445,player.y));
     if(!state.winner)player.fx=Math.max(0,player.serverFx-elapsed);
