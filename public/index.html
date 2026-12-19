@@ -1207,26 +1207,31 @@ function smoothNetworkPositions(dt){
   const elapsed=Math.max(0,(performance.now()-network.snapshotAt)/1000);
   const [first,second]=state.players;
   const live=state.phase==='fight'&&!state.winner&&!state.contest&&!state.finish;
+  const now=performance.now();
   for(const player of state.players){
     const rival=player===first?second:first;
-    const gap=Math.hypot(player.targetX-rival.targetX,player.targetY-rival.targetY);
-    const canMove=live&&gap>57&&!player.ground&&!player.lock;
+    const separationX=player.targetX-rival.targetX;
+    const separationY=player.targetY-rival.targetY;
+    const gap=Math.hypot(separationX,separationY);
+    const standing=live&&!player.ground&&!player.lock;
     const ownFighter=!online.spectating&&player.id===online.id;
-    const local=canMove&&ownFighter&&!paused;
+    const local=standing&&ownFighter&&!paused;
     const direction=local?input():{x:0,y:0};
     const strength=Math.hypot(direction.x,direction.y);
     const moving=strength>.05;
-    const now=performance.now();
     if(ownFighter&&!local)network.lastVisualDirection=null;
     if(moving)network.lastVisualDirection={x:direction.x/strength,y:direction.y/strength,at:now};
     const recent=local&&network.lastVisualDirection;
-    const intent=recent&&(moving||now-recent.at<220)?recent:null;
+    const serverMoving=Math.hypot(player.input.x,player.input.y)>.05;
+    const intent=recent&&(moving||now-recent.at<(serverMoving?420:220))?recent:null;
     const ux=intent?.x??0,uy=intent?.y??0;
+    // A retreat increases separation even when the authoritative fighters are touching.
+    const retreating=moving&&separationX*ux+separationY*uy>0;
     const predictionRoom=Math.max(0,(gap-57)/2);
-    const serverLead=canMove&&!ownFighter?Math.min(elapsed*210,38,predictionRoom):0;
+    const serverLead=standing&&!ownFighter?Math.min(elapsed*210,38,predictionRoom):0;
     const targetX=Math.max(55,Math.min(845,player.targetX+player.input.x*serverLead));
     const targetY=Math.max(55,Math.min(445,player.targetY+player.input.y*serverLead));
-    const leash=moving?Math.min(42,Math.max(0,predictionRoom-serverLead)):0;
+    const leash=retreating?63:moving?Math.min(42,predictionRoom):local?4:0;
     let errorX=player.x-targetX,errorY=player.y-targetY;
     if(moving){
       const along=errorX*ux+errorY*uy;
