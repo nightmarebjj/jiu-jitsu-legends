@@ -1202,20 +1202,38 @@ function applyNetworkState(snapshot,keepPlayers){
 }
 function smoothNetworkPositions(dt){
   if(!online||!state)return;
-  const blend=1-Math.exp(-Math.min(.08,dt)*22);
-  const elapsed=Math.min(.12,Math.max(0,(performance.now()-network.snapshotAt)/1000));
+  const blend=1-Math.exp(-Math.min(.08,dt)*18);
+  const elapsed=Math.max(0,(performance.now()-network.snapshotAt)/1000);
   const [first,second]=state.players;
-  const separate=Math.hypot(first.targetX-second.targetX,first.targetY-second.targetY)>57;
   const live=state.phase==='fight'&&!state.winner&&!state.contest&&!state.finish;
   for(const player of state.players){
-    const canMove=live&&separate&&!player.ground&&!player.lock;
-    // Smooth toward the server snapshot without advancing scores, timers, or tap totals locally.
-    const direction=canMove?player.input:{x:0,y:0};
-    const ahead=Math.min(.09,elapsed)*210;
-    const targetX=Math.max(55,Math.min(845,player.targetX+direction.x*ahead));
-    const targetY=Math.max(55,Math.min(445,player.targetY+direction.y*ahead));
-    player.x+=(targetX-player.x)*blend;
-    player.y+=(targetY-player.y)*blend;
+    const rival=player===first?second:first;
+    const gap=Math.hypot(player.targetX-rival.targetX,player.targetY-rival.targetY);
+    const canMove=live&&gap>57&&!player.ground&&!player.lock;
+    const local=canMove&&!online.spectating&&player.id===online.id&&!paused&&elapsed<.35;
+    const predictionRoom=Math.max(0,(gap-57)/2);
+    const serverLead=canMove?Math.min(elapsed*210,38,predictionRoom):0;
+    const targetX=Math.max(55,Math.min(845,player.targetX+player.input.x*serverLead));
+    const targetY=Math.max(55,Math.min(445,player.targetY+player.input.y*serverLead));
+    const direction=local?input():{x:0,y:0};
+    const moving=Math.hypot(direction.x,direction.y)>.05;
+    if(moving){
+      const length=Math.max(1,Math.hypot(direction.x,direction.y));
+      player.x+=direction.x/length*210*dt;
+      player.y+=direction.y/length*210*dt;
+      player.angle=Math.atan2(direction.y,direction.x);
+    }
+    // Keep visual prediction inside the available gap and close to the server position.
+    const leash=moving?Math.min(42,Math.max(0,predictionRoom-serverLead)):0;
+    const errorX=player.x-targetX,errorY=player.y-targetY;
+    const distance=Math.hypot(errorX,errorY);
+    if(distance>leash){
+      const correction=blend*(distance-leash)/distance;
+      player.x-=errorX*correction;
+      player.y-=errorY*correction;
+    }
+    player.x=Math.max(55,Math.min(845,player.x));
+    player.y=Math.max(55,Math.min(445,player.y));
     if(!state.winner)player.fx=Math.max(0,player.serverFx-elapsed);
   }
 }
