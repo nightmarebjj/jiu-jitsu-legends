@@ -916,10 +916,10 @@ if(state?.contest&&(e.code==='Space'||(versus&&e.key==='Enter'))){
   if(!e.repeat)tapFor(e.key==='Enter'?state.players[1]:me(),'keyboard');
   return;
 }
-if(versus&&e.key.startsWith('Arrow')){e.preventDefault();p2keys[map[e.key]]=true;return}if(versus&&!e.repeat){let i=['j','k','l','u','i','o','m',',','.','/'].indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();secondPlayerAct(i);return}}if(map[e.key]){e.preventDefault();keys[map[e.key]]=true}else if(!e.repeat&&!document.getElementById('controlEditor')){let slot=getControls().keys.indexOf(e.key.toLowerCase());if(slot>=0)act(slot,'keyboard')}});addEventListener('keyup',e=>{if(versus&&e.key.startsWith('Arrow'))p2keys[map[e.key]]=false;else if(map[e.key])keys[map[e.key]]=false});addEventListener('blur',()=>{keys={};p2keys={};joy={x:0,y:0}});let j=$('#joy');function joystick(e){let r=j.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width*.32),y=(e.clientY-r.top-r.height/2)/(r.width*.32),l=Math.max(1,Math.hypot(x,y));joy={x:x/l,y:y/l};$('#knob').style.transform=`translate(calc(-50% + ${joy.x*r.width*.24}px),calc(-50% + ${joy.y*r.width*.24}px))`}j.onpointerdown=e=>{j.setPointerCapture(e.pointerId);joystick(e)};j.onpointermove=e=>{if(j.hasPointerCapture(e.pointerId))joystick(e)};j.onpointerup=j.onpointercancel=j.onlostpointercapture=()=>{joy={x:0,y:0};$('#knob').style.transform='translate(-50%,-50%)'};document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=event=>{let slot=((online||versus)&&me()?me().loadout:profile.loadout).indexOf(+b.dataset.quick);if(online){onlineAction('quick',{move:+b.dataset.quick,source:event.pointerType||onlineControlSource()});return}if(slot>=0)act(slot);else if(playing&&!ending&&!paused&&me()&&R.quick(state,me(),+b.dataset.quick)){burst(me());soundFX(me().anim)}});
+if(versus&&e.key.startsWith('Arrow')){e.preventDefault();p2keys[map[e.key]]=true;return}if(versus&&!e.repeat){let i=['j','k','l','u','i','o','m',',','.','/'].indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();secondPlayerAct(i);return}}if(map[e.key]){e.preventDefault();if(!keys[map[e.key]]){keys[map[e.key]]=true;directionInputChanged()}}else if(!e.repeat&&!document.getElementById('controlEditor')){let slot=getControls().keys.indexOf(e.key.toLowerCase());if(slot>=0)act(slot,'keyboard')}});addEventListener('keyup',e=>{if(versus&&e.key.startsWith('Arrow'))p2keys[map[e.key]]=false;else if(map[e.key]){keys[map[e.key]]=false;directionInputChanged()}});addEventListener('blur',()=>{keys={};p2keys={};joy={x:0,y:0};directionInputChanged()});let j=$('#joy');function joystick(e){let r=j.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width*.32),y=(e.clientY-r.top-r.height/2)/(r.width*.32),l=Math.max(1,Math.hypot(x,y));joy={x:x/l,y:y/l};$('#knob').style.transform=`translate(calc(-50% + ${joy.x*r.width*.24}px),calc(-50% + ${joy.y*r.width*.24}px))`}j.onpointerdown=e=>{j.setPointerCapture(e.pointerId);joystick(e)};j.onpointermove=e=>{if(j.hasPointerCapture(e.pointerId))joystick(e)};j.onpointerup=j.onpointercancel=j.onlostpointercapture=()=>{joy={x:0,y:0};$('#knob').style.transform='translate(-50%,-50%)';directionInputChanged()};document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=event=>{let slot=((online||versus)&&me()?me().loadout:profile.loadout).indexOf(+b.dataset.quick);if(online){onlineAction('quick',{move:+b.dataset.quick,source:event.pointerType||onlineControlSource()});return}if(slot>=0)act(slot);else if(playing&&!ending&&!paused&&me()&&R.quick(state,me(),+b.dataset.quick)){burst(me());soundFX(me().anim)}});
 const network={
   enabled:false,token:null,worldId:null,connection:null,requests:new Set(),view:null,timer:null,requestNumber:0,applied:0,busy:false,
-  pending:[],roomOpen:false,enterNext:false,matchId:null,snapshotAt:0,screenSignature:'',
+  pending:[],roomOpen:false,enterNext:false,matchId:null,inputSequence:Date.now()*1000,snapshotAt:0,screenSignature:'',
   resultSignature:'',error:'',connectionError:'',optionSignature:'',session:0,
   friendPresence:new Map(),friendNotice:null,inviteSeenAt:new Map(),requestSeenAt:new Map()
 };
@@ -1139,12 +1139,7 @@ async function onlinePoll(session){
     if(!network.enabled||session!==network.session)return;
     const connected=playing&&online&&!online.spectating&&!ending;
     if(connected){
-      const direction=input();
-      const usingKeys=keys.l||keys.r||keys.u||keys.d;
-      const roomInput=network.view?.room?.inputMode;
-      const source=!direction.x&&!direction.y&&roomInput!=='mixed'&&roomInput
-        ?roomInput:usingKeys?'keyboard':onlineControlSource();
-      const entries=[{kind:'direction',source,x:direction.x,y:direction.y},...network.pending.splice(0,63)];
+      const entries=[directionEntry(),...network.pending.splice(0,63)];
       await networkRequest('input',{matchId:online.matchId,entries},true);
     }else await networkRequest('poll',{},true);
   }catch(error){
@@ -1162,6 +1157,21 @@ async function onlinePoll(session){
       }else planPoll(session,remaining);
     }
   }
+}
+function directionEntry(){
+  const direction=input();
+  const usingKeys=keys.l||keys.r||keys.u||keys.d;
+  const roomInput=network.view?.room?.inputMode;
+  const source=!direction.x&&!direction.y&&roomInput!=='mixed'&&roomInput
+    ?roomInput:usingKeys?'keyboard':onlineControlSource();
+  return {kind:'direction',source,x:direction.x,y:direction.y,sequence:++network.inputSequence};
+}
+function directionInputChanged(){
+  if(!network.enabled||!network.token||!playing||!online||online.spectating||ending)return;
+  const session=network.session;
+  networkRequest('input',{matchId:online.matchId,entries:[directionEntry()]},true).catch(error=>{
+    if(session===network.session)onlineStatus('Connection lost. Reconnecting… '+error.message,true);
+  });
 }
 function onlineAction(action,fields={}){
   if(['tap','move','quick'].includes(action)){
