@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { WebSocket, WebSocketServer } from 'ws';
 import { readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -47,7 +48,26 @@ function limitRegistration(address){
   if(!current||time-current.at>60_000){rates.set(address,{at:time,count:1});return;}
   if(++current.count>12)throw Object.assign(new Error('Try again in a minute.'),{status:429});
 }
+function streamMatch(res,token,connection){
+  const snapshot=()=>game.dispatch(token,{action:'poll',connection});
+  const current=snapshot();
+  if(current.room?.phase!=='playing'){
+    json(res,409,{error:'Wait for the match to start.'});
+    return;
+  }
+  res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-cache, no-transform','x-accel-buffering':'no'});
+  const write=view=>res.write('data: '+JSON.stringify({...view,serverSnapshotAt:Date.now()})+'\n\n');
+  write(current);
+  const updates=setInterval(()=>{
+    if(res.destroyed||res.writableNeedDrain)return;
+    const view=snapshot();
+    write(view);
+    if(view.room?.phase!=='playing')res.end();
+  },50);
+  res.once('close',()=>clearInterval(updates));
+}
 const server=createServer(async(req,res)=>{
+  const enteredAt=performance.now();
   try{
     const url=new URL(req.url,'http://localhost');
     if((req.method==='GET'||req.method==='HEAD')&&['/','/index.html','/Jiu-Jitsu-Legends.html'].includes(url.pathname)){
@@ -66,12 +86,61 @@ const server=createServer(async(req,res)=>{
       json(res,201,game.register(body.name));
     }else{
       const token=req.headers.authorization?.replace(/^Bearer /,'');
-      json(res,200,game.dispatch(token,body));
+      if(body?.action==='stream')streamMatch(res,token,body.connection);
+      else if(body?.action==='input'){
+        const view=game.dispatch(token,body,{includeView:body.noSnapshot!==true});
+        res.setHeader('server-timing','game;dur='+(performance.now()-enteredAt).toFixed(2));
+        if(view)json(res,200,{...view,serverSnapshotAt:Date.now()});
+        else res.writeHead(204,{'cache-control':'no-store'}).end();
+      }else{
+        const view=game.dispatch(token,body);
+        json(res,200,body?.action==='poll'?{...view,serverSnapshotAt:Date.now()}:view);
+      }
     }
   }catch(error){
     if(!error.status)console.error(error);
     if(!res.headersSent&&!res.destroyed)json(res,error.status||500,{error:error.status?error.message:'Online play is temporarily unavailable.'});
   }
+});
+const matchSockets=new WebSocketServer({noServer:true,maxPayload:4096});
+server.on('upgrade',(req,socket,head)=>{
+  if(req.url!=='/api/match-socket'){socket.destroy();return;}
+  matchSockets.handleUpgrade(req,socket,head,client=>matchSockets.emit('connection',client));
+});
+matchSockets.on('connection',client=>{
+  let token,connection,updates;
+  const authDeadline=setTimeout(()=>client.close(1008,'Sign in first'),2000);
+  const flush=()=>{
+    if(client.readyState!==WebSocket.OPEN||client.bufferedAmount>32768)return;
+    const view=game.dispatch(token,{action:'poll',connection});
+    client.send(JSON.stringify({...view,serverSnapshotAt:Date.now()}));
+    if(view.room?.phase!=='playing')client.close(1000,'Match ended');
+  };
+  client.on('error',()=>{});
+  client.on('close',()=>{
+    clearTimeout(authDeadline);
+    clearInterval(updates);
+  });
+  client.on('message',raw=>{
+    try{
+      const data=JSON.parse(raw.toString());
+      if(!token){
+        if(data.action!=='auth'||typeof data.token!=='string')throw Error('Sign in first');
+        const view=game.dispatch(data.token,{action:'poll',connection:data.connection});
+        if(view.room?.phase!=='playing')throw Error('Match unavailable');
+        token=data.token;
+        connection=data.connection;
+        clearTimeout(authDeadline);
+        updates=setInterval(flush,50);
+        flush();
+      }else if(data.action==='input'){
+        game.dispatch(token,{action:'input',connection,matchId:data.matchId,
+          directionSequence:data.directionSequence,entries:[data.direction]},{includeView:false});
+      }
+    }catch{
+      client.close(1008,'Match unavailable');
+    }
+  });
 });
 let tickAt=performance.now();
 const timer=setInterval(()=>{
