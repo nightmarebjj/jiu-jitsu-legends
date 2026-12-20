@@ -916,10 +916,10 @@ if(state?.contest&&(e.code==='Space'||(versus&&e.key==='Enter'))){
   if(!e.repeat)tapFor(e.key==='Enter'?state.players[1]:me(),'keyboard');
   return;
 }
-if(versus&&e.key.startsWith('Arrow')){e.preventDefault();p2keys[map[e.key]]=true;return}if(versus&&!e.repeat){let i=['j','k','l','u','i','o','m',',','.','/'].indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();secondPlayerAct(i);return}}if(map[e.key]){e.preventDefault();if(!keys[map[e.key]]){keys[map[e.key]]=true;directionInputChanged()}}else if(!e.repeat&&!document.getElementById('controlEditor')){let slot=getControls().keys.indexOf(e.key.toLowerCase());if(slot>=0)act(slot,'keyboard')}});addEventListener('keyup',e=>{if(versus&&e.key.startsWith('Arrow'))p2keys[map[e.key]]=false;else if(map[e.key]){keys[map[e.key]]=false;directionInputChanged()}});addEventListener('blur',()=>{keys={};p2keys={};joy={x:0,y:0};directionInputChanged()});let j=$('#joy');function joystick(e){let r=j.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width*.32),y=(e.clientY-r.top-r.height/2)/(r.width*.32),l=Math.max(1,Math.hypot(x,y));joy={x:x/l,y:y/l};$('#knob').style.transform=`translate(calc(-50% + ${joy.x*r.width*.24}px),calc(-50% + ${joy.y*r.width*.24}px))`}j.onpointerdown=e=>{j.setPointerCapture(e.pointerId);joystick(e)};j.onpointermove=e=>{if(j.hasPointerCapture(e.pointerId))joystick(e)};j.onpointerup=j.onpointercancel=j.onlostpointercapture=()=>{joy={x:0,y:0};$('#knob').style.transform='translate(-50%,-50%)';directionInputChanged()};document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=event=>{let slot=((online||versus)&&me()?me().loadout:profile.loadout).indexOf(+b.dataset.quick);if(online){onlineAction('quick',{move:+b.dataset.quick,source:event.pointerType||onlineControlSource()});return}if(slot>=0)act(slot);else if(playing&&!ending&&!paused&&me()&&R.quick(state,me(),+b.dataset.quick)){burst(me());soundFX(me().anim)}});
+if(versus&&e.key.startsWith('Arrow')){e.preventDefault();p2keys[map[e.key]]=true;return}if(versus&&!e.repeat){let i=['j','k','l','u','i','o','m',',','.','/'].indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();secondPlayerAct(i);return}}if(map[e.key]){e.preventDefault();const direction=map[e.key];if(!keys[direction]){keys[direction]=true;flushKeyboardMovement()}}else if(!e.repeat&&!document.getElementById('controlEditor')){let slot=getControls().keys.indexOf(e.key.toLowerCase());if(slot>=0)act(slot,'keyboard')}});addEventListener('keyup',e=>{if(versus&&e.key.startsWith('Arrow'))p2keys[map[e.key]]=false;else if(map[e.key]&&keys[map[e.key]]){keys[map[e.key]]=false;flushKeyboardMovement()}});addEventListener('blur',()=>{keys={};p2keys={};joy={x:0,y:0}});let j=$('#joy');function joystick(e){let r=j.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width*.32),y=(e.clientY-r.top-r.height/2)/(r.width*.32),l=Math.max(1,Math.hypot(x,y));joy={x:x/l,y:y/l};$('#knob').style.transform=`translate(calc(-50% + ${joy.x*r.width*.24}px),calc(-50% + ${joy.y*r.width*.24}px))`}j.onpointerdown=e=>{j.setPointerCapture(e.pointerId);joystick(e)};j.onpointermove=e=>{if(j.hasPointerCapture(e.pointerId))joystick(e)};j.onpointerup=j.onpointercancel=j.onlostpointercapture=()=>{joy={x:0,y:0};$('#knob').style.transform='translate(-50%,-50%)'};document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=event=>{let slot=((online||versus)&&me()?me().loadout:profile.loadout).indexOf(+b.dataset.quick);if(online){onlineAction('quick',{move:+b.dataset.quick,source:event.pointerType||onlineControlSource()});return}if(slot>=0)act(slot);else if(playing&&!ending&&!paused&&me()&&R.quick(state,me(),+b.dataset.quick)){burst(me());soundFX(me().anim)}});
 const network={
   enabled:false,token:null,worldId:null,connection:null,requests:new Set(),view:null,timer:null,requestNumber:0,applied:0,busy:false,
-  pending:[],roomOpen:false,enterNext:false,matchId:null,inputSequence:Date.now()*1000,snapshotAt:0,screenSignature:'',
+  pending:[],roomOpen:false,enterNext:false,matchId:null,snapshotAt:0,screenSignature:'',
   resultSignature:'',error:'',connectionError:'',optionSignature:'',session:0,
   friendPresence:new Map(),friendNotice:null,inviteSeenAt:new Map(),requestSeenAt:new Map()
 };
@@ -991,6 +991,11 @@ function stopNetworkPolling(){
   showInviteIndicators();
 }
 function leaveOnlineMatchView(){
+  closeMatchSocket();
+  stopLiveDirection();
+  stopLiveSnapshot();
+  network.liveCommandRequest=null;
+  closeMatchStream();
   playing=false;
   ending=false;
   state=null;
@@ -1025,6 +1030,11 @@ function storedWorldToken(id){
   try{return localStorage.getItem(worldTokenKey(id));}catch{return null;}
 }
 function disconnectWorldPresence(){
+  closeMatchSocket();
+  stopLiveDirection();
+  stopLiveSnapshot();
+  network.liveCommandRequest=null;
+  closeMatchStream();
   const {worldId,connection,token,requests}=network;
   network.enabled=false;
   network.session++;
@@ -1072,29 +1082,43 @@ async function enableWorldPresence(worldId){
   }
 }
 const liveSnapshotInterval=50;
+const movementReplyLimit=220;
 function planPoll(session,nextDelay){
   clearTimeout(network.timer);
   if(!network.enabled||session!==network.session)return;
   const live=playing&&online&&!ending;
   const delay=live?(nextDelay??liveSnapshotInterval):network.roomOpen||ending&&online?500:2400;
-  network.timer=setTimeout(()=>onlinePoll(session),network.pending.length?0:delay);
+  network.timer=setTimeout(()=>onlinePoll(session),network.pending.length&&!network.liveCommandRequest?0:delay);
 }
-function networkRequest(action,fields={},quiet=false){
+function networkRequest(action,fields={},quiet=false,signal){
   const requests=network.requests;
-  const task=performNetworkRequest(action,fields,quiet);
+  const task=performNetworkRequest(action,fields,quiet,signal);
   requests.add(task);
   task.then(()=>requests.delete(task),()=>requests.delete(task));
   return task;
 }
-async function performNetworkRequest(action,fields,quiet){
+async function performNetworkRequest(action,fields,quiet,signal){
   const sequence=++network.requestNumber;
   const {session,worldId,connection,token}=network;
   const headers={'content-type':'application/json'};
+  const timing=traceMatchMovement&&action==='input'?network.lastInputTiming??={}:null;
+  const sentAt=timing?performance.now():0;
+  if(timing){
+    timing.sendGap=timing.sentAt==null?0:sentAt-timing.sentAt;
+    timing.sentAt=sentAt;
+    timing.sentSequence=sequence;
+  }
   if(token&&action!=='register')headers.authorization='Bearer '+token;
   const response=await fetch('/api/online',{
     method:'POST',headers,cache:'no-store',body:JSON.stringify({action,...fields,connection}),
-    signal:AbortSignal.timeout(6500)
+    signal:signal??AbortSignal.timeout(6500)
   });
+  if(timing&&session===network.session&&sequence>(timing.replySequence??0)){
+    timing.replySequence=sequence;
+    timing.replyMs=performance.now()-sentAt;
+    timing.serverMs=Number(response.headers.get('server-timing')?.match(/game;dur=([\d.]+)/)?.[1]??0);
+  }
+  if(response.status===204)return;
   const data=await response.json().catch(()=>({error:'This site is not running the Jiu-Jitsu Legends game server.'}));
   if(!response.ok){
     if(response.status===401&&token){
@@ -1108,8 +1132,11 @@ async function performNetworkRequest(action,fields,quiet){
     localStorage.setItem(worldTokenKey(worldId),data.token);
     if(session===network.session)network.token=data.token;
   }else if(sequence>network.applied&&session===network.session){
+    if(data.serverSnapshotAt&&(data.serverSnapshotAt<(network.lastServerSnapshotAt??0)))return data;
+    if(data.serverSnapshotAt)network.lastServerSnapshotAt=data.serverSnapshotAt;
     network.applied=sequence;
     network.view=data;
+    if(traceMatchMovement&&timing)timing.appliedSequence=sequence;
     if(network.connectionError)onlineStatus('',true);
     recordFriendPresence(data.friends);
     applyNetworkView(data);
@@ -1128,20 +1155,194 @@ async function registerWorldIdentity(session){
   if(navigator.locks?.request)return navigator.locks.request('jjl-world-identity:'+worldId,join);
   return join();
 }
+function closeMatchStream(){
+  const stream=network.matchStream;
+  network.matchStream=null;
+  if(stream){
+    clearTimeout(stream.watchdog);
+    stream.controller.abort();
+  }
+}
+function useMatchPolling(){
+  closeMatchStream();
+  network.matchPolling=true;
+  clearTimeout(network.timer);
+  if(!network.busy)void onlinePoll(network.session);
+}
+async function openMatchStream(session){
+  if(network.matchStream||network.matchPolling)return;
+  const stream={controller:new AbortController(),ready:false,watchdog:null};
+  network.matchStream=stream;
+  const watch=()=>{
+    clearTimeout(stream.watchdog);
+    stream.watchdog=setTimeout(useMatchPolling,stream.ready?200:650);
+  };
+  watch();
+  try{
+    const response=await fetch('/api/online',{method:'POST',cache:'no-store',signal:stream.controller.signal,
+      headers:{'content-type':'application/json',authorization:'Bearer '+network.token},
+      body:JSON.stringify({action:'stream',connection:network.connection})});
+    if(!response.ok||!response.headers.get('content-type')?.includes('text/event-stream'))return;
+    const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let pending='';
+    for(;;){
+      const {value,done}=await reader.read();
+      if(done||session!==network.session||network.matchStream!==stream)break;
+      pending+=value;
+      let end;
+      while((end=pending.indexOf('\n\n'))>=0){
+        const event=pending.slice(0,end);
+        pending=pending.slice(end+2);
+        if(!event.startsWith('data: '))continue;
+        const data=JSON.parse(event.slice(6));
+        stream.ready=true;
+        watch();
+        network.view=data;
+        if(traceMatchMovement&&data.serverSnapshotAt){
+          const previous=stream.lastServerSnapshot;
+          stream.lastServerSnapshot=data.serverSnapshotAt;
+          if(previous)stream.serverTickGap=data.serverSnapshotAt-previous;
+        }
+        network.applied=network.requestNumber;
+        if(network.connectionError)onlineStatus('',true);
+        applyNetworkView(data);
+      }
+    }
+  }catch{
+    // Existing polling resumes when streaming is unavailable or stalls.
+  }finally{
+    if(network.matchStream===stream){
+      useMatchPolling();
+    }
+  }
+}
+function closeMatchSocket(){
+  const channel=network.matchSocket;
+  network.matchSocket=null;
+  if(!channel)return;
+  clearTimeout(channel.deadline);
+  channel.socket.close();
+}
+function openMatchSocket(session){
+  if(network.matchSocket||performance.now()<(network.socketRetryAt??0))return;
+  if(typeof WebSocket!=='function')return;
+  const url=new URL('/api/match-socket',location.href);
+  url.protocol=location.protocol==='https:'?'wss:':'ws:';
+  const socket=new WebSocket(url);
+  const channel={socket,ready:false};
+  network.matchSocket=channel;
+  const fallback=()=>{
+    if(network.matchSocket!==channel)return;
+    closeMatchSocket();
+    network.socketRetryAt=performance.now()+750;
+  };
+  channel.fallback=fallback;
+  channel.deadline=setTimeout(fallback,700);
+  socket.addEventListener('open',()=>{
+    if(network.matchSocket===channel)socket.send(JSON.stringify({action:'auth',token:network.token,connection:network.connection}));
+  });
+  socket.addEventListener('message',event=>{
+    if(network.matchSocket!==channel||session!==network.session)return;
+    const data=JSON.parse(event.data);
+    channel.ready=true;
+    clearTimeout(channel.deadline);
+    channel.lastMessageAt=performance.now();
+    channel.deadline=setTimeout(fallback,2500);
+    if(data.serverSnapshotAt<(network.lastServerSnapshotAt??0))return;
+    network.lastServerSnapshotAt=data.serverSnapshotAt;
+    network.applied=network.requestNumber;
+    network.view=data;
+    if(network.connectionError)onlineStatus('',true);
+    applyNetworkView(data);
+  });
+  socket.addEventListener('error',fallback);
+  socket.addEventListener('close',fallback);
+}
+function stopLiveDirection(){
+  const request=network.liveDirectionRequest;
+  network.liveDirectionRequest=null;
+  request?.controller.abort();
+}
+function sendLiveDirection(direction,source,streaming,now){
+  const key=source+':'+direction.x+','+direction.y;
+  const previous=network.liveDirectionRequest;
+  if(previous?.key===key&&previous.streaming===streaming&&now-previous.sentAt<movementReplyLimit)return;
+  stopLiveDirection();
+  const request={key,streaming,sentAt:now,controller:new AbortController()};
+  network.liveDirectionRequest=request;
+  const fields={matchId:online.matchId,entries:[{kind:'direction',source,x:direction.x,y:direction.y}],
+    directionSequence:network.requestNumber+1,noSnapshot:true};
+  void networkRequest('input',fields,true,request.controller.signal).catch(()=>{}).finally(()=>{
+    if(network.liveDirectionRequest===request)network.liveDirectionRequest=null;
+  });
+}
+function stopLiveSnapshot(){
+  const request=network.liveSnapshotRequest;
+  network.liveSnapshotRequest=null;
+  request?.controller.abort();
+}
+function requestLiveSnapshot(now){
+  const previous=network.liveSnapshotRequest;
+  if(previous&&now-previous.sentAt<350)return;
+  stopLiveSnapshot();
+  const request={sentAt:now,controller:new AbortController()};
+  network.liveSnapshotRequest=request;
+  void networkRequest('poll',{},true,request.controller.signal).catch(()=>{}).finally(()=>{
+    if(network.liveSnapshotRequest===request)network.liveSnapshotRequest=null;
+  });
+}
+function sendLiveCommands(){
+  if(network.liveCommandRequest||!network.pending.length)return;
+  const request=networkRequest('input',{matchId:online.matchId,entries:network.pending.splice(0,64),noSnapshot:true},true);
+  network.liveCommandRequest=request;
+  void request.catch(error=>{
+    if(network.liveCommandRequest===request)onlineStatus(error.message,true);
+  }).finally(()=>{
+    if(network.liveCommandRequest===request)network.liveCommandRequest=null;
+  });
+}
+function updateLiveMovement(channel,socketFresh,streaming,direction,source,now){
+  if(channel?.ready&&channel.socket.readyState===WebSocket.OPEN&&channel.socket.bufferedAmount<4096){
+    channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,
+      directionSequence:++network.requestNumber,direction:{kind:'direction',source,x:direction.x,y:direction.y}}));
+    stopLiveDirection();
+  }else{
+    sendLiveDirection(direction,source,streaming,now);
+  }
+  if(socketFresh||streaming)stopLiveSnapshot();
+  else requestLiveSnapshot(now);
+}
 async function onlinePoll(session){
   if(!network.enabled||session!==network.session)return;
   if(network.busy){planPoll(session);return;}
   network.busy=true;
   const startedAt=performance.now();
+  network.lastPollStartedAt=startedAt;
   let failed=false;
   try{
     if(!network.token)await registerWorldIdentity(session);
     if(!network.enabled||session!==network.session)return;
     const connected=playing&&online&&!online.spectating&&!ending;
     if(connected){
-      const entries=[directionEntry(),...network.pending.splice(0,63)];
-      await networkRequest('input',{matchId:online.matchId,entries},true);
-    }else await networkRequest('poll',{},true);
+      openMatchSocket(session);
+      const channel=network.matchSocket;
+      const socketFresh=channel?.ready&&startedAt-channel.lastMessageAt<=200;
+      if(!channel)void openMatchStream(session);
+      const streaming=!!network.matchStream?.ready;
+      const direction=input();
+      const usingKeys=keys.l||keys.r||keys.u||keys.d;
+      const roomInput=network.view?.room?.inputMode;
+      const source=!direction.x&&!direction.y&&roomInput!=='mixed'&&roomInput
+        ?roomInput:usingKeys?'keyboard':onlineControlSource();
+      updateLiveMovement(channel,socketFresh,streaming,direction,source,startedAt);
+      sendLiveCommands();
+    }else{
+      closeMatchSocket();
+      stopLiveDirection();
+      stopLiveSnapshot();
+      closeMatchStream();
+      await networkRequest('poll',{},true);
+    }
   }catch(error){
     failed=true;
     if(session===network.session){
@@ -1158,21 +1359,6 @@ async function onlinePoll(session){
     }
   }
 }
-function directionEntry(){
-  const direction=input();
-  const usingKeys=keys.l||keys.r||keys.u||keys.d;
-  const roomInput=network.view?.room?.inputMode;
-  const source=!direction.x&&!direction.y&&roomInput!=='mixed'&&roomInput
-    ?roomInput:usingKeys?'keyboard':onlineControlSource();
-  return {kind:'direction',source,x:direction.x,y:direction.y,sequence:++network.inputSequence};
-}
-function directionInputChanged(){
-  if(!network.enabled||!network.token||!playing||!online||online.spectating||ending)return;
-  const session=network.session;
-  networkRequest('input',{matchId:online.matchId,entries:[directionEntry()]},true).catch(error=>{
-    if(session===network.session)onlineStatus('Connection lost. Reconnecting… '+error.message,true);
-  });
-}
 function onlineAction(action,fields={}){
   if(['tap','move','quick'].includes(action)){
     if(!online||online.spectating||ending||network.pending.length>=64)return;
@@ -1188,6 +1374,15 @@ function onlineAction(action,fields={}){
 }
 function applyNetworkState(snapshot,keepPlayers){
   if(!keepPlayers||!state){
+    if(!network.matchStream?.ready)network.matchPolling=false;
+    network.socketRetryAt=0;
+    network.lastServerSnapshotAt=null;
+    stopLiveDirection();
+    stopLiveSnapshot();
+    network.liveCommandRequest=null;
+    network.lastInputTiming=null;
+    network.lastPollStartedAt=performance.now();
+    if(network.movementTrace)network.movementTrace.log.replaceChildren();
     network.lastVisualDirection=null;
     state={...snapshot,players:snapshot.players.map(player=>({...player,targetX:player.x,targetY:player.y}))};
   }else{
@@ -1197,7 +1392,8 @@ function applyNetworkState(snapshot,keepPlayers){
       const player=current.find(player=>player.id===incoming.id);
       if(!player)return {...incoming,targetX:incoming.x,targetY:incoming.y};
       const {x,y}=player;
-      Object.assign(player,incoming,{x,y,targetX:incoming.x,targetY:incoming.y});
+      const serverDx=incoming.x-player.targetX,serverDy=incoming.y-player.targetY;
+      Object.assign(player,incoming,{x,y,targetX:incoming.x,targetY:incoming.y,serverDx,serverDy});
       return player;
     });
   }
@@ -1211,10 +1407,63 @@ function applyNetworkState(snapshot,keepPlayers){
   }
   network.snapshotAt=performance.now();
 }
+function traceOnlineMovement(player,direction,now,elapsed,reason){
+  if(!network.movementTrace){
+    const panel=document.createElement('output');
+    panel.id='movementTrace';
+    panel.style.cssText='position:absolute;top:120px;left:8px;z-index:15;padding:6px;background:#08182a;color:white;font:12px monospace;white-space:pre;pointer-events:none';
+    const log=document.createElement('div');
+    log.id='movementTraceSamples';
+    log.hidden=true;
+    $('#match').append(panel,log);
+    network.movementTrace={panel,log,last:0};
+  }
+  const trace=network.movementTrace;
+  if(now-trace.last<80)return;
+  trace.last=now;
+  const point=(x,y)=>[Math.round(x*10)/10,Math.round(y*10)/10];
+  const timing=network.lastInputTiming;
+  const entry={
+    ms:Math.round(now),key:point(direction.x,direction.y),serverInput:point(player.input.x,player.input.y),
+    serverPosition:point(player.targetX,player.targetY),drawnPosition:point(player.x,player.y),
+    updateAge:Math.round(elapsed*1000),transport:network.matchSocket?.ready&&now-network.matchSocket.lastMessageAt<=200?'Socket':network.matchStream?.ready?'Stream':'Polling',
+    inFlight:network.requests.size,
+    sendGap:timing?Math.round(timing.sendGap):null,
+    replyMs:timing?.replyMs==null?null:Math.round(timing.replyMs),
+    serverMs:timing?.serverMs??null,
+    pendingUpdates:timing?timing.sentSequence-(timing.replySequence??timing.sentSequence):null,
+    lastAppliedInput:timing?.appliedSequence??null,
+    serverTickGap:network.matchStream?.serverTickGap??null,
+    rivalPosition:state.players.filter(fighter=>fighter!==player).map(fighter=>({server:point(fighter.targetX,fighter.targetY),drawn:point(fighter.x,fighter.y)}))[0],
+    reason
+  };
+  trace.log.append(document.createTextNode(JSON.stringify(entry)+'\n'));
+  if(trace.log.childNodes.length>1500)trace.log.firstChild.remove();
+  trace.panel.textContent=entry.transport+' · Update '+entry.updateAge+' ms · '+entry.reason+'\n'
+    +'Input '+entry.key+' · Server input '+entry.serverInput+'\n'
+    +'Server '+entry.serverPosition+' · Drawn '+entry.drawnPosition+'\n'
+    +'Send gap '+(entry.sendGap??'–')+' ms · Reply '+(entry.replyMs??'–')+' ms · Server '+(entry.serverMs??'–')+' ms';
+}
+const traceMatchMovement=new URLSearchParams(location.search).has('movementTrace');
+function flushKeyboardMovement(){
+  if(!network.enabled||!playing||!online||online.spectating||ending||network.busy)return;
+  clearTimeout(network.timer);
+  void onlinePoll(network.session);
+}
+function keepLiveInputMoving(now){
+  if(!network.enabled||!playing||!online||online.spectating||ending||network.busy)return;
+  if(now-(network.lastPollStartedAt??now)<2*liveSnapshotInterval)return;
+  // The render loop can stay active when the browser delays a short network timer.
+  clearTimeout(network.timer);
+  void onlinePoll(network.session);
+}
 function smoothNetworkPositions(dt){
   if(!online||!state)return;
   const blend=1-Math.exp(-Math.min(.08,dt)*18);
-  const elapsed=Math.max(0,(performance.now()-network.snapshotAt)/1000);
+  const frameAt=performance.now();
+  if(network.enabled)keepLiveInputMoving(frameAt);
+  const elapsed=Math.max(0,(frameAt-network.snapshotAt)/1000);
+  if(network.matchStream?.ready&&elapsed>.20)useMatchPolling();
   const [first,second]=state.players;
   const live=state.phase==='fight'&&!state.winner&&!state.contest&&!state.finish;
   const now=performance.now();
@@ -1233,19 +1482,33 @@ function smoothNetworkPositions(dt){
     if(moving)network.lastVisualDirection={x:direction.x/strength,y:direction.y/strength,at:now};
     const recent=local&&network.lastVisualDirection;
     const serverMoving=Math.hypot(player.input.x,player.input.y)>.05;
-    const intent=recent&&(moving||now-recent.at<(serverMoving?420:220))?recent:null;
+    const waitingForRelease=!!recent&&!moving&&(serverMoving||now-recent.at<350);
+    const intent=recent&&(moving||waitingForRelease)?recent:null;
     const ux=intent?.x??0,uy=intent?.y??0;
-    // A retreat increases separation even when the authoritative fighters are touching.
-    const retreating=moving&&separationX*ux+separationY*uy>0;
+    // Limit local prediction only when its path would actually meet the opponent.
+    const toward=-(separationX*ux+separationY*uy);
+    const alongContact=toward*toward-(gap*gap-48*48);
+    const moveLimit=moving&&toward>0&&alongContact>=0
+      ?Math.max(0,toward-Math.sqrt(alongContact)):Infinity;
+    const serverAlignment=player.input.x*ux+player.input.y*uy;
+    const serverAgrees=moving&&serverAlignment>=.95*strength;
+    // Continue an acknowledged hold through a short gap in server position updates.
+    const serverFollowsDirection=moving&&serverAlignment>0;
+    const predictionDistance=serverFollowsDirection?63+Math.min(elapsed,1.9)*210:63;
     const predictionRoom=Math.max(0,(gap-57)/2);
     const serverLead=standing&&!ownFighter?Math.min(elapsed*210,38,predictionRoom):0;
     const targetX=Math.max(55,Math.min(845,player.targetX+player.input.x*serverLead));
     const targetY=Math.max(55,Math.min(445,player.targetY+player.input.y*serverLead));
-    const leash=retreating?63:moving?Math.min(42,predictionRoom):local?4:0;
+    const leash=moving?Math.min(predictionDistance,moveLimit):local?8:0;
     let errorX=player.x-targetX,errorY=player.y-targetY;
+    let step=0;
     if(moving){
       const along=errorX*ux+errorY*uy;
-      const step=Math.min(210*dt*Math.min(1,strength),Math.max(0,leash-along));
+      const serverAdvance=(player.serverDx??0)*ux+(player.serverDy??0)*uy;
+      // Let the fighter ease forward as fresh updates close an existing visual lead.
+      const catchingUp=serverAgrees&&elapsed<.15&&serverAdvance>.05&&along>=leash;
+      const available=catchingUp?Math.min(105*dt,moveLimit-along):leash-along;
+      step=Math.min(210*dt*Math.min(1,strength),Math.max(0,available));
       errorX+=ux*step;
       errorY+=uy*step;
       player.angle=Math.atan2(direction.y,direction.x);
@@ -1254,10 +1517,25 @@ function smoothNetworkPositions(dt){
     const distance=Math.hypot(errorX,errorY);
     const correction=distance>leash?blend*(distance-leash)/distance:0;
     const backward=intent?Math.max(0,(errorX*ux+errorY*uy)*correction):0;
-    player.x=targetX+errorX*(1-correction)+ux*backward;
-    player.y=targetY+errorY*(1-correction)+uy*backward;
-    player.x=Math.max(55,Math.min(845,player.x));
-    player.y=Math.max(55,Math.min(445,player.y));
+    const nextX=targetX+errorX*(1-correction)+ux*backward;
+    const nextY=targetY+errorY*(1-correction)+uy*backward;
+    let dx=nextX-player.x,dy=nextY-player.y;
+    if(waitingForRelease){
+      // Keep old movement snapshots from carrying the fighter past the release.
+      const along=dx*ux+dy*uy;
+      dx-=along*ux;
+      dy-=along*uy;
+    }
+    const travel=Math.hypot(dx,dy);
+    // A delayed standing snapshot must not make a fighter jump across the mat.
+    const speedLimit=local&&!moving?72:210;
+    const stride=standing&&travel>0?Math.min(1,speedLimit*dt/travel):1;
+    player.x=Math.max(55,Math.min(845,player.x+dx*stride));
+    player.y=Math.max(55,Math.min(445,player.y+dy*stride));
+    if(traceMatchMovement&&ownFighter){
+      const reason=!standing?'Grappling or countdown':!moving?'Released':step>.01?'Moving':moveLimit<predictionDistance?'Contact':'Waiting for server';
+      traceOnlineMovement(player,direction,now,elapsed,reason);
+    }
     if(!state.winner)player.fx=Math.max(0,player.serverFx-elapsed);
   }
 }
@@ -1510,6 +1788,21 @@ function arena(){const ready=crowd.complete&&!!crowd.naturalWidth;if(!arenaCache
  let seed=127;for(let k=0;k<14000;k++){seed=(seed*16807)%2147483647;let x=seed%1400;seed=(seed*16807)%2147483647;let y=315+seed%473;g.fillStyle=k%2?'#ffffff0c':'#051a3412';g.fillRect(x,y,1+(k%3),1);}
  for(let x of [310,700,1090]){let q=g.createRadialGradient(x,465,10,x,465,285);q.addColorStop(0,'#d6f5ff25');q.addColorStop(1,'#d6f5ff00');g.fillStyle=q;g.fillRect(x-285,315,570,473)}
  g.save();g.translate(700,532);g.scale(1,.65);g.fillStyle='#eef7ff55';g.font='italic 1000 60px system-ui';g.fillText('J J L',0,0);g.font='700 17px system-ui';g.fillText('WORLD SERIES',0,31);g.restore();g.restore();g=prev;}g.drawImage(arenaCache,0,0);}
+function drawOnlineMatBoundary(){
+  const corners=[pt(55,55),pt(845,55),pt(845,445),pt(55,445)];
+  g.save();
+  g.beginPath();
+  g.moveTo(...corners[0]);
+  for(const corner of corners.slice(1))g.lineTo(...corner);
+  g.closePath();
+  g.strokeStyle='#112b44';
+  g.lineWidth=7;
+  g.stroke();
+  g.strokeStyle='#ffdc86';
+  g.lineWidth=3;
+  g.stroke();
+  g.restore();
+}
 function oldFighter(p,i,now){let [x,y]=pt(p.x,p.y),s=.48+p.y/500*.36,art=fighterArt[i],facing=Math.cos(p.angle)>=0?1:-1,t=p.fx?Math.max(0,1-p.fx/.7):0,wave=Math.sin(t*Math.PI),moving=Math.hypot(p.input.x,p.input.y)>.05;let bob=moving?Math.abs(Math.sin(now/85))*9:Math.sin(now/480)*2;let tilt=0;if(p.anim==='throw'&&p.fx){tilt=(p.move==='Hip Throw'?.8:.45)*wave;x+=facing*wave*32;y-=wave*12;}if(p.anim==='hit'&&p.fx){tilt=-wave*1.1;y-=wave*36;}if(p.anim==='sub'&&p.fx){tilt=wave*.35;x+=facing*wave*17;}ell(x,y+8,66*s,18*s,'#09132f88');g.save();g.translate(x,y-bob);g.scale(s*facing,s);if(p.ground){g.translate(0,-20);g.rotate((i?1:-1)*1.05);}g.rotate(tilt);if(moving&&!p.ground)g.rotate(Math.sin(now/85)*.045);if(art.complete&&art.naturalWidth)g.drawImage(art,-art.naturalWidth/2,-390,art.naturalWidth,400);else{ell(0,-100,28,70,i?'#3269ce':'#f4f2ef');ell(0,-200,30,35,'#dca77f')}g.restore();if(p.guard){g.strokeStyle='#81edff';g.lineWidth=5;g.beginPath();g.ellipse(x,y-110*s,65*s,100*s,0,0,Math.PI*2);g.stroke()}g.font='900 18px system-ui';g.textAlign='center';g.fillStyle='white';g.fillText(i?'RIVAL':'YOU',x,y-(p.ground?120:405)*s);if(p.fx&&p.move){g.fillStyle='#ffde60';g.font='italic 1000 22px system-ui';g.fillText(p.move.toUpperCase(),x,y-(p.ground?150:435)*s)}}
 // Articulated character renderer: independent 3D joint positions, projected to the arena.
 function rig(p,i,now,override={}){
@@ -1653,13 +1946,17 @@ const turnDelta=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
 function standingMotion(p,rival,now){
  const dx=rival.x-p.x,dy=rival.y-p.y,heading=Math.atan2(dy*.56,dx);
  let motion=presentationMotion.get(p);
- if(!motion){motion={angle:heading,phase:0,stride:0,now};presentationMotion.set(p,motion);}
+ if(!motion){motion={angle:heading,phase:0,stride:0,now,x:p.x,y:p.y};presentationMotion.set(p,motion);}
  const dt=Math.min(.05,Math.max(0,(now-motion.now)/1000));
  motion.now=now;
  if(Math.hypot(dx,dy)>8)motion.angle+=turnDelta(motion.angle,heading)*(1-Math.exp(-16*dt));
- const speed=Math.min(1,Math.hypot(p.input.x,p.input.y));
- motion.stride+=(speed-motion.stride)*(1-Math.exp(-14*dt));
- motion.phase=(motion.phase+dt*(7+4*motion.stride))%(2*Math.PI);
+ const distance=Math.hypot(p.x-motion.x,p.y-motion.y);
+ motion.x=p.x;
+ motion.y=p.y;
+ const speed=online?(dt>0?Math.min(1,distance/(210*dt)):0):Math.min(1,Math.hypot(p.input.x,p.input.y));
+ if(online&&distance<.04)motion.stride=0;
+ else motion.stride+=(speed-motion.stride)*(1-Math.exp(-14*dt));
+ if(!online||distance>=.04)motion.phase=(motion.phase+dt*(7+4*motion.stride))%(2*Math.PI);
  return motion;
 }
 function fighter(p,i,now,motion){if(p.fx&&['block','escape','dodge'].includes(p.anim)){let t=1-p.fx/(p.animDuration||.85), z=Math.sin(Math.PI*Math.max(0,Math.min(1,t)));let pose=p.anim==='block'?mix(stand,sprawlPose,z):p.anim==='escape'?mix(back,stand,Math.min(1,t*1.4)):mix(stand,dodgePose,z);rig(p,i,now,{joints:pose,freeze:true,angle:motion.angle});return}rig(p,i,now,{angle:motion.angle,motion})}
@@ -2088,7 +2385,7 @@ R.tick(state,dt);
 if(!versus&&resolving&&!state.contest&&resolving.attacker===p.id&&resolving.attackTaps>resolving.defenseTaps){
   p.cd*=1-profile.cool*.05;
 }
-if(!versus)p.energy=Math.min(p.max,p.energy+dt*profile.regen*.8)}arena();if(!online||!online.spectating){let label=p.position||'Standing';g.fillStyle='#101d38e8';g.fillRect(440,155,520,54);g.textAlign='center';g.font='bold 23px system-ui';g.fillStyle=state.finish?'#ffcd66':'#e0f7ff';g.fillText(label.toUpperCase(),700,189);document.querySelectorAll('#combatSlots [data-slot],#topMoves [data-slot]').forEach(btn=>{let m=R.moves[p.loadout[+btn.dataset.slot]];let ready=R.eligible(state,p,m);btn.classList.toggle('unavailable',!ready);btn.classList.toggle('readyMove',ready);});
+if(!versus)p.energy=Math.min(p.max,p.energy+dt*profile.regen*.8)}arena();if(online)drawOnlineMatBoundary();if(!online||!online.spectating){let label=p.position||'Standing';g.fillStyle='#101d38e8';g.fillRect(440,155,520,54);g.textAlign='center';g.font='bold 23px system-ui';g.fillStyle=state.finish?'#ffcd66':'#e0f7ff';g.fillText(label.toUpperCase(),700,189);document.querySelectorAll('#combatSlots [data-slot],#topMoves [data-slot]').forEach(btn=>{let m=R.moves[p.loadout[+btn.dataset.slot]];let ready=R.eligible(state,p,m);btn.classList.toggle('unavailable',!ready);btn.classList.toggle('readyMove',ready);});
 if(versus&&document.body.classList.contains('device-mobile')){
   for(const button of $('#secondMoves').children){
     const ready=R.eligible(state,b,R.moves[b.loadout[+button.dataset.secondSlot]]);

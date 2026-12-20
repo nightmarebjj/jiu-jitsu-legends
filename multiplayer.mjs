@@ -80,8 +80,6 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   function forfeit(match,id){
     if(!match||match.state.winner)return;
     match.state.phase='over';
-    for(const fighter of match.state.players)fighter.input={x:0,y:0};
-    match.inputs.clear();
     const rival=match.state.players.find(p=>p.id!==id)?.id;
     match.state.winner=rival;
     match.state.decision='Opponent left the match';
@@ -213,8 +211,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       const mode=room.mode;
       const duration=mode==='tournament'?300:60;
       const state=R.create(...players,{mode,duration,drawWinner:ids[randomInt(2)]});
-      room.matches.push({id:++room.serial,ids,state,forfeited:null,inputs:new Map(),
-        inputSequences:new Map(),taps:new Map()});
+      room.matches.push({id:++room.serial,ids,state,forfeited:null,inputs:new Map(),directionSequences:new Map(),taps:new Map()});
     }
     for(const id of room.players.keys()){
       const player=accounts.get(id);
@@ -262,11 +259,11 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       if(room.inputMode!=='mixed'&&sources[entry.source]!==room.inputMode)continue;
       if(entry.kind==='direction'){
         if(!Number.isFinite(entry.x)||!Number.isFinite(entry.y))continue;
-        if(entry.sequence!==undefined){
-          const previous=match.inputSequences.get(account.id)??0;
-          if(!Number.isSafeInteger(entry.sequence)||entry.sequence<=previous)continue;
-          match.inputSequences.set(account.id,entry.sequence);
-        }else if(match.inputSequences.has(account.id))continue;
+        if(Number.isSafeInteger(data.directionSequence)){
+          const key=account.id+':'+String(data.connection??'').slice(0,64);
+          if(data.directionSequence<=(match.directionSequences.get(key)??-1))continue;
+          match.directionSequences.set(key,data.directionSequence);
+        }
         const divisor=Math.max(1,Math.hypot(entry.x,entry.y));
         fighter.input={x:clamp(entry.x/divisor,-1,1),y:clamp(entry.y/divisor,-1,1)};
         match.inputs.set(account.id,now());
@@ -438,7 +435,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
         const disconnected=match.state.players.find(player=>now()-accounts.get(player.id).lastActivity>forfeitAfter);
         if(disconnected){forfeit(match,disconnected.id);continue;}
         for(const fighter of match.state.players){
-          if(now()-(match.inputs.get(fighter.id)??-Infinity)>1000)fighter.input={x:0,y:0};
+          if(now()-(match.inputs.get(fighter.id)??-Infinity)>280)fighter.input={x:0,y:0};
         }
         R.tick(match.state,dt);
       }
@@ -501,7 +498,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   }
   const storedActions=new Set(['host','join','find-quick','leave','options','ready','invite','invite-answer',
     'friend-request','friend-answer','display-name','rematch']);
-  function dispatch(token,data){
+  function dispatch(token,data,{includeView=true}={}){
     const account=requirePlayer(token);
     const action=data?.action;
     if(data)updatePresence(account,data);
@@ -556,7 +553,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       default:throw problem('Unknown online action.');
     }
     if(storedActions.has(action))persist();
-    return view(account);
+    if(includeView)return view(account);
   }
   function view(account){
     const room=roomFor(account);
