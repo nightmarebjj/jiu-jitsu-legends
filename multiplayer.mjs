@@ -211,7 +211,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       const mode=room.mode;
       const duration=mode==='tournament'?300:60;
       const state=R.create(...players,{mode,duration,drawWinner:ids[randomInt(2)]});
-      room.matches.push({id:++room.serial,ids,state,forfeited:null,inputs:new Map(),directionSequences:new Map(),taps:new Map()});
+      room.matches.push({id:++room.serial,ids,state,forfeited:null,inputs:new Map(),directionSequences:new Map(),taps:new Map(),commands:new Map()});
     }
     for(const id of room.players.keys()){
       const player=accounts.get(id);
@@ -253,6 +253,14 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     const match=matchFor(room,account.id);
     if(!match||data.matchId!==match.id||match.state.winner)return;
     const fighter=match.state.players.find(player=>player.id===account.id);
+    // A batch that is resent after a slow or lost reply must not count twice.
+    if(typeof data.commandId==='string'&&data.commandId.length>0&&data.commandId.length<=64){
+      const seen=match.commands.get(account.id)??new Set();
+      if(seen.has(data.commandId))return;
+      seen.add(data.commandId);
+      if(seen.size>256)seen.delete(seen.values().next().value);
+      match.commands.set(account.id,seen);
+    }
     const entries=Array.isArray(data.entries)?data.entries.slice(0,64):[];
     for(const entry of entries){
       if(!entry||!roles.has(entry.kind)||!sources[entry.source])continue;

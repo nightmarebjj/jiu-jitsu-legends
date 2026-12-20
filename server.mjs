@@ -102,7 +102,7 @@ const server=createServer(async(req,res)=>{
     if(!res.headersSent&&!res.destroyed)json(res,error.status||500,{error:error.status?error.message:'Online play is temporarily unavailable.'});
   }
 });
-const matchSockets=new WebSocketServer({noServer:true,maxPayload:4096});
+const matchSockets=new WebSocketServer({noServer:true,maxPayload:8192});
 server.on('upgrade',(req,socket,head)=>{
   if(req.url!=='/api/match-socket'){socket.destroy();return;}
   matchSockets.handleUpgrade(req,socket,head,client=>matchSockets.emit('connection',client));
@@ -134,8 +134,9 @@ matchSockets.on('connection',client=>{
         updates=setInterval(flush,50);
         flush();
       }else if(data.action==='input'){
-        game.dispatch(token,{action:'input',connection,matchId:data.matchId,
-          directionSequence:data.directionSequence,entries:[data.direction]},{includeView:false});
+        const entries=Array.isArray(data.entries)?data.entries.slice(0,24):[data.direction];
+        game.dispatch(token,{action:'input',connection,matchId:data.matchId,commandId:data.commandId,
+          directionSequence:data.directionSequence,entries},{includeView:false});
       }
     }catch{
       client.close(1008,'Match unavailable');
