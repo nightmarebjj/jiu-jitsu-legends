@@ -301,7 +301,7 @@ test('a delayed socket position uses polling without taking key release off the 
   const messages=[];
   let snapshots=0,alternateInputs=0;
   const channel={ready:true,socket:{readyState:1,bufferedAmount:0,send(raw){messages.push(JSON.parse(raw));}}};
-  const context={channel,WebSocket:{OPEN:1},online:{matchId:3},network:{requestNumber:10},
+  const context={channel,performance,directionHeartbeat:105,WebSocket:{OPEN:1},online:{matchId:3},network:{requestNumber:10},
     stopLiveDirection(){},stopLiveSnapshot(){},requestLiveSnapshot(){snapshots++;},sendLiveDirection(){alternateInputs++;}};
   runInNewContext(slice('function sendDirectionOnSocket','async function onlinePoll'),context);
   runInNewContext("updateLiveMovement(channel,false,false,{x:0,y:0},'keyboard',1000)",context);
@@ -496,4 +496,34 @@ test('paired armbar grip stays on the rendered wrist for differently sized fight
   context.armbarContact(frame,1,true,{build:2,height:.8},{build:1.5,height:1.2});
   assert.deepEqual(frame.A.hands.map(hand=>hand.map(Math.round)),[[4,9,16],[9,12,16]]);
   assert.ok(frame.A.elbows[0][2]>0&&frame.A.elbows[0][2]<frame.A.hands[0][2]);
+});
+
+test('the live socket limits repeated held directions but sends a reversal and release immediately',()=>{
+  let now=0;
+  const messages=[];
+  const channel={ready:true,socket:{readyState:1,bufferedAmount:0,send:raw=>messages.push(JSON.parse(raw))}};
+  const context={directionHeartbeat:105,performance:{now:()=>now},WebSocket:{OPEN:1},
+    online:{matchId:7},network:{requestNumber:0}};
+  runInNewContext(slice('function sendDirectionOnSocket','function updateLiveMovement'),context);
+  const move=x=>context.sendDirectionOnSocket(channel,{x,y:0},'touch');
+  assert.equal(move(1),true);
+  now=50;
+  assert.equal(move(1),true);
+  assert.equal(messages.length,1);
+  now=105;
+  move(1);
+  move(-1);
+  move(0);
+  assert.deepEqual(messages.map(message=>message.direction.x),[1,1,-1,0]);
+  assert.deepEqual(messages.map(message=>message.directionSequence),[1,2,3,4]);
+});
+
+test('mixed live transports cannot overwrite a newer match snapshot with an older one',()=>{
+  const network={};
+  const context={network};
+  runInNewContext(slice('function acceptMatchSnapshot','function closeMatchStream'),context);
+  assert.equal(context.acceptMatchSnapshot({serverSnapshotAt:1250}),true);
+  assert.equal(context.acceptMatchSnapshot({serverSnapshotAt:1210}),false);
+  assert.equal(context.acceptMatchSnapshot({serverSnapshotAt:1260}),true);
+  assert.equal(network.lastServerSnapshotAt,1260);
 });
