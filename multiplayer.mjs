@@ -587,7 +587,8 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
         rest:room.stage==='round-robin'?room.roundRobin.ids.filter(id=>!room.matches[0]?.ids.includes(id)).map(memberName):[],
         roundRobin:room.roundRobin?{total:room.roundRobin.pairs.length,standings:room.roundRobin.standings?.map(row=>({...row,name:memberName(row.id)}))??null}:null,
         players:[...room.players].map(([id,player])=>({id,name:memberName(id),ready:player.ready,opponent:player.opponent,
-          vote:accounts.get(id).vote,online:now()-accounts.get(id).lastSeen<=liveFor})),
+          vote:accounts.get(id).vote,online:now()-accounts.get(id).lastSeen<=liveFor,
+          friendRequestSent:room.phase==='waiting'&&id!==account.id&&accounts.get(id).requests.has(account.id)})),
         matches:room.matches.map(match=>({id:match.id,names:match.state.players.map(player=>player.name),
           complete:!!match.state.winner,winner:match.state.winner==='draw'?'Draw':
             match.state.winner?memberName(match.state.winner):null})),
