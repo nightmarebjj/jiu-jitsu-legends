@@ -982,7 +982,7 @@ function onlineStatus(message,connection=false){
 function stopNetworkPolling(){
   network.roomOpen=false;
   network.enterNext=false;
-  network.pending.length=0;
+  network.pending.length=0;network.retryCommand=null;
   if(network.enabled&&activeGameId){showInviteIndicators();return;}
   network.enabled=false;
   network.session++;
@@ -1292,10 +1292,32 @@ function requestLiveSnapshot(now){
   });
 }
 function sendLiveCommands(){
-  if(network.liveCommandRequest||!network.pending.length)return;
-  const request=networkRequest('input',{matchId:online.matchId,entries:network.pending.splice(0,64),noSnapshot:true},true);
+  const channel=network.matchSocket;
+  const socketOpen=()=>channel?.ready&&channel.socket.readyState===WebSocket.OPEN&&channel.socket.bufferedAmount<4096;
+  // Taps ride the live socket like movement, so one slow HTTP reply cannot hold them back.
+  if(network.pending.length&&socketOpen()){
+    while(network.pending.length&&socketOpen()){
+      const entries=network.pending.splice(0,24);
+      network.commandNumber=(network.commandNumber||0)+1;
+      channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,
+        commandId:String(network.connection??'c')+'-'+network.commandNumber,entries}));
+    }
+    return;
+  }
+  if(network.liveCommandRequest)return;
+  let batch=network.retryCommand;
+  network.retryCommand=null;
+  if(!batch||batch.until<performance.now()){
+    if(!network.pending.length)return;
+    network.commandNumber=(network.commandNumber||0)+1;
+    batch={commandId:String(network.connection??'c')+'-'+network.commandNumber,entries:network.pending.splice(0,64)};
+  }
+  const request=networkRequest('input',{matchId:online.matchId,commandId:batch.commandId,entries:batch.entries,noSnapshot:true},true,AbortSignal.timeout(2500));
   network.liveCommandRequest=request;
   void request.catch(error=>{
+    // Resend taps under the same id: the server ignores a batch it already counted.
+    const taps=batch.entries.filter(entry=>entry.kind==='tap');
+    if(taps.length&&network.liveCommandRequest===request)network.retryCommand={commandId:batch.commandId,entries:taps,until:performance.now()+1500};
     if(network.liveCommandRequest===request)onlineStatus(error.message,true);
   }).finally(()=>{
     if(network.liveCommandRequest===request)network.liveCommandRequest=null;
@@ -1551,7 +1573,7 @@ function applyNetworkView(view){
   if(enter){
     online={id:view.me.id,matchId:match.id,spectating:match.spectating};
     network.matchId=match.id;
-    network.pending.length=0;
+    network.pending.length=0;network.retryCommand=null;
     network.roomOpen=false;
     network.resultSignature='';
     applyNetworkState(match.state,false);

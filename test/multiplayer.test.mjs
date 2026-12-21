@@ -1,0 +1,357 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { createMultiplayer } from '../multiplayer.mjs';
+
+const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+const source=html.match(/<script>\(function\(root\)\{[\s\S]*?<\/script>/)[0].slice(8,-9);
+const context={};
+runInNewContext(source,context);
+const R=context.Roll;
+const loadout=[0,3,4,5,6,7,11,18,19,20];
+
+function fixture(names){
+  let time=0;
+  const api=createMultiplayer(R,{now:()=>time});
+  const members=names.map(name=>api.register(name));
+  const send=(player,action,extra={})=>api.dispatch(player.token,{action,...extra});
+  const poll=player=>send(player,'poll');
+  function step(seconds,heartbeat=true){
+    for(let i=0;i<Math.round(seconds*40);i++){
+      time+=25;
+      if(heartbeat&&i%40===0){
+        for(const player of members)poll(player);
+      }
+      api.tick(.025);
+    }
+  }
+  function open(mode,inputMode='mixed'){
+    const room=send(members[0],'host',{mode,inputMode}).room;
+    assert.match(room.code,/^\d{5}$/);
+    for(const member of members.slice(1))send(member,'join',{code:room.code});
+    return room.code;
+  }
+  function ready(player){return send(player,'ready',{ready:true,loadout});}
+  function controls(player,matchId,entries){return send(player,'input',{matchId,entries}).room;}
+  return {members,send,poll,step,open,ready,controls};
+}
+
+test('invites enter the waiting room, never start a match, and presence and rematch are shared',()=>{
+  const f=fixture(['Alex','Jo']);
+  const [alex,jo]=f.members;
+  f.send(alex,'friend-request',{friendCode:jo.id});
+  assert.equal(f.poll(jo).requests[0].id,alex.id);
+  f.send(jo,'friend-answer',{friendCode:alex.id,accept:true});
+  assert.equal(f.poll(alex).friends[0].online,true);
+  const room=f.send(alex,'host',{mode:'quick',inputMode:'mixed'}).room;
+  f.send(alex,'invite',{friendCode:jo.id});
+  assert.equal(f.poll(jo).invites[0].code,room.code);
+  const joined=f.send(jo,'invite-answer',{code:room.code,accept:true}).room;
+  assert.equal(joined.phase,'waiting');
+  assert.equal(joined.players.length,2);
+  assert.equal(f.ready(alex).room.phase,'waiting');
+  assert.equal(f.ready(jo).room.phase,'playing');
+  assert(f.poll(alex).room.liveMatch.state.players.every(player=>!player.bot));
+  // A completed draw permits a rematch without discarding the room.
+  f.step(64);
+  assert.equal(f.poll(alex).room.phase,'results');
+  assert.equal(f.send(alex,'rematch').room.phase,'results');
+  const rematch=f.send(jo,'rematch').room;
+  assert.equal(rematch.phase,'waiting');
+  assert(rematch.players.every(player=>!player.ready));
+  assert.notEqual(rematch.code,room.code);
+  assert.equal(f.poll(alex).room.code,rematch.code);
+  assert.equal(f.send(alex,'join',{code:room.code}).room.code,rematch.code);
+});
+
+test('Quick Match waits for an even group, and four players get exactly one bout each',()=>{
+  const f=fixture(['A','B','C','D']);
+  const [a,b,c,d]=f.members;
+  const {code}=f.send(a,'host',{mode:'quick',inputMode:'touch'}).room;
+  for(const member of [b,c])f.send(member,'join',{code});
+  for(const member of [a,b,c])assert.equal(f.ready(member).room.phase,'waiting');
+  f.send(d,'join',{code});
+  const room=f.ready(d).room;
+  assert.equal(room.phase,'playing');
+  assert.equal(room.matches.length,2);
+  assert.equal(room.bye,null);
+  assert.equal(new Set(room.matches.flatMap(match=>match.names)).size,4);
+  const live=f.poll(a).room.liveMatch;
+  f.step(3.1);
+  f.controls(a,live.id,[{kind:'direction',source:'keyboard',x:1,y:0}]);
+  f.step(.1);
+  const restricted=f.poll(a).room.liveMatch.state.players.find(p=>p.id===a.id);
+  assert.equal(restricted.x,live.state.players.find(p=>p.id===a.id).x);
+});
+
+test('odd tournament byes rotate, spectators cannot move fighters, and the bye fights next round',()=>{
+  const f=fixture(['A','B','C','D','E']);
+  f.open('tournament');
+  f.members.forEach(player=>f.ready(player));
+  const active=f.poll(f.members[0]).room;
+  assert.equal(active.round,1);
+  assert.equal(active.matches.length,2);
+  const bye=f.members.find(player=>player.name===active.bye);
+  assert.equal(f.poll(bye).room.liveMatch,null);
+  const watched=f.send(bye,'spectate',{matchId:active.matches[0].id}).room.liveMatch;
+  assert.equal(watched.spectating,true);
+  f.controls(bye,watched.id,[{kind:'direction',source:'touch',x:1,y:0}]);
+  f.step(.15);
+  assert(watched.state.players.every(p=>p.input.x===0));
+  for(const match of active.matches){
+    f.send(f.members.find(player=>player.name===match.names[1]),'leave');
+  }
+  f.step(.05);
+  assert.equal(f.poll(bye).room.roundBreak,true);
+  const survivors=f.members.filter(player=>f.poll(player).room?.canAdvance);
+  assert.equal(survivors.length,3);
+  survivors.forEach(player=>f.send(player,'next-match'));
+  const next=f.poll(bye).room;
+  assert.equal(next.round,2);
+  assert.notEqual(next.bye,bye.name);
+  assert(next.matches.some(match=>match.names.includes(bye.name)));
+  assert.equal(next.pastMatches.length,2);
+  f.send(f.members.find(player=>player.name===next.matches[0].names.find(name=>name!==bye.name)),'leave');
+  f.step(.05);
+  const finalists=f.members.filter(player=>f.poll(player).room?.canAdvance);
+  assert.equal(finalists.length,2);
+  finalists.forEach(player=>f.send(player,'next-match'));
+  assert.equal(f.poll(bye).room.bye,null);
+  assert.equal(f.poll(bye).room.stage,'final');
+  assert.equal(f.poll(bye).room.matches.length,1);
+});
+
+test('a lost connection forfeits after the grace period without blocking the other player',()=>{
+  const f=fixture(['A','B']);
+  f.open('quick');
+  f.members.forEach(player=>f.ready(player));
+  for(let i=0;i<27;i++){f.step(1,false);f.poll(f.members[0]);}
+  const result=f.poll(f.members[0]).room;
+  assert.equal(result.phase,'results');
+  assert.equal(result.liveMatch.state.decision,'Opponent left the match');
+  assert.equal(result.ranking[0].id,f.members[0].id);
+  assert.equal(result.ranking[1].forfeit,true);
+});
+
+test('Quick Match awards 20 for a submission, tournament uses held control and last scorer on points ties',()=>{
+  function newMatch(mode){
+    const a=R.fighter('a','A',430,250,10,false,loadout);
+    const b=R.fighter('b','B',478,250,10,false,loadout);
+    const match=R.create(a,b,{mode,duration:60,drawWinner:'a'});
+    R.tick(match,3.1);
+    return {a,b,match};
+  }
+  const {a,match}=matchForArmbar();
+  function matchForArmbar(){
+    const seeded=newMatch('quick');
+    seeded.match.position='mount';
+    seeded.match.top='a';
+    seeded.a.ground=seeded.b.ground=999;
+    return seeded;
+  }
+  assert(R.act(match,a,1));
+  assert.equal(match.contest.attackBonus,1);
+  assert.equal(match.contest.attackTaps,0);
+  assert(R.tapContest(match,a));
+  R.tick(match,3.51);
+  assert.equal(match.winner,'a');
+  assert.equal(a.points,20);
+  assert(match.scoreTimes.a>0);
+  const tournament=newMatch('tournament');
+  assert(R.act(tournament.match,tournament.a,0));
+  R.tapContest(tournament.match,tournament.a);
+  R.tick(tournament.match,2.01);
+  assert.equal(tournament.a.points||0,0);
+  R.tick(tournament.match,2.95);
+  assert.equal(tournament.a.points||0,0);
+  R.tick(tournament.match,.11);
+  assert.equal(tournament.a.points,2);
+  tournament.b.points=2;
+  tournament.match.lastScorer='b';
+  R.tick(tournament.match,60);
+  assert.equal(tournament.match.winner,'b');
+});
+
+test('mutual opponent selection pairs those players, and returning to the match preserves its room',()=>{
+  const f=fixture(['A','B','C','D']);
+  const [a,b,c,d]=f.members;
+  const code=f.open('quick');
+  f.send(a,'opponent',{opponent:c.id});
+  f.send(c,'opponent',{opponent:a.id});
+  f.ready(a);f.ready(b);f.ready(c);
+  const room=f.ready(d).room;
+  assert.equal(room.matches.length,2);
+  assert(room.matches.some(match=>match.names.includes('A')&&match.names.includes('C')));
+  assert(room.matches.some(match=>match.names.includes('B')&&match.names.includes('D')));
+  assert.equal(f.send(a,'join',{code}).room.liveMatch.id,f.poll(a).room.liveMatch.id);
+});
+test('discovery finds only public waiting rooms with the chosen input rule',()=>{
+  const f=fixture(['Host','Guest']);
+  const [host,guest]=f.members;
+  const privateRoom=f.send(host,'host',{mode:'quick',inputMode:'touch'}).room;
+  assert(!privateRoom.discoverable);
+  assert.throws(()=>f.send(guest,'find-quick',{inputMode:'touch'}),/No open Quick Match room/);
+  f.send(host,'options',{mode:'quick',inputMode:'touch',discoverable:true});
+  assert.throws(()=>f.send(guest,'find-quick',{inputMode:'keyboard'}),/No open Quick Match room/);
+  assert.equal(f.send(guest,'find-quick',{inputMode:'touch'}).room.code,privateRoom.code);
+});
+
+test('three-player round robin plays every pairing and only the next two competitors can continue',()=>{
+  const f=fixture(['A','B','C']);
+  f.open('tournament');
+  f.members.forEach(player=>f.ready(player));
+  const completed=[];
+  for(let index=0;index<3;index++){
+    const current=f.poll(f.members[0]).room;
+    assert.equal(current.stage,'round-robin');
+    assert.equal(current.bye,null);
+    assert.equal(current.rest.length,1);
+    assert.equal(current.matches.length,1);
+    completed.push(current.matches[0].names.slice().sort().join('-'));
+    if(index===0){
+      const watcher=f.members.find(member=>member.name===current.rest[0]);
+      assert.equal(f.send(watcher,'spectate',{matchId:current.matches[0].id}).room.liveMatch.spectating,true);
+    }
+    f.step(319);
+    if(index===2)break;
+    const next=f.poll(f.members[0]).room;
+    assert.equal(next.nextStage,'round-robin');
+    const advancing=f.members.filter(player=>f.poll(player).room.canAdvance);
+    assert.equal(advancing.length,2);
+    const waiting=f.members.find(player=>!advancing.includes(player));
+    assert.throws(()=>f.send(waiting,'next-match'),/no next match/);
+    f.send(advancing[0],'next-match');
+    assert.equal(f.poll(advancing[0]).room.round,index+1);
+    f.send(advancing[1],'next-match');
+  }
+  const results=f.poll(f.members[0]).room;
+  assert.equal(results.phase,'results');
+  assert.deepEqual(completed.sort(),['A-B','A-C','B-C']);
+  assert.equal(results.roundRobin.standings.length,3);
+  assert.deepEqual(results.roundRobin.standings.reduce((wins,row)=>wins+row.wins,0),3);
+  assert.equal(new Set(results.podium.map(player=>player.id)).size,3);
+});
+test('four-player bracket lets both finalists watch the third-place match before readying for the final',()=>{
+  const f=fixture(['A','B','C','D']);
+  f.open('tournament');
+  f.members.forEach(player=>f.ready(player));
+  f.step(319);
+  const semifinal=f.poll(f.members[0]).room;
+  assert.equal(semifinal.nextStage,'bronze');
+  const bronze=f.members.filter(player=>f.poll(player).room.canAdvance);
+  const finalists=f.members.filter(player=>!bronze.includes(player));
+  assert.equal(bronze.length,2);
+  assert.throws(()=>f.send(finalists[0],'next-match'),/no next match/);
+  bronze.forEach(player=>f.send(player,'next-match'));
+  const bronzeRoom=f.poll(finalists[0]).room;
+  assert.equal(bronzeRoom.stage,'bronze');
+  assert.equal(bronzeRoom.matches.length,1);
+  for(const finalist of finalists){
+    const watching=f.send(finalist,'spectate',{matchId:bronzeRoom.matches[0].id}).room;
+    assert.equal(watching.liveMatch.spectating,true);
+  }
+  f.step(319);
+  const bronzeResult=f.poll(finalists[0]).room;
+  assert.equal(bronzeResult.podium[0].place,3);
+  assert.equal(bronzeResult.nextStage,'final');
+  assert(finalists.every(player=>f.poll(player).room.canAdvance));
+  finalists.forEach(player=>f.send(player,'next-match'));
+  const final=f.poll(finalists[0]).room;
+  assert.equal(final.stage,'final');
+  assert(finalists.every(player=>final.matches[0].names.includes(player.name)));
+});
+
+test('separate world identities stay online independently and restore pending invites',()=>{
+  let saved;
+  let api=createMultiplayer(R,{now:()=>0,store:value=>{saved=JSON.parse(JSON.stringify(value));}});
+  const pc=api.register('PC world');
+  const phone=api.register('Phone world');
+  const friend=api.register('Friend');
+  const send=(player,action,extra={})=>api.dispatch(player.token,{action,...extra});
+  assert.notEqual(pc.id,phone.id);
+  for(const world of [pc,phone]){
+    send(friend,'friend-request',{friendCode:world.id});
+    send(world,'friend-answer',{friendCode:friend.id,accept:true,connection:world===pc?'pc-tab-1':'phone-tab'});
+  }
+  const presence=()=>Object.fromEntries(send(friend,'poll').friends.map(entry=>[entry.id,entry.online]));
+  send(pc,'poll',{connection:'pc-tab-1'});
+  send(pc,'poll',{connection:'pc-tab-2'});
+  send(phone,'poll',{connection:'phone-tab'});
+  send(pc,'offline',{connection:'pc-tab-1'});
+  assert.deepEqual(presence(),{[pc.id]:true,[phone.id]:true});
+  send(pc,'offline',{connection:'pc-tab-2'});
+  assert.deepEqual(presence(),{[pc.id]:false,[phone.id]:true});
+
+  const code=send(friend,'host',{mode:'quick',inputMode:'mixed'}).room.code;
+  send(friend,'invite',{friendCode:phone.id});
+  api=createMultiplayer(R,{now:()=>1000,initial:saved});
+  assert.equal(send(pc,'poll').invites.length,0);
+  assert.equal(send(phone,'poll').invites[0].code,code);
+  assert.equal(send(friend,'poll').room.code,code);
+  assert.deepEqual(presence(),{[pc.id]:true,[phone.id]:true});
+});
+
+test('a tab reload preserves the existing match during the reconnect grace period',()=>{
+  const f=fixture(['PC world','Phone world']);
+  const [pc,phone]=f.members;
+  f.open('quick');
+  f.ready(pc);
+  const match=f.ready(phone).room.liveMatch.id;
+  f.send(pc,'offline');
+  f.step(2,false);
+  assert.equal(f.poll(phone).room.liveMatch.id,match);
+  assert.equal(f.send(pc,'poll',{connection:'after-reload'}).room.liveMatch.id,match);
+});
+
+test('late direction packets cannot restore movement after release',()=>{
+  const f=fixture(['A','B']);
+  const [a,b]=f.members;
+  f.open('quick');
+  f.ready(a);
+  const matchId=f.ready(b).room.liveMatch.id;
+  f.step(3.2);
+  const send=(directionSequence,x)=>f.send(a,'input',{matchId,directionSequence,connection:'test',
+    entries:[{kind:'direction',source:'keyboard',x,y:0}]}).room.liveMatch.state.players.find(player=>player.id===a.id);
+  assert.equal(send(10,1).input.x,1);
+  assert.equal(send(12,0).input.x,0);
+  assert.equal(send(11,-1).input.x,0);
+  assert.equal(send(13,-1).input.x,-1);
+});
+
+test('a tap batch resent after a lost reply is counted once, and late taps from an old contest are ignored',()=>{
+  const f=fixture(['A','B']);
+  const [a,b]=f.members;
+  f.open('quick');
+  f.ready(a);
+  const matchId=f.ready(b).room.liveMatch.id;
+  f.step(3.2);
+  let live=f.poll(a).room.liveMatch.state;
+  for(let i=1;i<=80&&!live.contest;i++){
+    const x=id=>live.players.find(player=>player.id===id).x;
+    for(const [player,other] of [[a,b],[b,a]]){
+      f.send(player,'input',{matchId,directionSequence:i,connection:'t'+player.id,
+        entries:[{kind:'direction',source:'keyboard',x:x(player.id)<x(other.id)?1:-1,y:0}]});
+    }
+    f.step(.1);
+    f.send(a,'input',{matchId,entries:[{kind:'quick',source:'keyboard',move:0}]});
+    live=f.poll(a).room.liveMatch.state;
+  }
+  assert(live.contest,'a takedown contest should have started');
+  const start=live.contest.start;
+  const attacker=live.contest.attacker===a.id?a:b;
+  const taps=count=>Array.from({length:count},()=>({kind:'tap',source:'touch',contestStart:start}));
+  const taken=()=>{
+    const contest=f.poll(a).room.liveMatch.state.contest;
+    return contest.attacker===attacker.id?contest.attackTaps:contest.defenseTaps;
+  };
+  const before=taken();
+  f.send(attacker,'input',{matchId,commandId:'phone-1',entries:taps(3)});
+  assert.equal(taken(),before+3);
+  f.send(attacker,'input',{matchId,commandId:'phone-1',entries:taps(3)});
+  assert.equal(taken(),before+3,'the same batch id must not count twice');
+  f.send(attacker,'input',{matchId,commandId:'phone-2',entries:taps(2)});
+  assert.equal(taken(),before+5);
+  f.send(attacker,'input',{matchId,commandId:'phone-3',entries:[{kind:'tap',source:'touch',contestStart:start-1}]});
+  assert.equal(taken(),before+5,'a tap from a different contest must be ignored');
+});
