@@ -362,7 +362,7 @@ test('taps from a failed request are resent once under the same batch id',async(
   const context={AbortController,AbortSignal,performance,WebSocket:{OPEN:1},online:{matchId:4},onlineStatus(){},
     network:{connection:'abc',pending:[{kind:'tap',source:'touch',contestStart:2},{kind:'move',slot:1}],matchSocket:null,liveCommandRequest:null},
     networkRequest:(action,fields)=>{
-      const request=requests.length===0?Promise.reject(Error('timeout')):new Promise(()=>{});
+      const request=Promise.reject(Error('timeout'));
       requests.push(fields);return request;
     }};
   runInNewContext(slice('function sendLiveCommands','function updateLiveMovement'),context);
@@ -373,6 +373,10 @@ test('taps from a failed request are resent once under the same batch id',async(
   assert.equal(requests.length,2);
   assert.equal(requests[1].commandId,requests[0].commandId);
   assert.deepEqual(requests[1].entries.map(entry=>entry.kind),['tap']);
+  await new Promise(resolve=>setTimeout(resolve,0));
+  runInNewContext('sendLiveCommands()',context);
+  assert.equal(requests.length,2);
+  assert.equal(context.network.retryCommand,null);
 });
 
 test('the mobile joystick keeps its first finger until release or loss of focus',()=>{
@@ -460,4 +464,36 @@ test('accepted keyboard and touch taps get local feedback without changing the s
   assert.deepEqual(sent,[['tap','keyboard'],['tap','touch'],['tap','touch']]);
   assert.deepEqual(feedback,[left,left]);
   assert.equal(context.state.contest.attackTaps,2);
+});
+
+test('an older submission snapshot cannot rewind the paired animation',()=>{
+  const context={};
+  runInNewContext(slice('function pairedProgress(','function paired(p,b,now)'),context);
+  assert.equal(context.pairedProgress(2,4,{start:10},{start:10,progress:.7}),.7);
+  assert.equal(context.pairedProgress(2,4,{start:14},{start:10,progress:.7}),.5);
+});
+
+test('a recovered socket carries the retry using the original tap batch ID',()=>{
+  const sent=[];
+  const entry={kind:'tap',source:'touch',contestStart:2};
+  const context={performance:{now:()=>100},WebSocket:{OPEN:1},online:{matchId:4},
+    network:{pending:[],retryCommand:{commandId:'phone-3',entries:[entry],until:150},
+      matchSocket:{ready:true,socket:{readyState:1,bufferedAmount:0,send:value=>sent.push(JSON.parse(value))}}}};
+  runInNewContext(slice('function sendLiveCommands(','function sendDirectionOnSocket('),context);
+  context.sendLiveCommands();
+  context.sendLiveCommands();
+  assert.equal(context.network.retryCommand,null);
+  assert.deepEqual(sent,[{action:'input',matchId:4,commandId:'phone-3',entries:[entry]}]);
+});
+
+test('paired armbar grip stays on the rendered wrist for differently sized fighters',()=>{
+  const frame={
+    A:{hands:[[0,0,0],[0,0,0]],elbows:[[0,0,0],[0,0,0]]},
+    B:{hands:[[0,0,0],[8,10,10]]},af:0,ar:0,bf:0,br:0,aa:0,ba:0
+  };
+  const context={mix:(from,to,weight)=>from.map((value,index)=>value+(to[index]-value)*weight)};
+  runInNewContext(slice('function armbarContact(','const mountClip='),context);
+  context.armbarContact(frame,1,true,{build:2,height:.8},{build:1.5,height:1.2});
+  assert.deepEqual(frame.A.hands.map(hand=>hand.map(Math.round)),[[4,9,16],[9,12,16]]);
+  assert.ok(frame.A.elbows[0][2]>0&&frame.A.elbows[0][2]<frame.A.hands[0][2]);
 });

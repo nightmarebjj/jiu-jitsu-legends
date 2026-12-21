@@ -45,29 +45,61 @@ test('Render binds to PORT and preserves a corrupt save before accepting new pla
   assert.equal(JSON.parse(await readFile(save,'utf8')).accounts.length,1);
 
   const second=await send('register',{name:'Test rival'});
-  const {room}=await send('host',{mode:'quick',inputMode:'touch'},first.token);
+  const {room}=await send('host',{mode:'quick',inputMode:'mixed'},first.token);
   await send('join',{code:room.code},second.token);
   const ready={ready:true,loadout:[0,3,4,5,6,7,11,18,19,20]};
   await send('ready',ready,first.token);
   await send('ready',ready,second.token);
-  const socket=new WebSocket('ws://127.0.0.1:'+port+'/api/match-socket');
-  t.after(()=>socket.terminate());
-  const timeout={signal:AbortSignal.timeout(5000)};
-  await once(socket,'open',timeout);
-  socket.send(JSON.stringify({action:'auth',token:first.token,connection:'touch-test'}));
-  const [message]=await once(socket,'message',timeout);
-  const active=JSON.parse(message).room;
-  assert.equal(active.phase,'playing');
-  const matchId=active.liveMatch.id;
-  async function direction(x,y,sequence){
-    socket.send(JSON.stringify({action:'input',matchId,directionSequence:sequence,
-      direction:{kind:'direction',source:'touch',x,y}}));
+  const timeout={signal:AbortSignal.timeout(12000)};
+  async function connect(player,source){
+    const socket=new WebSocket('ws://127.0.0.1:'+port+'/api/match-socket');
+    t.after(()=>socket.terminate());
+    await once(socket,'open',timeout);
+    socket.send(JSON.stringify({action:'auth',token:player.token,connection:source+'-test'}));
+    const next=async()=>(JSON.parse((await once(socket,'message',timeout))[0])).room;
+    const active=await next();
+    assert.equal(active.phase,'playing');
+    return {socket,next,matchId:active.liveMatch.id,source,sequence:0};
+  }
+  const phone=await connect(first,'touch');
+  const computer=await connect(second,'keyboard');
+  function direction(client,x){
+    client.socket.send(JSON.stringify({action:'input',matchId:client.matchId,directionSequence:++client.sequence,
+      direction:{kind:'direction',source:client.source,x,y:0}}));
+  }
+  async function until(predicate){
     while(true){
-      const [update]=await once(socket,'message',timeout);
-      const fighter=JSON.parse(update).room.liveMatch.state.players.find(player=>player.id===first.id);
-      if(fighter.input.x===x&&fighter.input.y===y)return;
+      const {liveMatch}=await phone.next();
+      if(predicate(liveMatch.state))return liveMatch.state;
     }
   }
-  await direction(1,0,1);
-  await direction(0,0,2);
+  await until(state=>state.phase==='fight');
+  let observedMovement=false;
+  while(true){
+    direction(phone,1);
+    direction(computer,-1);
+    const {liveMatch:{state}}=await phone.next();
+    const [a,b]=state.players;
+    if(a.input.x===1&&b.input.x===-1)observedMovement=true;
+    if(Math.hypot(a.x-b.x,a.y-b.y)<85)break;
+  }
+  assert.equal(observedMovement,true);
+  direction(phone,0);
+  direction(computer,0);
+  await until(state=>state.players.every(player=>player.input.x===0));
+  function command(client,commandId,entries){
+    client.socket.send(JSON.stringify({action:'input',matchId:client.matchId,commandId,entries}));
+  }
+  command(phone,'touch-throw',[{kind:'quick',source:'touch',move:0}]);
+  const {contest}=await until(state=>Boolean(state.contest));
+  const tap=(source)=>({kind:'tap',source,contestStart:contest.start});
+  const batch=[tap('touch'),tap('touch'),tap('touch')];
+  command(phone,'touch-batch',batch);
+  command(phone,'touch-batch',batch);
+  command(computer,'keyboard-batch',[tap('keyboard')]);
+  await until(state=>state.contest?.attackTaps===3&&state.contest?.defenseTaps===1);
+  const landed=await until(state=>Boolean(state.contestHistory.length));
+  assert.equal(landed.contestHistory[0].attackWon,true);
+  assert.equal(landed.contestHistory[0].attackTaps,3);
+  assert.equal(landed.position,'half guard');
 });
