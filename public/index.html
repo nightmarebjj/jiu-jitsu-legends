@@ -242,6 +242,7 @@ body.match-active.device-mobile #match.second-touch-active #secondPlayerTouch{di
 body.match-active #app>header:has(#lobbyExtras){z-index:auto}
 #practiceTip{position:absolute;z-index:14;top:clamp(36px,11%,84px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);padding:6px 12px;border:1px solid #c4a354;border-radius:9px;background:#101d31f0;color:#fff1c4;text-align:center;font-size:clamp(11px,2.5vw,15px);pointer-events:none}
 #match .practice-target{outline:3px solid #ffdc73;outline-offset:2px}
+.room-share{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.room-share button{min-height:44px}.room-share span{color:#bddcff;font-size:13px}
 #matchPosition{position:absolute;z-index:7;left:50%;top:23%;transform:translateX(-50%);max-width:calc(100% - 24px);pointer-events:none;padding:4px 12px;border:1px solid #786747;border-radius:7px;background:#101b2bed;color:#fff0c0;font-size:clamp(11px,2.5vw,16px);line-height:1.25;text-align:center}
 #matchPosition[hidden]{display:none!important}
 #matchPosition[data-side="top"]{border-color:#61be9f;color:#b9ffdf}
@@ -725,7 +726,8 @@ const controlDefaults={order:[0,1,2,3,4,5,6,7,8,9],top:5,size:100,opacity:100,jo
 function getControls(){let c=profile.controls||{};return {...controlDefaults,...c,order:Array.isArray(c.order)&&c.order.length===10&&new Set(c.order).size===10&&c.order.every(i=>Number.isInteger(i)&&i>=0&&i<10)?c.order.slice():controlDefaults.order.slice(),keys:Array.isArray(c.keys)&&c.keys.length===10?c.keys.slice():controlDefaults.keys.slice()}}
 function applyControls(){let c=getControls(),m=$('#match');m.style.setProperty('--control-scale',c.size/100);m.style.setProperty('--control-opacity',c.opacity/100);m.classList.toggle('joy-right',c.joy==='right');m.classList.toggle('no-top',c.top===0);}
 function controlEditor(inMatch=false){if(document.getElementById('controlEditor'))return;keys={};resetJoystick();let c=getControls(),chosen=-1,modal=document.createElement('div');modal.id='controlEditor';modal.innerHTML=`<div class="editorPanel"><h2> CUSTOMIZE CONTROLS</h2><p>Drag moves to swap positions, or tap two moves. All buttons stay outside the mat.</p><div class="editTop"></div><div class="editMat"><b>JIU-JITSU LEGENDS</b><small>UNOBSTRUCTED ARENA</small></div><div class="editBottom"></div><div class="editOptions"><label>Top-row moves <select id="topCount">${[0,2,4,5,6,8,10].map(n=>`<option ${n===c.top?'selected':''}>${n}</option>`).join('')}</select></label><label>Button size <input id="buttonSize" type="range" min="75" max="125" value="${c.size}"></label><label>Opacity <input id="buttonOpacity" type="range" min="60" max="100" value="${c.opacity}"></label><label>Joystick <select id="joySide"><option value="left">Left</option><option value="right">Right</option></select></label></div><p id="editorStatus">Select a move to swap it.</p><div class="editActions"><button id="resetLayout">RESET</button><button id="cancelLayout">CANCEL</button><button class="gold" id="saveLayout">SAVE LAYOUT</button></div></div>`;(document.fullscreenElement||document.body).append(modal);let $e=q=>modal.querySelector(q);$e('#joySide').value=c.joy;let load=(online||versus)&&me()?me().loadout:profile.loadout;function render(){let make=(slot,i)=>`<button draggable="true" data-pos="${i}" class="${chosen===i?'selected':''}"><b>${icons[load[slot]]||'◆'} ${R.moves[load[slot]].name}</b><small>KEY ${c.keys[slot]}</small><input aria-label="Keyboard shortcut for ${R.moves[load[slot]].name}" data-keyslot="${slot}" maxlength="1" value="${c.keys[slot]}"></button>`;$e('.editTop').innerHTML=c.order.slice(0,c.top).map((v,i)=>make(v,i)).join('');$e('.editBottom').innerHTML=c.order.slice(c.top).map((v,i)=>make(v,i+c.top)).join('');modal.querySelectorAll('[data-pos]').forEach(b=>{let i=+b.dataset.pos;b.onclick=e=>{if(e.target.tagName==='INPUT')return;if(chosen<0){chosen=i;$e('#editorStatus').textContent='Choose the new position.'}else{swap(chosen,i)}render()};b.ondragstart=e=>{e.dataTransfer.setData('text/plain',String(i));};b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();let j=Number(e.dataTransfer.getData('text/plain'));if(Number.isInteger(j)&&j>=0&&j<10){swap(j,i);render()}}});modal.querySelectorAll('[data-keyslot]').forEach(el=>{el.onchange=()=>{let k=el.value.toLowerCase(),slot=+el.dataset.keyslot;if(!/^[0-9efghijklmopqrtvzxc]$/.test(k)||c.keys.some((v,i)=>v===k&&i!==slot)){el.value=c.keys[slot];$e('#editorStatus').textContent='Choose a unique number or unused letter.';return}c.keys[slot]=k;render()}})}function swap(a,b){[c.order[a],c.order[b]]=[c.order[b],c.order[a]];chosen=-1;$e('#editorStatus').textContent='Position changed.'}render();$e('#topCount').onchange=e=>{c.top=+e.target.value;chosen=-1;render()};$e('#buttonSize').oninput=e=>c.size=+e.target.value;$e('#buttonOpacity').oninput=e=>c.opacity=+e.target.value;$e('#joySide').onchange=e=>c.joy=e.target.value;$e('#cancelLayout').onclick=()=>modal.remove();$e('#resetLayout').onclick=()=>{c={...controlDefaults,order:controlDefaults.order.slice(),keys:controlDefaults.keys.slice()};$e('#topCount').value=c.top;$e('#buttonSize').value=c.size;$e('#buttonOpacity').value=c.opacity;$e('#joySide').value=c.joy;chosen=-1;render()};$e('#saveLayout').onclick=()=>{profile.controls=c;save();applyControls();if(playing)slots($('#combatSlots'),true);modal.remove()};}
-function slots(el,combat=false){if(combat){let c=getControls(),load=(online||versus)&&me()?me().loadout:profile.loadout;let make=i=>`<button data-slot="${i}"><span class="moveIcon">${icons[load[i]]||'◆'}</span><b class="moveName">${R.moves[load[i]].name}</b><small>${c.keys[i].toUpperCase()}</small></button>`;$('#topMoves').innerHTML=c.order.slice(0,c.top).map(make).join('');el.innerHTML=c.order.slice(c.top).map(make).join('');document.querySelectorAll('#topMoves [data-slot],#combatSlots [data-slot]').forEach(b=>b.onclick=event=>act(+b.dataset.slot,event.pointerType||onlineControlSource()));applyControls();return;}el.innerHTML=(combat&&(online||versus)&&me()?me().loadout:profile.loadout).map((id,i)=>`<button data-slot="${i}"><span class="moveIcon">${(icons[id]||'◆')}</span><b class="moveName">${R.moves[id].name}</b><small>${combat?(i+1)%10:R.moves[id].cost+' ⚡'}</small></button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>combat?act(+b.dataset.slot):page('locker'))}function refresh(){const recent=R.recentTapSamples(profile.tapPace);$('#lobbyTapAverage').textContent=recent.length?String(Math.round(R.averageTapPace(recent))):'—';updatePortraits(); $('#wallet').textContent=`🏆 ${profile.trophies}  ·  🪙 ${profile.coins} · STREAK ${profile.streak||0}`;$('#name').textContent=profile.name;$('#currentGameName').textContent=activeGameName||'Jiu-Jitsu Legends';$('#level').textContent='Level '+level();$('#xp').style.width=profile.xp%100+'%';$('#belt').textContent=['White','Blue','Purple','Brown','Black'][Math.min(4,Math.floor((level()-1)/5))]+' Belt';$('#stats').innerHTML=['Strength','Speed','Stamina','Technique','Defense','Recovery'].map((n,i)=>`<div>${n}<b>${Math.min(100,40+level()*3+i*3)}</b></div><div class="meter"><i style="width:${Math.min(100,40+level()*3+i*3)}%;background:${['#e95a70','#48c9ff','#62e68b','#c26dff','#81b9ff','#55e5ba'][i]}"></i></div>`).join('');slots($('#slots'));$('#upgradeMini').innerHTML=`<p>⚡ Max Energy　${100+(level()-1)*2+profile.energy*5}</p><p>⏱ Recovery　+${profile.regen*10}%</p><button data-page="upgrades">UPGRADE</button>`;$('#upgradeMini button').onclick=()=>page('upgrades')}
+let activeMoveButtons=[];
+function slots(el,combat=false){if(combat){let c=getControls(),load=(online||versus)&&me()?me().loadout:profile.loadout;let make=i=>`<button data-slot="${i}"><span class="moveIcon">${icons[load[i]]||'◆'}</span><b class="moveName">${R.moves[load[i]].name}</b><small>${c.keys[i].toUpperCase()}</small></button>`;$('#topMoves').innerHTML=c.order.slice(0,c.top).map(make).join('');el.innerHTML=c.order.slice(c.top).map(make).join('');activeMoveButtons=[...document.querySelectorAll('#topMoves [data-slot],#combatSlots [data-slot]')];activeMoveButtons.forEach(b=>b.onclick=event=>act(+b.dataset.slot,event.pointerType||onlineControlSource()));applyControls();return;}el.innerHTML=(combat&&(online||versus)&&me()?me().loadout:profile.loadout).map((id,i)=>`<button data-slot="${i}"><span class="moveIcon">${(icons[id]||'◆')}</span><b class="moveName">${R.moves[id].name}</b><small>${combat?(i+1)%10:R.moves[id].cost+' ⚡'}</small></button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>combat?act(+b.dataset.slot):page('locker'))}function refresh(){const recent=R.recentTapSamples(profile.tapPace);$('#lobbyTapAverage').textContent=recent.length?String(Math.round(R.averageTapPace(recent))):'—';updatePortraits(); $('#wallet').textContent=`🏆 ${profile.trophies}  ·  🪙 ${profile.coins} · STREAK ${profile.streak||0}`;$('#name').textContent=profile.name;$('#currentGameName').textContent=activeGameName||'Jiu-Jitsu Legends';$('#level').textContent='Level '+level();$('#xp').style.width=profile.xp%100+'%';$('#belt').textContent=['White','Blue','Purple','Brown','Black'][Math.min(4,Math.floor((level()-1)/5))]+' Belt';$('#stats').innerHTML=['Strength','Speed','Stamina','Technique','Defense','Recovery'].map((n,i)=>`<div>${n}<b>${Math.min(100,40+level()*3+i*3)}</b></div><div class="meter"><i style="width:${Math.min(100,40+level()*3+i*3)}%;background:${['#e95a70','#48c9ff','#62e68b','#c26dff','#81b9ff','#55e5ba'][i]}"></i></div>`).join('');slots($('#slots'));$('#upgradeMini').innerHTML=`<p>⚡ Max Energy　${100+(level()-1)*2+profile.energy*5}</p><p>⏱ Recovery　+${profile.regen*10}%</p><button data-page="upgrades">UPGRADE</button>`;$('#upgradeMini button').onclick=()=>page('upgrades')}
 function show(id){if(id!=='detail'&&id!=='match')stopNetworkPolling();if(id!=='match')$('#tapContest').hidden=true;['home','detail','match'].forEach(k=>$('#'+k).classList.toggle('hidden',k!==id));document.body.classList.toggle('match-active',id==='match');if(id!=='match'&&document.fullscreenElement===document.getElementById('match'))document.exitFullscreen().catch(()=>{});}function seasonReward(i){return i%5===0?{coins:500+i*10,xp:100,kind:'Championship chest'}:i%3===0?{coins:0,xp:50+i*5,kind:'Fighter XP'}:{coins:100+i*10,xp:0,kind:'Coins'}}
 function seasonPage(){if(playing)leave();show('detail');let sp=profile.season||(profile.season={xp:0,claimed:[]});let tier=Math.min(50,Math.floor(sp.xp/100));let d=$('#detail');d.innerHTML=`<div class="panel season-head"><h1>★ ROAD TO GLORY</h1><p>SEASON 1 · FREE PASS · ${tier}/50 TIERS</p><div class="meter"><i style="width:${Math.min(100,sp.xp/5000*100)}%;background:#ffce55"></i></div><p>${sp.xp} season XP · ${tier===50?'PASS COMPLETE':100-sp.xp%100+' XP to next tier'}</p><p>Earn 80 season XP per win, 25 per completed loss or draw, plus 20 for submission victories.</p><div class="season-grid">${Array.from({length:50},(_,j)=>{let i=j+1,r=seasonReward(i),claimed=sp.claimed.includes(i);return `<div class="season-tier ${i<=tier?'unlocked':''}"><small>TIER ${i}</small><strong>${i%5===0?'🏆':r.coins?'🪙':'⚡'}</strong><b>${r.kind}</b><span>${r.coins?r.coins+' coins ':''}${r.xp?r.xp+' fighter XP':''}</span><button data-claim="${i}" ${claimed||i>tier?'disabled':''} class="${i<=tier&&!claimed?'gold':''}">${claimed?'CLAIMED':i<=tier?'CLAIM':'LOCKED'}</button></div>`}).join('')}</div><button id="back">BACK</button></div>`;d.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{let i=+b.dataset.claim;if(i>Math.floor(sp.xp/100)||sp.claimed.includes(i))return;let r=seasonReward(i);sp.claimed.push(i);profile.coins+=r.coins;profile.xp+=r.xp;save();refresh();seasonPage()});$('#back').onclick=()=>page('home')}
 function dailyPage(){if(playing)leave();show('detail');let day=new Date().toLocaleDateString('en-CA');if(profile.daily?.day!==day)profile.daily={day,matches:0,wins:0,subs:0,claimed:[]};let q=profile.daily,goals=[['matches','Complete 3 matches',3,100],['wins','Win 2 matches',2,150],['subs','Win by submission',1,150]];$('#detail').innerHTML=`<div class="panel"><h1>DAILY CHALLENGES</h1><p>Earn bonus coins in campaign or sparring. Resets each local calendar day.</p>${goals.map(([k,t,n,r])=>`<p>${t} · ${Math.min(q[k],n)}/${n} <button data-goal="${k}" ${q[k]<n||q.claimed.includes(k)?'disabled':''}>${q.claimed.includes(k)?'CLAIMED':r+' coins'}</button></p>`).join('')}<button id="back">BACK</button></div>`;document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{let [k,t,n,r]=goals.find(x=>x[0]===b.dataset.goal);if(q[k]>=n&&!q.claimed.includes(k)){q.claimed.push(k);profile.coins+=r;save();dailyPage()}});$('#back').onclick=()=>page('home');}
@@ -1289,7 +1291,7 @@ function disconnectWorldPresence(){
   network.session++;
   clearTimeout(network.timer);
   Object.assign(network,{worldId:null,connection:null,token:null,requests:new Set(),timer:null,
-    view:null,busy:false,roomOpen:false,pending:[],enterNext:false,matchId:null,screenSignature:'',
+    view:null,busy:false,roomOpen:false,pending:[],enterNext:false,matchId:null,screenSignature:'',lastServerSnapshotAt:null,
     resultSignature:'',optionSignature:'',error:'',connectionError:'',friendPresence:new Map(),
     friendNotice:null,inviteSeenAt:new Map(),requestSeenAt:new Map()});
   showInviteIndicators();
@@ -1332,6 +1334,7 @@ async function enableWorldPresence(worldId){
 }
 const liveSnapshotInterval=50;
 const movementReplyLimit=220;
+const directionHeartbeat=105;
 function planPoll(session,nextDelay){
   clearTimeout(network.timer);
   if(!network.enabled||session!==network.session)return;
@@ -1381,8 +1384,7 @@ async function performNetworkRequest(action,fields,quiet,signal){
     localStorage.setItem(worldTokenKey(worldId),data.token);
     if(session===network.session)network.token=data.token;
   }else if(sequence>network.applied&&session===network.session){
-    if(data.serverSnapshotAt&&(data.serverSnapshotAt<(network.lastServerSnapshotAt??0)))return data;
-    if(data.serverSnapshotAt)network.lastServerSnapshotAt=data.serverSnapshotAt;
+    if(!acceptMatchSnapshot(data))return data;
     network.applied=sequence;
     network.view=data;
     if(traceMatchMovement&&timing)timing.appliedSequence=sequence;
@@ -1403,6 +1405,13 @@ async function registerWorldIdentity(session){
   };
   if(navigator.locks?.request)return navigator.locks.request('jjl-world-identity:'+worldId,join);
   return join();
+}
+function acceptMatchSnapshot(data){
+  const time=data.serverSnapshotAt;
+  if(!Number.isFinite(time))return true;
+  if(time<(network.lastServerSnapshotAt??0))return false;
+  network.lastServerSnapshotAt=time;
+  return true;
 }
 function closeMatchStream(){
   const stream=network.matchStream;
@@ -1446,6 +1455,7 @@ async function openMatchStream(session){
         const data=JSON.parse(event.slice(6));
         stream.ready=true;
         watch();
+        if(!acceptMatchSnapshot(data))continue;
         network.view=data;
         if(traceMatchMovement&&data.serverSnapshotAt){
           const previous=stream.lastServerSnapshot;
@@ -1497,8 +1507,7 @@ function openMatchSocket(session){
     clearTimeout(channel.deadline);
     channel.lastMessageAt=performance.now();
     channel.deadline=setTimeout(fallback,2500);
-    if(data.serverSnapshotAt<(network.lastServerSnapshotAt??0))return;
-    network.lastServerSnapshotAt=data.serverSnapshotAt;
+    if(!acceptMatchSnapshot(data))return;
     network.applied=network.requestNumber;
     network.view=data;
     if(network.connectionError)onlineStatus('',true);
@@ -1577,8 +1586,13 @@ function sendLiveCommands(){
 }
 function sendDirectionOnSocket(channel,direction,source){
   if(!channel?.ready||channel.socket.readyState!==WebSocket.OPEN||channel.socket.bufferedAmount>=4096)return false;
+  const now=performance.now();
+  const previous=channel.direction;
+  if(previous?.matchId===online.matchId&&previous.source===source&&previous.x===direction.x&&previous.y===direction.y&&
+    now-previous.at<directionHeartbeat)return true;
   channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,
     directionSequence:++network.requestNumber,direction:{kind:'direction',source,x:direction.x,y:direction.y}}));
+  channel.direction={matchId:online.matchId,source,x:direction.x,y:direction.y,at:now};
   return true;
 }
 function updateLiveMovement(channel,socketFresh,streaming,direction,source,now){
@@ -1653,7 +1667,6 @@ function applyNetworkState(snapshot,keepPlayers){
   if(!keepPlayers||!state){
     if(!network.matchStream?.ready)network.matchPolling=false;
     network.socketRetryAt=0;
-    network.lastServerSnapshotAt=null;
     stopLiveDirection();
     stopLiveSnapshot();
     network.liveCommandRequest=null;
@@ -1891,8 +1904,19 @@ function podiumMarkup(room,viewer){
     safeOnlineText(entry.name)+(entry.id===viewer?' · You':'')+
     (room.roundRobin?' · '+entry.wins+' wins · '+entry.submissions+' subs · '+entry.points+' pts':'')+'</span></li>').join('')+'</ol>';
 }
+// Keep a room button alive for the entire press while the server updates readiness.
+document.addEventListener('pointerdown',event=>{
+  if(event.target.closest?.('#detail .online-page button'))network.lobbyPointer=event.pointerId;
+},true);
+function releaseLobbyPointer(event){
+  if(network.lobbyPointer!==event.pointerId)return;
+  setTimeout(()=>{if(network.lobbyPointer===event.pointerId){network.lobbyPointer=null;renderNetworkLobby();}},0);
+}
+document.addEventListener('pointerup',releaseLobbyPointer,true);
+document.addEventListener('pointercancel',releaseLobbyPointer,true);
+addEventListener('blur',()=>{network.lobbyPointer=null;});
 function renderNetworkLobby(){
-  if(!network.roomOpen)return;
+  if(!network.roomOpen||network.lobbyPointer!=null)return;
   const view=network.view;
   const room=view?.room;
   const presentation=room?{...room,liveMatch:room.liveMatch?.id||null}:null;
@@ -1900,6 +1924,10 @@ function renderNetworkLobby(){
   if(signature===network.screenSignature)return;
   network.screenSignature=signature;
   const main=$('#detail');
+  const focused=document.activeElement;
+  const focusToRestore=main.contains(focused)&&focused.form?.id&&focused.name
+    ?{form:focused.form.id,name:focused.name,start:focused.selectionStart,end:focused.selectionEnd}
+    :null;
   const inputState=[...main.querySelectorAll('input,select')].map(el=>[el.form?.id,el.name,el.value,el.checked]);
   const optionSignature=JSON.stringify([room?.code,room?.mode,room?.inputMode,room?.discoverable,room?.minimum]);
   const optionsChanged=network.optionSignature!==optionSignature;
@@ -1917,6 +1945,7 @@ function renderNetworkLobby(){
       '<ul class="online-list">'+room.players.map(player=>'<li><span>'+e(player.name)+(player.id===room.host?' · Host':'')+
         '</span><span>'+(!player.online?'Disconnected':player.ready?'Ready':'Not ready')+'</span></li>').join('')+'</ul>';
     if(room.phase==='waiting'){
+      content+='<div class="room-share"><button type="button" id="copyRoomCode">Copy room code</button><span id="roomShareStatus" role="status">Share this code with your friend.</span></div>';
       if(hosts)content+='<form id="roomOptions" class="online-actions">'+modeControls(room.mode,room.inputMode,room.discoverable,room.minimum)+'<button type="submit">Set Mode</button></form>';
       if(room.mode==='quick'&&room.players.length>1){
       content+='<label>Choose an opponent<select id="onlineOpponent"><option value="">Any opponent</option>'+
@@ -1956,9 +1985,9 @@ function renderNetworkLobby(){
       room.pastMatches.map(match=>'<li><span>'+tournamentStage(match.stage,match.round)+' · '+match.names.map(e).join(' vs ')+'</span><b>'+e(match.winner||'Draw')+'</b></li>').join('')+'</ul></details>';
     content+='<button id="onlineLeaveRoom">Leave Room</button></section>';
   }else{
-    content+='<div class="online-grid"><form class="online-card" id="hostOnline"><h2>Host a Game</h2>'+
+    content+='<div class="online-grid"><form class="online-card" id="hostOnline"><h2>Host a Game</h2><p>Pick Mixed if a phone and a computer will play together.</p>'+
       modeControls('quick','mixed')+'<button type="submit" class="gold">Create Waiting Room</button></form>'+
-      '<form class="online-card" id="joinOnline"><h2>Join a Game</h2><label>Five-digit room code<input name="code" inputmode="numeric" autocomplete="off" pattern="[0-9]{5}" maxlength="5" required></label>'+
+      '<form class="online-card" id="joinOnline"><h2>Join a Game</h2><p>Get the five-digit code from the host, then press Ready in the waiting room.</p><label>Five-digit room code<input name="code" inputmode="numeric" autocomplete="off" pattern="[0-9]{5}" maxlength="5" required></label>'+
       '<button type="submit">Join Room</button></form>'+
       '<form class="online-card" id="findOnline"><h2>Find a Quick Match</h2><label>Input rules<select name="inputMode"><option value="mixed">Mixed</option><option value="touch">Touch Only</option><option value="keyboard">Keyboard &amp; Mouse</option></select></label>'+
       '<button type="submit">Find a Waiting Room</button></form></div>';
@@ -1980,10 +2009,26 @@ function renderNetworkLobby(){
   for(const [form,name,value,checked] of inputState){
     if(form==='roomOptions'&&optionsChanged)continue;
     const control=document.getElementById(form)?.elements.namedItem(name);
-    if(form==='onlineDisplayName')continue;
+    if(form==='onlineDisplayName'&&focusToRestore?.form!==form)continue;
     if(control?.type==='checkbox')control.checked=checked;
     else if(control)control.value=value;
   }
+  if(focusToRestore){
+    const field=document.getElementById(focusToRestore.form)?.elements.namedItem(focusToRestore.name);
+    if(field){
+      field.focus({preventScroll:true});
+      if(focusToRestore.start!==null&&typeof field.setSelectionRange==='function')field.setSelectionRange(focusToRestore.start,focusToRestore.end);
+    }
+  }
+  $('#copyRoomCode')?.addEventListener('click',async()=>{
+    const status=$('#roomShareStatus');
+    try{
+      await navigator.clipboard.writeText(room.code);
+      status.textContent='Copied '+room.code+'.';
+    }catch{
+      status.textContent='Share code '+room.code+'.';
+    }
+  });
   $('#networkBack').onclick=()=>{if(room)onlineAction('leave');page('home');};
   $('#hostOnline')?.addEventListener('submit',event=>{event.preventDefault();onlineAction('host',{...Object.fromEntries(new FormData(event.currentTarget)),discoverable:event.currentTarget.elements.discoverable.checked});});
   $('#findOnline')?.addEventListener('submit',event=>{event.preventDefault();onlineAction('find-quick',Object.fromEntries(new FormData(event.currentTarget)));});
@@ -2691,6 +2736,7 @@ function showMatchPosition(player){
 }
 let tutorialHint={range:false,ground:false,energy:false};
 let spectacle={};
+const arenaVignettes=new WeakMap();
 function combatPresentation(p,b,now){
  const evt=state.events.at(-1);
  const recent=state.contestHistory.at(-1);
@@ -2706,7 +2752,9 @@ function combatPresentation(p,b,now){
  if(evt&&signature!==spectacle.signature){spectacle.signature=signature;spectacle.until=now+1550;}
  g.save();
  // Soft arena vignette gives the mat a broadcast-style focus.
- let v=g.createRadialGradient(700,450,240,700,450,850);v.addColorStop(0,'transparent');v.addColorStop(1,'#02091988');g.fillStyle=v;g.fillRect(0,0,1400,788);
+ let v=arenaVignettes.get(g);
+ if(!v){v=g.createRadialGradient(700,450,240,700,450,850);v.addColorStop(0,'transparent');v.addColorStop(1,'#02091988');arenaVignettes.set(g,v);}
+ g.fillStyle=v;g.fillRect(0,0,1400,788);
  if(!state.contest&&!latestContestRecap()&&evt&&now<spectacle.until){g.globalAlpha=Math.min(1,(spectacle.until-now)/300);box(415,222,570,45,10,'#08172ce8');g.fillStyle=/PTS|PERFECT/.test(evt.text)?'#fce58a':'#e6f6ff';g.font='italic 800 22px system-ui';g.textAlign='center';g.fillText(evt.text.toUpperCase(),700,252,540);}
  g.restore();
 }
@@ -2752,7 +2800,7 @@ R.tick(state,dt);
 if(!versus&&resolving&&!state.contest&&resolving.attacker===p.id&&resolving.attackTaps>resolving.defenseTaps){
   p.cd*=1-profile.cool*.05;
 }
-if(!versus)p.energy=Math.min(p.max,p.energy+dt*profile.regen*.8)}arena();if(online)drawOnlineMatBoundary();if(!online||!online.spectating){document.querySelectorAll('#combatSlots [data-slot],#topMoves [data-slot]').forEach(btn=>{let m=R.moves[p.loadout[+btn.dataset.slot]];let ready=R.eligible(state,p,m);btn.classList.toggle('unavailable',!ready);btn.classList.toggle('readyMove',ready);});
+if(!versus)p.energy=Math.min(p.max,p.energy+dt*profile.regen*.8)}arena();if(online)drawOnlineMatBoundary();if(!online||!online.spectating){for(const btn of activeMoveButtons){const ready=R.eligible(state,p,R.moves[p.loadout[Number(btn.dataset.slot)]]);if(btn.classList.contains('readyMove')!==ready||!ready&&!btn.classList.contains('unavailable')){btn.classList.toggle('unavailable',!ready);btn.classList.toggle('readyMove',ready);}}
 if(versus&&document.body.classList.contains('device-mobile')){
   for(const button of $('#secondMoves').children){
     const ready=R.eligible(state,b,R.moves[b.loadout[+button.dataset.secondSlot]]);

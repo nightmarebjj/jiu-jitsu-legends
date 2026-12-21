@@ -73,14 +73,17 @@ test('Render binds to PORT and preserves a corrupt save before accepting new pla
       if(predicate(liveMatch.state))return liveMatch.state;
     }
   }
-  await until(state=>state.phase==='fight');
+  const starting=await until(state=>state.phase==='fight');
+  const toward=Math.sign(starting.players.find(player=>player.id===second.id).x-
+    starting.players.find(player=>player.id===first.id).x);
   let observedMovement=false;
   while(true){
-    direction(phone,1);
-    direction(computer,-1);
+    direction(phone,toward);
+    direction(computer,-toward);
     const {liveMatch:{state}}=await phone.next();
-    const [a,b]=state.players;
-    if(a.input.x===1&&b.input.x===-1)observedMovement=true;
+    const a=state.players.find(player=>player.id===first.id);
+    const b=state.players.find(player=>player.id===second.id);
+    if(a.input.x===toward&&b.input.x===-toward)observedMovement=true;
     if(Math.hypot(a.x-b.x,a.y-b.y)<85)break;
   }
   assert.equal(observedMovement,true);
@@ -102,4 +105,12 @@ test('Render binds to PORT and preserves a corrupt save before accepting new pla
   assert.equal(landed.contestHistory[0].attackWon,true);
   assert.equal(landed.contestHistory[0].attackTaps,3);
   assert.equal(landed.position,'half guard');
+  const closed=once(phone.socket,'close',timeout);
+  phone.socket.close();
+  await closed;
+  const reconnected=await connect(first,'touch');
+  const resumed=await reconnected.next();
+  assert.equal(reconnected.matchId,phone.matchId);
+  assert.equal(resumed.liveMatch.state.position,'half guard');
+  assert.equal(resumed.liveMatch.state.players.find(player=>player.id===first.id).points,2);
 });
