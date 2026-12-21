@@ -303,7 +303,7 @@ test('a delayed socket position uses polling without taking key release off the 
   const channel={ready:true,socket:{readyState:1,bufferedAmount:0,send(raw){messages.push(JSON.parse(raw));}}};
   const context={channel,WebSocket:{OPEN:1},online:{matchId:3},network:{requestNumber:10},
     stopLiveDirection(){},stopLiveSnapshot(){},requestLiveSnapshot(){snapshots++;},sendLiveDirection(){alternateInputs++;}};
-  runInNewContext(slice('function updateLiveMovement','async function onlinePoll'),context);
+  runInNewContext(slice('function sendDirectionOnSocket','async function onlinePoll'),context);
   runInNewContext("updateLiveMovement(channel,false,false,{x:0,y:0},'keyboard',1000)",context);
   assert.equal(snapshots,1);
   assert.equal(alternateInputs,0);
@@ -377,6 +377,7 @@ test('taps from a failed request are resent once under the same batch id',async(
 
 test('the mobile joystick keeps its first finger until release or loss of focus',()=>{
   const captured=new Set();
+  const released=[];
   const events=new Map();
   const documentEvents=new Map();
   const pad={
@@ -391,7 +392,8 @@ test('the mobile joystick keeps its first finger until release or loss of focus'
     $:selector=>selector==='#joy'?pad:knob,
     playing:true,paused:false,ending:false,online:{},network:{},performance:{now:()=>100},joy:{x:0,y:0},
     addEventListener:(name,callback)=>events.set(name,callback),
-    document,flushKeyboardMovement(){}
+    document,keys:{},flushKeyboardMovement(){},onlineControlSource:()=> 'touch',
+    sendDirectionOnSocket(_channel,direction,source){released.push([direction.x,direction.y,source]);}
   };
   runInNewContext(slice("addEventListener('blur',()=>{\n  keys={};","document.querySelectorAll('[data-quick]')"),context);
   const pointer=(pointerId,clientX,clientY)=>({pointerId,clientX,clientY,button:0});
@@ -407,6 +409,7 @@ test('the mobile joystick keeps its first finger until release or loss of focus'
   assert.equal(context.joy.y,0);
   assert.equal(knob.style.transform,'translate(-50%,-50%)');
   assert.equal(context.network.touchReleasedAt,100);
+  assert.deepEqual(released,[[0,0,'touch']]);
   pad.onpointerdown(pointer(3,15,50));
   document.hidden=true;
   documentEvents.get('visibilitychange')();
@@ -438,4 +441,23 @@ test('joystick release holds the fighter still through sideways and late server 
   player.targetX=350;
   frame();
   assert(player.x>300);
+});
+
+test('accepted keyboard and touch taps get local feedback without changing the server score',()=>{
+  const left={};
+  const player={id:'local'};
+  const feedback=[],sent=[];
+  const context={
+    playing:true,ending:false,paused:false,versus:false,online:{id:player.id},
+    state:{players:[player],contest:{attackTaps:2}},document:{getElementById:()=>null},
+    $:()=>left,showTapInput:button=>feedback.push(button),
+    onlineAction(action,fields){sent.push([action,fields.source]);return sent.length<=2;}
+  };
+  runInNewContext(slice('function tapFor(','for(const [id,player] of'),context);
+  context.tapFor(player,'keyboard');
+  context.tapFor(player,'touch');
+  context.tapFor(player,'touch');
+  assert.deepEqual(sent,[['tap','keyboard'],['tap','touch'],['tap','touch']]);
+  assert.deepEqual(feedback,[left,left]);
+  assert.equal(context.state.contest.attackTaps,2);
 });
