@@ -264,7 +264,7 @@ body.match-active #app>header:has(#lobbyExtras){z-index:auto}
 #home #modes{grid-column:1/-1}
 #home #hero{min-width:0}
 #home #lobbyFighter{width:100%;max-height:175px;object-fit:contain}}
-</style><body><main id="app"><header><div id="lobbyNoticeStrip" hidden><button id="lobbyOnlineInvite" class="online-invite" type="button" hidden></button></div><div class="nt-brand">JIU-JITSU LEGENDS<small>JIU-JITSU GAME</small></div><nav id="nav"><button id="deviceChange" type="button">DEVICE</button><button id="myGames" type="button">MY GAMES</button><button data-page="home">▶ PLAY</button><button id="lobbyMore" type="button" aria-expanded="false" aria-controls="lobbyExtras">More <span aria-hidden="true">+</span></button><button data-page="fighters">🥋 FIGHTERS</button><button data-page="locker">▦ LOADOUT</button><button data-page="controls">⚙ CONTROLS</button><button data-page="upgrades">⬆ UPGRADES</button><button data-page="progress">🏆 PROGRESSION</button><button data-page="season" class="gold">★ SEASON PASS</button><button data-page="daily">DAILY CHALLENGES</button></nav><div id="wallet"></div><section id="lobbyExtras" aria-label="More game options" hidden></section></header><section id="home" class="screen"><aside id="modes"><button id="help" class="lobby-start gold">Learn to Play<small>Move, take down, and try a tap contest</small></button><button data-mode="campaign" class="lobby-start selected">Campaign<small>Continue your solo levels</small></button><button id="openOnline" class="lobby-start">Play with Friends<small>Host or join an online room</small></button><button data-mode="spar" class="lobby-start">Sparring vs AI<small>Practice against a bot</small></button><button id="fullGuide">NEW PLAYER GUIDE</button></aside><div id="hero"><canvas id="lobbyFighter" width="520" height="560" role="img" aria-label="Your current fighter"></canvas><div class="hero-label">YOUR FIGHTER</div></div><div class="center"><div class="panel"><small id="currentGameName">Jiu-Jitsu Legends</small><h2 id="name">Rio Silva</h2><div id="level"></div><div class="meter"><i id="xp"></i></div><div id="lobbyTapPace">Recent clicks/min <strong id="lobbyTapAverage">—</strong></div><div id="stats"></div></div><div class="panel"><h3>BELT PROGRESSION</h3><div id="belts">⚪　🔵　🟣　🟤　⚫</div><b id="belt"></b></div></div><div class="right"><div class="panel"><h3>MOVE LOADOUT <small>(10/10)</small></h3><div id="slots" class="slots"></div><button data-page="locker">✎ CUSTOMIZE MOVES</button></div><div class="panel preview"></div></div><div class="roster panel"><button data-page="fighters">CHOOSE FIGHTER</button></div><div class="panel upgrade"><h3>⬆ UPGRADE & PROGRESS</h3><div id="upgradeMini"></div></div><button id="play" class="gold">▶ PLAY NOW</button></section><section id="detail" class="screen hidden"></section><section id="match" class="screen hidden"><div id="topMoves" class="slots"></div><div id="arenaViewport"><output id="matchPosition" aria-live="polite" hidden></output><div id="practiceTip" role="status" aria-live="polite" hidden></div><div id="onlineMatchStatus" hidden role="status"></div><div id="contestRecap" hidden role="status">
+</style><body><main id="app"><header><div id="lobbyNoticeStrip" hidden><button id="lobbyOnlineInvite" class="online-invite" type="button" hidden></button></div><div class="nt-brand">JIU-JITSU LEGENDS<small>JIU-JITSU GAME</small></div><nav id="nav"><button id="deviceChange" type="button">DEVICE</button><button id="myGames" type="button">MY GAMES</button><button data-page="home">▶ PLAY</button><button id="lobbyMore" type="button" aria-expanded="false" aria-controls="lobbyExtras">More <span aria-hidden="true">+</span></button><button data-page="fighters">🥋 FIGHTERS</button><button data-page="locker">▦ LOADOUT</button><button data-page="controls">⚙ CONTROLS</button><button data-page="upgrades">⬆ UPGRADES</button><button data-page="progress">🏆 PROGRESSION</button><button data-page="season" class="gold">★ SEASON PASS</button><button data-page="daily">DAILY CHALLENGES</button></nav><div id="wallet"></div><section id="lobbyExtras" aria-label="More game options" hidden><button id="musicToggle" type="button" aria-pressed="true">Music On</button><button id="effectsToggle" type="button" aria-pressed="true">Effects On</button></section></header><section id="home" class="screen"><aside id="modes"><button id="help" class="lobby-start gold">Learn to Play<small>Move, take down, and try a tap contest</small></button><button data-mode="campaign" class="lobby-start selected">Campaign<small>Continue your solo levels</small></button><button id="openOnline" class="lobby-start">Play with Friends<small>Host or join an online room</small></button><button data-mode="spar" class="lobby-start">Sparring vs AI<small>Practice against a bot</small></button><button id="fullGuide">NEW PLAYER GUIDE</button></aside><div id="hero"><canvas id="lobbyFighter" width="520" height="560" role="img" aria-label="Your current fighter"></canvas><div class="hero-label">YOUR FIGHTER</div></div><div class="center"><div class="panel"><small id="currentGameName">Jiu-Jitsu Legends</small><h2 id="name">Rio Silva</h2><div id="level"></div><div class="meter"><i id="xp"></i></div><div id="lobbyTapPace">Recent clicks/min <strong id="lobbyTapAverage">—</strong></div><div id="stats"></div></div><div class="panel"><h3>BELT PROGRESSION</h3><div id="belts">⚪　🔵　🟣　🟤　⚫</div><b id="belt"></b></div></div><div class="right"><div class="panel"><h3>MOVE LOADOUT <small>(10/10)</small></h3><div id="slots" class="slots"></div><button data-page="locker">✎ CUSTOMIZE MOVES</button></div><div class="panel preview"></div></div><div class="roster panel"><button data-page="fighters">CHOOSE FIGHTER</button></div><div class="panel upgrade"><h3>⬆ UPGRADE & PROGRESS</h3><div id="upgradeMini"></div></div><button id="play" class="gold">▶ PLAY NOW</button></section><section id="detail" class="screen hidden"></section><section id="match" class="screen hidden"><div id="topMoves" class="slots"></div><div id="arenaViewport"><output id="matchPosition" aria-live="polite" hidden></output><div id="practiceTip" role="status" aria-live="polite" hidden></div><div id="onlineMatchStatus" hidden role="status"></div><div id="contestRecap" hidden role="status">
   <strong id="contestRecapResult"></strong><span id="contestRecapScore"></span>
 </div><canvas id="canvas" width="1400" height="788" tabindex="0"></canvas><div id="hud"><div class="fighterhud"><img src="data:image/webp;base64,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"><div><strong id="pname"></strong><div class="meter green" title="Points (10 point visual scale)"><i id="php"></i></div><div class="meter blue"><i id="pe"></i></div></div></div><div id="clock">01:30</div><div class="fighterhud rival"><div><strong id="bname"></strong><div class="meter green" title="Points (10 point visual scale)"><i id="bhp"></i></div><div class="meter blue"><i id="be"></i></div></div><img src="data:image/webp;base64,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"></div></div></div><section id="tapContest" hidden aria-labelledby="tapMove">
   <header><strong id="tapMove"></strong><output id="tapTime" aria-label="Seconds remaining"></output></header>
@@ -742,7 +742,7 @@ function showLobbyExtras(expanded){
   lobbyExtras.hidden=!expanded;
 }
 moreButton.onclick=()=>showLobbyExtras(lobbyExtras.hidden);
-lobbyExtras.addEventListener('click',event=>{if(event.target.closest('button'))showLobbyExtras(false);});
+lobbyExtras.addEventListener('click',event=>{if(event.target.closest('button:not([aria-pressed])'))showLobbyExtras(false);});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!lobbyExtras.hidden)showLobbyExtras(false);});
 document.querySelector('[data-mode="campaign"]').addEventListener('click',campaign);
 document.querySelector('[data-mode="spar"]').addEventListener('click',()=>{mode='spar';startLocal();});$('#play').onclick=()=>mode==='campaign'?campaign():mode==='spar'?(profile.tutorialDone?startLocal():launchTutorial(()=>startLocal())):page('online');$('#quit').onclick=()=>{if(online&&(ending||online.spectating))openNetworkLobby();else page('home');};
@@ -813,7 +813,109 @@ function me(){return state?.players.find(p=>p.id===(online?.id||'me'))||(online?
 function act(slot,source=onlineControlSource()){if(!playing||ending||paused||online?.spectating)return;
 const fighter=me(),move=R.moves[fighter?.loadout[slot]];
 if(fighter&&move&&!R.eligible(state,fighter,move)){coach(moveUnavailable(fighter,move),1400);if(!online)return;}
-if(online){onlineAction('move',{slot,source});return}let p=me();if(p&&R.act(state,p,slot)&&!state.contest){if(!versus)p.cd*=1-profile.cool*.05;burst(p);soundFX(p.anim)}}let audio;function soundFX(kind){try{if(localStorage.jjlMute==='1')return;audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();const t=audio.currentTime, impact=kind==='throw'||kind==='hit', win=kind==='victory';const notes=win?[392,523,659,784]:impact?[110,58]:kind==='block'?[250,410]:[330,240];notes.forEach((freq,i)=>{let o=audio.createOscillator(),gain=audio.createGain(),start=t+i*(win?.11:.025);o.type=impact?'triangle':'sine';o.frequency.setValueAtTime(freq,start);o.frequency.exponentialRampToValueAtTime(win?freq:Math.max(35,freq*.55),start+.13);gain.gain.setValueAtTime(.001,start);gain.gain.linearRampToValueAtTime(.075,start+.012);gain.gain.exponentialRampToValueAtTime(.001,start+.23);o.connect(gain).connect(audio.destination);o.start(start);o.stop(start+.24);});if(impact){let buf=audio.createBuffer(1,Math.floor(audio.sampleRate*.12),audio.sampleRate),data=buf.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.exp(-i/data.length*7);let src=audio.createBufferSource(),f=audio.createBiquadFilter(),gain=audio.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=650;gain.gain.value=.22;src.connect(f).connect(gain).connect(audio.destination);src.start();}}catch(e){}}function input(){let x=(keys.r?1:0)-(keys.l?1:0)+joy.x,y=(keys.d?1:0)-(keys.u?1:0)+joy.y,l=Math.max(1,Math.hypot(x,y));return{x:x/l,y:y/l}}function completeTutorial(){
+if(online){onlineAction('move',{slot,source});return}let p=me();if(p&&R.act(state,p,slot)&&!state.contest){if(!versus)p.cd*=1-profile.cool*.05;burst(p);soundFX(p.anim)}}let audio;
+let musicGain;
+let musicOn=true,effectsOn=true;
+try{
+  musicOn=localStorage.jjlMusic!=='0';
+  effectsOn=localStorage.jjlMute!=='1';
+}catch{}
+let musicNoteAt=0,musicBeat=0,musicScene='',musicTimer=null;
+const musicChords=[[45,48,52,55],[41,45,48,52],[48,52,55,59],[43,47,50,55]];
+function soundTone(freq,start,duration,volume,type,target,endFreq=freq){
+  const voice=audio.createOscillator(),gain=audio.createGain();
+  voice.type=type;
+  voice.frequency.setValueAtTime(freq,start);
+  voice.frequency.exponentialRampToValueAtTime(endFreq,start+duration*.75);
+  gain.gain.setValueAtTime(.0001,start);
+  gain.gain.linearRampToValueAtTime(volume,start+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+  voice.connect(gain).connect(target);
+  voice.start(start);
+  voice.stop(start+duration+.01);
+}
+function scheduleMusic(){
+  if(!audio||!musicOn||document.hidden||audio.state!=='running')return;
+  const scene=document.body.classList.contains('match-active')?'match':'lobby';
+  if(scene!==musicScene){musicScene=scene;musicBeat=0;}
+  const fight=scene==='match';
+  const interval=fight?.27:.43;
+  if(musicNoteAt<audio.currentTime)musicNoteAt=audio.currentTime+.025;
+  while(musicNoteAt<audio.currentTime+.18){
+    const chord=musicChords[Math.floor(musicBeat/8)%musicChords.length];
+    const step=musicBeat%8;
+    const hz=note=>440*2**((note-69)/12);
+    if(step===0||step===4)soundTone(hz(chord[0]-12),musicNoteAt,interval*1.85,.13,'sine',musicGain);
+    if(fight&&(step===0||step===4))soundTone(106,musicNoteAt,.13,.11,'sine',musicGain,46);
+    if(!fight||step%2===0){
+      const melody=chord[[0,2,1,3,2,1,3,2][step]]+12;
+      soundTone(hz(melody),musicNoteAt,interval*.9,.075,fight?'triangle':'sine',musicGain);
+    }
+    musicNoteAt+=interval;
+    musicBeat++;
+  }
+}
+function updateMusic(){
+  if(!musicGain)return;
+  clearInterval(musicTimer);
+  musicTimer=null;
+  const active=musicOn&&!document.hidden;
+  musicGain.gain.setTargetAtTime(active?.30:.0001,audio.currentTime,.04);
+  if(active){scheduleMusic();musicTimer=setInterval(scheduleMusic,90);}
+}
+function enableGameAudio(){
+  try{
+    if(!audio){
+      const Audio=window.AudioContext||window.webkitAudioContext;
+      if(!Audio)return;
+      audio=new Audio();
+      musicGain=audio.createGain();
+      musicGain.gain.value=.0001;
+      musicGain.connect(audio.destination);
+    }
+    if(audio.state==='running')updateMusic();
+    else void audio.resume().then(updateMusic).catch(()=>{});
+  }catch{}
+}
+const effectsNotes={
+  victory:[392,523,659,784],score:[369,554,740],defended:[245,166],contest:[380,520],
+  throw:[124,54],hit:[124,54],block:[250,410],default:[330,240]
+};
+function soundFX(kind){
+  if(!effectsOn||audio?.state!=='running'||document.hidden)return;
+  const notes=effectsNotes[kind]||effectsNotes.default;
+  const impact=kind==='throw'||kind==='hit';
+  const beat=kind==='victory'?.10:kind==='score'?.062:.035;
+  const now=audio.currentTime;
+  notes.forEach((freq,index)=>soundTone(freq,now+index*beat,impact?.15:.19,.07,
+    impact?'triangle':'sine',audio.destination,impact?freq*.70:freq));
+}
+function setupAudioControls(){
+  const music=$('#musicToggle'),effects=$('#effectsToggle');
+  function labels(){
+    music.textContent='Music '+(musicOn?'On':'Off');
+    music.setAttribute('aria-pressed',String(musicOn));
+    effects.textContent='Effects '+(effectsOn?'On':'Off');
+    effects.setAttribute('aria-pressed',String(effectsOn));
+  }
+  music.onclick=()=>{
+    musicOn=!musicOn;
+    try{localStorage.jjlMusic=musicOn?'1':'0';}catch{}
+    labels();
+    if(musicOn)enableGameAudio();
+    else updateMusic();
+  };
+  effects.onclick=()=>{
+    effectsOn=!effectsOn;
+    try{localStorage.jjlMute=effectsOn?'0':'1';}catch{}
+    labels();
+    if(effectsOn){enableGameAudio();soundFX('score');}
+  };
+  for(const event of ['pointerdown','keydown'])document.addEventListener(event,enableGameAudio,{once:true,capture:true});
+  document.addEventListener('visibilitychange',updateMusic);
+  labels();
+}
+function input(){let x=(keys.r?1:0)-(keys.l?1:0)+joy.x,y=(keys.d?1:0)-(keys.u?1:0)+joy.y,l=Math.max(1,Math.hypot(x,y));return{x:x/l,y:y/l}}function completeTutorial(){
   if(profile.tutorialDone)return;
   profile.tutorialDone=true;
   saveActiveGame();
@@ -1441,30 +1543,33 @@ function requestLiveSnapshot(now){
 function sendLiveCommands(){
   const channel=network.matchSocket;
   const socketOpen=()=>channel?.ready&&channel.socket.readyState===WebSocket.OPEN&&channel.socket.bufferedAmount<4096;
-  // Taps ride the live socket like movement, so one slow HTTP reply cannot hold them back.
-  if(network.pending.length&&socketOpen()){
+  let retry=network.retryCommand;
+  if(retry&&retry.until<performance.now())retry=network.retryCommand=null;
+  const newBatch=limit=>{
+    const entries=network.pending.splice(0,limit);
+    network.commandNumber=(network.commandNumber||0)+1;
+    return {commandId:String(network.connection??'c')+'-'+network.commandNumber,entries};
+  };
+  if(socketOpen()){
+    if(retry){
+      network.retryCommand=null;
+      channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,commandId:retry.commandId,entries:retry.entries}));
+    }
     while(network.pending.length&&socketOpen()){
-      const entries=network.pending.splice(0,24);
-      network.commandNumber=(network.commandNumber||0)+1;
-      channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,
-        commandId:String(network.connection??'c')+'-'+network.commandNumber,entries}));
+      const batch=newBatch(24);
+      channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,...batch}));
     }
     return;
   }
-  if(network.liveCommandRequest)return;
-  let batch=network.retryCommand;
+  if(network.liveCommandRequest||(!retry&&!network.pending.length))return;
   network.retryCommand=null;
-  if(!batch||batch.until<performance.now()){
-    if(!network.pending.length)return;
-    network.commandNumber=(network.commandNumber||0)+1;
-    batch={commandId:String(network.connection??'c')+'-'+network.commandNumber,entries:network.pending.splice(0,64)};
-  }
+  const batch=retry||newBatch(64);
   const request=networkRequest('input',{matchId:online.matchId,commandId:batch.commandId,entries:batch.entries,noSnapshot:true},true,AbortSignal.timeout(2500));
   network.liveCommandRequest=request;
   void request.catch(error=>{
     // Resend taps under the same id: the server ignores a batch it already counted.
     const taps=batch.entries.filter(entry=>entry.kind==='tap');
-    if(taps.length&&network.liveCommandRequest===request)network.retryCommand={commandId:batch.commandId,entries:taps,until:performance.now()+1500};
+    if(!retry&&taps.length&&network.liveCommandRequest===request)network.retryCommand={commandId:batch.commandId,entries:taps,until:performance.now()+1500};
     if(network.liveCommandRequest===request)onlineStatus(error.message,true);
   }).finally(()=>{
     if(network.liveCommandRequest===request)network.liveCommandRequest=null;
@@ -1534,7 +1639,9 @@ function onlineAction(action,fields={}){
     if(!online||online.spectating||ending||network.pending.length>=64)return;
     if(action==='tap'&&!state.contest)return;
     network.pending.push({kind:action,...fields,contestStart:state.contest?.start});
-    if(!network.busy){clearTimeout(network.timer);onlinePoll(network.session);}
+    const channel=network.matchSocket;
+    if(channel?.ready&&channel.socket.readyState===WebSocket.OPEN&&channel.socket.bufferedAmount<4096)sendLiveCommands();
+    else if(!network.busy){clearTimeout(network.timer);onlinePoll(network.session);}
     return true;
   }
   if(action==='leave')network.enterNext=false;
@@ -2269,16 +2376,21 @@ function blendPair(from,to,t){
   frame.ba=from.ba+turnDelta(from.ba,to.ba)*t;
   return frame;
 }
-function armbarContact(frame,progress,fromBottom){
-  // Convert through stage coordinates before matching hands across two local rigs.
-  const rotate=([r,f,z],angle,x,y)=>[x-Math.sin(angle)*r+Math.cos(angle)*f,y+Math.cos(angle)*r+Math.sin(angle)*f,z];
-  const localA=([x,y,z])=>{
-    const dx=x-frame.af,dy=y-frame.ar;
-    return [-Math.sin(frame.aa)*dx+Math.cos(frame.aa)*dy,Math.cos(frame.aa)*dx+Math.sin(frame.aa)*dy,z];
-  };
-  const wrist=localA(rotate(frame.B.hands[1],frame.ba,frame.bf,frame.br));
+function armbarContact(frame,progress,fromBottom,attackerLook,defenderLook){
+  // Match the rendered wrist across rigs, including each selected fighter’s proportions.
+  const [r,f,z]=frame.B.hands[1];
+  const defenderWidth=defenderLook?.build||1;
+  const attackerWidth=attackerLook?.build||1;
+  const x=frame.bf-Math.sin(frame.ba)*r*defenderWidth+Math.cos(frame.ba)*f-frame.af;
+  const y=frame.br+Math.cos(frame.ba)*r*defenderWidth+Math.sin(frame.ba)*f-frame.ar;
+  const wrist=[(-Math.sin(frame.aa)*x+Math.cos(frame.aa)*y)/attackerWidth,
+    Math.cos(frame.aa)*x+Math.sin(frame.aa)*y,z*(defenderLook?.height||1)/(attackerLook?.height||1)];
   const weight=fromBottom?smoothPose((progress-.10)/.28):smoothPose((progress-.20)/.22);
-  frame.A.hands=frame.A.hands.map((hand,i)=>mix(hand,[wrist[0]+(i?2.5:-2.5),wrist[1]+(i?1.5:-1.5),wrist[2]+1],weight));
+  frame.A.hands=frame.A.hands.map((hand,index)=>{
+    const target=mix(hand,[wrist[0]+(index?2.5:-2.5),wrist[1]+(index?1.5:-1.5),wrist[2]+1],weight);
+    frame.A.elbows[index]=frame.A.elbows[index].map((value,axis)=>value+(target[axis]-hand[axis])*.32);
+    return target;
+  });
 }
 const smoothPose=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 const mountClip=[K(0,side,back,0,8,28,0,-Math.PI/2,Math.PI),K(.45,halfTop,back,-8,10,12,0,-.55,Math.PI),K(1,mountTop,back,-8,8,0,0,0,Math.PI)];
@@ -2310,8 +2422,12 @@ function drawPairFrame(f,a,b,p,now,viewAngle=pairViewAngle,emphasis=1){
  }
  paintFighterSurfaces(surfaces);
 }
+function pairedProgress(fx,duration,contest,previous){
+ const value=Math.max(0,Math.min(1,1-fx/(duration||.7)));
+ return contest&&previous?.start===contest.start?Math.max(value,previous.progress):value;
+}
 function paired(p,b,now){
- const a=[p,b].find(q=>q.fx>0&&['throw','sub','position'].includes(q.anim));
+ const a=[p,b].find(q=>(q.fx>0||state.contest?.kind==='sub'&&state.contest.attacker===q.id)&&['throw','sub','position'].includes(q.anim));
  if(a){
    const q=a===p?b:p;
    if(q.anim!=='block'){
@@ -2321,16 +2437,17 @@ function paired(p,b,now){
        :(clips[a.move]||(a.anim==='throw'?dbl:arm)))).slice();
      if(a.previousPosition)clip[0]=groundFrame(a.previousPosition,a.previousTop===a.id);
      if(a.anim==='position'||a.anim==='throw')clip[clip.length-1]={...groundFrame(state.position,state.top===a.id),t:1};
-     const progress=Math.max(0,Math.min(1,1-a.fx/(a.animDuration||.7)));
+     const submissionActive=state.contest?.kind==='sub'&&state.contest.attacker===a.id;
+     const previous=submissionPresentation.get(state);
+     const progress=pairedProgress(a.fx,a.animDuration,submissionActive?state.contest:null,previous);
      const index=clip.findIndex(key=>key.t>=progress);
      const k=index<0?clip.length-1:Math.max(1,index), from=clip[k-1], to=clip[k];
      const f=blendPair(from,to,smoothPose((progress-from.t)/Math.max(.0001,to.t-from.t)));
      const viewAngle=pairViewAngle+(armbarEntry&&fromBottom?-.58*smoothPose(progress/.55):0);
-     const submissionActive=state.contest?.kind==='sub'&&state.contest.attacker===a.id;
      const emphasis=1+(submissionActive ? .16*smoothPose(progress/.55):0);
-     if(a.move==='Armbar')armbarContact(f,progress,fromBottom);
+     if(a.move==='Armbar')armbarContact(f,progress,fromBottom,a.look,q.look);
      if(submissionActive){
-       submissionPresentation.set(state,{attacker:a,defender:q,pose:f,viewAngle,emphasis,release:null});
+       submissionPresentation.set(state,{attacker:a,defender:q,pose:f,viewAngle,emphasis,progress,start:state.contest.start,release:null});
      }else submissionPresentation.delete(state);
      drawPairFrame(f,a,q,p,now,viewAngle,emphasis);
      if(submissionActive)return true;
@@ -2573,11 +2690,20 @@ function showMatchPosition(player){
   setText(badge,side?(side==='top'?'Top':'Bottom')+' · '+label:label);
 }
 let tutorialHint={range:false,ground:false,energy:false};
-let spectacle={last:'',until:0,flash:0};
-function combatPresentation(p,b,now,dt){
- let evt=state.events[state.events.length-1];
- if(evt&&evt!==spectacle.last){spectacle.last=evt;spectacle.until=now+1550;spectacle.flash=.23;if(/PTS|COUNTER|DEFENDED|escaped/.test(evt.text))soundFX(/PTS/.test(evt.text)?'throw':'block');}
- spectacle.flash=Math.max(0,spectacle.flash-dt);
+let spectacle={};
+function combatPresentation(p,b,now){
+ const evt=state.events.at(-1);
+ const recent=state.contestHistory.at(-1);
+ const totalPoints=(p.points||0)+(b.points||0);
+ if(spectacle.state!==state)spectacle={state,contest:null,resolved:null,totalPoints,until:0};
+ if(totalPoints>spectacle.totalPoints)soundFX('score');
+ else if(recent&&spectacle.resolved!==recent.resolvedAt&&!recent.attackWon)soundFX('defended');
+ if(state.contest&&spectacle.contest!==state.contest.start)soundFX('contest');
+ spectacle.totalPoints=totalPoints;
+ spectacle.contest=state.contest?.start??null;
+ spectacle.resolved=recent?.resolvedAt??null;
+ const signature=state.events.map(entry=>entry.text).join('|');
+ if(evt&&signature!==spectacle.signature){spectacle.signature=signature;spectacle.until=now+1550;}
  g.save();
  // Soft arena vignette gives the mat a broadcast-style focus.
  let v=g.createRadialGradient(700,450,240,700,450,850);v.addColorStop(0,'transparent');v.addColorStop(1,'#02091988');g.fillStyle=v;g.fillRect(0,0,1400,788);
@@ -2632,7 +2758,7 @@ if(versus&&document.body.classList.contains('device-mobile')){
     const ready=R.eligible(state,b,R.moves[b.loadout[+button.dataset.secondSlot]]);
     button.setAttribute('aria-disabled',String(!ready));
   }
-}}let ordered=[p,b].sort((a,b)=>a.y-b.y);if(!paired(p,b,now)){ordered.forEach(q=>{let rival=q===p?b:p;fighter(q,q===p?0:1,now,standingMotion(q,rival,now))});}if(Math.hypot(p.x-b.x,p.y-b.y)<88){let [x,y]=pt((p.x+b.x)/2,(p.y+b.y)/2);g.strokeStyle='#ffdf6d';g.lineWidth=4;g.beginPath();g.ellipse(x,y+8,90,24,0,0,Math.PI*2);g.stroke()}particles=particles.filter(q=>q.t>0);for(let q of particles){q.t-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;let[x,y]=pt(q.x,q.y);g.globalAlpha=Math.max(0,q.t*2);ell(x,y,5,5,'#ffcf66')}g.globalAlpha=1;if(state.time<3){g.font='italic 1000 160px system-ui';g.textAlign='center';g.strokeStyle='#11152e';g.lineWidth=18;g.strokeText(Math.ceil(3-state.time),700,440);g.fillStyle='#ffdf5a';g.fillText(Math.ceil(3-state.time),700,440)}else if(state.time<3.8){g.font='italic 1000 120px system-ui';g.textAlign='center';g.fillStyle='#ffdf5a';g.fillText('GO!',700,440)}$('#pname').textContent=p.name+' · '+(p.points||0)+' PTS';$('#bname').textContent=b.name+' · '+(b.points||0)+' PTS';$('#php').style.width=Math.min(100,(p.points||0)*10)+'%';$('#bhp').style.width=Math.min(100,(b.points||0)*10)+'%';$('#pe').style.width=p.energy/p.max*100+'%';$('#be').style.width=b.energy/b.max*100+'%';let t=Math.ceil(state.remaining);$('#clock').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(versus&&!state.contest&&!document.body.classList.contains('device-mobile')){g.fillStyle='#101d38e8';g.fillRect(360,218,680,35);g.fillStyle='#fff';g.font='bold 17px system-ui';g.textAlign='center';g.fillText('P1: WASD / 1–0  |  P2: arrows / J K L U I O M , . /',700,241)}combatPresentation(p,b,now,dt);showMatchPosition(p);updateTapContest(p,b);updateContestRecap();if(state.winner&&!ending)result()}}requestAnimationFrame(frame)}$('#pauseMatch').onclick=()=>{if(playing&&!ending&&!online)setPause(!paused)};$('#resumeMatch').onclick=()=>setPause(false);$('#editMatchControls').onclick=()=>controlEditor(true);refresh();requestAnimationFrame(frame);addEventListener('blur',()=>{keys={};p2keys={};joy={x:0,y:0};if(playing&&!ending&&!online)setPause(true)});const muteBtn=document.createElement('button');muteBtn.textContent=localStorage.jjlMute==='1'?'SOUND OFF':'SOUND ON';muteBtn.style.cssText='position:fixed;right:12px;bottom:12px;z-index:90;font-size:11px;padding:8px 12px;';muteBtn.onclick=()=>{localStorage.jjlMute=localStorage.jjlMute==='1'?'0':'1';muteBtn.textContent=localStorage.jjlMute==='1'?'SOUND OFF':'SOUND ON';};document.body.append(muteBtn);
+}}let ordered=[p,b].sort((a,b)=>a.y-b.y);if(!paired(p,b,now)){ordered.forEach(q=>{let rival=q===p?b:p;fighter(q,q===p?0:1,now,standingMotion(q,rival,now))});}if(Math.hypot(p.x-b.x,p.y-b.y)<88){let [x,y]=pt((p.x+b.x)/2,(p.y+b.y)/2);g.strokeStyle='#ffdf6d';g.lineWidth=4;g.beginPath();g.ellipse(x,y+8,90,24,0,0,Math.PI*2);g.stroke()}particles=particles.filter(q=>q.t>0);for(let q of particles){q.t-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;let[x,y]=pt(q.x,q.y);g.globalAlpha=Math.max(0,q.t*2);ell(x,y,5,5,'#ffcf66')}g.globalAlpha=1;if(state.time<3){g.font='italic 1000 160px system-ui';g.textAlign='center';g.strokeStyle='#11152e';g.lineWidth=18;g.strokeText(Math.ceil(3-state.time),700,440);g.fillStyle='#ffdf5a';g.fillText(Math.ceil(3-state.time),700,440)}else if(state.time<3.8){g.font='italic 1000 120px system-ui';g.textAlign='center';g.fillStyle='#ffdf5a';g.fillText('GO!',700,440)}$('#pname').textContent=p.name+' · '+(p.points||0)+' PTS';$('#bname').textContent=b.name+' · '+(b.points||0)+' PTS';$('#php').style.width=Math.min(100,(p.points||0)*10)+'%';$('#bhp').style.width=Math.min(100,(b.points||0)*10)+'%';$('#pe').style.width=p.energy/p.max*100+'%';$('#be').style.width=b.energy/b.max*100+'%';let t=Math.ceil(state.remaining);$('#clock').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(versus&&!state.contest&&!document.body.classList.contains('device-mobile')){g.fillStyle='#101d38e8';g.fillRect(360,218,680,35);g.fillStyle='#fff';g.font='bold 17px system-ui';g.textAlign='center';g.fillText('P1: WASD / 1–0  |  P2: arrows / J K L U I O M , . /',700,241)}combatPresentation(p,b,now);showMatchPosition(p);updateTapContest(p,b);updateContestRecap();if(state.winner&&!ending)result()}}requestAnimationFrame(frame)}$('#pauseMatch').onclick=()=>{if(playing&&!ending&&!online)setPause(!paused)};$('#resumeMatch').onclick=()=>setPause(false);$('#editMatchControls').onclick=()=>controlEditor(true);refresh();requestAnimationFrame(frame);addEventListener('blur',()=>{keys={};p2keys={};joy={x:0,y:0};if(playing&&!ending&&!online)setPause(true)});setupAudioControls();
 </script><script>
 (()=>{const b=document.getElementById('fsToggle');const canvas=document.getElementById('canvas');const sync=()=>{b.textContent=document.fullscreenElement?'⛶ EXIT FULL SCREEN':'⛶ FULL SCREEN';};b.addEventListener('click',async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else if(document.getElementById('match').requestFullscreen){await document.getElementById('match').requestFullscreen()}else{b.textContent='FULL WINDOW ACTIVE';return}}catch(e){b.textContent='FULL WINDOW ACTIVE'}canvas.focus();});document.addEventListener('fullscreenchange',sync);})();
 </script><script>(()=>{const match=document.getElementById('match'),toggle=document.getElementById('dockToggle');toggle.addEventListener('click',()=>{const hidden=match.classList.toggle('dock-hidden');toggle.textContent=hidden?'SHOW MOVES':'HIDE MOVES';toggle.setAttribute('aria-pressed',String(hidden));document.getElementById('canvas').focus()});})();</script><script>(()=>{const key='ntDeviceMode';let mode;try{mode=localStorage.getItem(key)}catch(e){}const apply=v=>{mode=v;document.body.classList.toggle('device-mobile',v==='mobile');document.body.classList.toggle('device-computer',v==='computer');document.getElementById('deviceChange').textContent='⚙ DEVICE: '+v.toUpperCase();try{localStorage.setItem(key,v)}catch(e){}};const choose=()=>{if(document.getElementById('deviceChooser'))return;const el=document.createElement('div');el.id='deviceChooser';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.innerHTML='<div class="deviceCard"><h2>JIU-JITSU LEGENDS</h2><p>What are you playing on?</p><button data-device="mobile">📱 MOBILE / TABLET<small>Large joystick and touch controls</small></button><button data-device="computer">💻 COMPUTER<small>Keyboard movement and mouse controls</small></button></div>';document.body.appendChild(el);el.querySelectorAll('[data-device]').forEach(b=>b.onclick=()=>{apply(b.dataset.device);el.remove()});el.querySelector('button').focus()};document.getElementById('deviceChange').onclick=choose;document.addEventListener('jjl-game-opened',()=>{if(['mobile','computer'].includes(mode))apply(mode);else choose()},{once:true})})();</script><script>
