@@ -7,6 +7,7 @@ Open `public/index.html` for Campaign and Sparring. Open the same file path you 
 To play online, install Node.js 22 or newer, open this folder, and run:
 
 ```sh
+npm install
 node server.mjs
 ```
 
@@ -23,4 +24,4 @@ Named worlds stay on the device. The server stores online identities, friendship
 
 ## Checks
 
-Run `node --test --test-isolation=none test/*.test.mjs` to verify room, match, notice, and save rules.
+Run `npm test` to verify room, match, notice, and save rules.

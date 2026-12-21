@@ -374,3 +374,45 @@ test('taps from a failed request are resent once under the same batch id',async(
   assert.equal(requests[1].commandId,requests[0].commandId);
   assert.deepEqual(requests[1].entries.map(entry=>entry.kind),['tap']);
 });
+
+test('the mobile joystick keeps its first finger until release or loss of focus',()=>{
+  const captured=new Set();
+  const events=new Map();
+  const documentEvents=new Map();
+  const pad={
+    setPointerCapture:id=>captured.add(id),
+    hasPointerCapture:id=>captured.has(id),
+    releasePointerCapture:id=>captured.delete(id),
+    getBoundingClientRect:()=>({left:0,top:0,width:100,height:100})
+  };
+  const knob={style:{}};
+  const document={hidden:false,addEventListener:(name,callback)=>documentEvents.set(name,callback)};
+  const context={
+    $:selector=>selector==='#joy'?pad:knob,
+    playing:true,paused:false,ending:false,online:{},joy:{x:0,y:0},
+    addEventListener:(name,callback)=>events.set(name,callback),
+    document,flushKeyboardMovement(){}
+  };
+  runInNewContext(slice("addEventListener('blur',()=>{\n  keys={};","document.querySelectorAll('[data-quick]')"),context);
+  const pointer=(pointerId,clientX,clientY)=>({pointerId,clientX,clientY,button:0});
+  pad.onpointerdown(pointer(1,85,50));
+  pad.onpointerdown(pointer(2,15,50));
+  pad.onpointermove(pointer(2,15,50));
+  pad.onpointerup(pointer(2,15,50));
+  assert.equal(context.joy.x,1);
+  assert.deepEqual([...captured],[1]);
+  pad.onpointermove(pointer(1,50,15));
+  assert.equal(context.joy.y,-1);
+  pad.onpointercancel(pointer(1,50,15));
+  assert.equal(context.joy.y,0);
+  assert.equal(knob.style.transform,'translate(-50%,-50%)');
+  pad.onpointerdown(pointer(3,15,50));
+  document.hidden=true;
+  documentEvents.get('visibilitychange')();
+  assert.equal(context.joy.x,0);
+  assert.equal(captured.size,0);
+  pad.onpointerdown(pointer(4,85,50));
+  events.get('blur')();
+  assert.equal(context.joy.x,0);
+  assert.equal(captured.size,0);
+});
