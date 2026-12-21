@@ -17,15 +17,38 @@ const persistent=process.env.JJL_EPHEMERAL!=='1';
 let players=[];
 if(persistent){
   mkdirSync(dirname(dataFile),{recursive:true});
-  try{players=JSON.parse(readFileSync(dataFile,'utf8'));}
+  let saved;
+  try{saved=readFileSync(dataFile,'utf8');}
   catch(error){if(error.code!=='ENOENT')throw error;}
+  if(saved!==undefined){
+    try{
+      const parsed=JSON.parse(saved);
+      const accounts=Array.isArray(parsed)?parsed:parsed?.accounts;
+      const rooms=parsed?.waitingRooms??[];
+      if(!Array.isArray(accounts)||!Array.isArray(rooms)||
+        accounts.some(row=>!row||typeof row.id!=='string'||typeof row.token!=='string'||
+          (row.friends!=null&&!Array.isArray(row.friends))||
+          (row.requests!=null&&!Array.isArray(row.requests))||
+          (row.invites!=null&&(!Array.isArray(row.invites)||row.invites.some(invite=>!invite))))||
+        rooms.some(row=>!row||!Array.isArray(row.members))){
+        throw new SyntaxError('Invalid multiplayer save');
+      }
+      players=parsed;
+    }catch(error){
+      if(!(error instanceof SyntaxError))throw error;
+      const backup=dataFile+'.corrupt-'+Date.now();
+      renameSync(dataFile,backup);
+      console.error('Moved corrupt multiplayer save to '+backup+' and started with an empty save.');
+    }
+  }
 }
 const game=createMultiplayer(context.Roll,{initial:players,store:persistent?(data)=>{
   writeFileSync(dataFile+'.tmp',JSON.stringify(data),{mode:0o600});
   renameSync(dataFile+'.tmp',dataFile);
 }:null});
-const host=process.env.JJL_HOST||'127.0.0.1';
-const port=Number(process.env.JJL_PORT||3095);
+const onRender=process.env.RENDER==='true';
+const host=process.env.JJL_HOST||(onRender?'0.0.0.0':'127.0.0.1');
+const port=Number(process.env.JJL_PORT||(onRender?(process.env.PORT||10000):3095));
 const rates=new Map();
 function json(res,status,value){
   res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});
@@ -151,4 +174,4 @@ const timer=setInterval(()=>{
 },25);
 const cleanup=setInterval(()=>{const time=Date.now();for(const [key,value] of rates)if(time-value.at>60_000)rates.delete(key);},60_000);
 server.on('close',()=>{clearInterval(timer);clearInterval(cleanup);});
-server.listen(port,host,()=>console.log('Jiu-Jitsu Legends online at http://'+host+':'+port));
+server.listen(port,host,()=>console.log('Jiu-Jitsu Legends online at http://'+host+':'+server.address().port));
