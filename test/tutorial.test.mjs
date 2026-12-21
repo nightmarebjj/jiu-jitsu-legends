@@ -9,11 +9,11 @@ const rules={};
 runInNewContext(source,rules);
 const {Roll:R}=rules;
 
-test('guided match uses the real takedown and tap rules before turning the AI loose',()=>{
+test('guided match uses the real takedown and tap rules with the regular clock and a stationary rival',()=>{
   const player=R.fighter('me','Player',350,250);
   const rival=R.fighter('bot','Atlas',535,250);
   const state=R.create(player,rival);
-  const practice={phase:'move',lastContest:0};
+  const practice={};
   const tips=[];
   const context={
     R,state,practice,$:()=>null,setPracticeTip:tip=>tips.push(tip),
@@ -22,7 +22,7 @@ test('guided match uses the real takedown and tap rules before turning the AI lo
   runInNewContext(html.slice(html.indexOf('function guidePractice('),html.indexOf('function frame(now){')),context);
   function step(count){
     for(let i=0;i<count;i++){
-      context.guidePractice(player,rival,.025);
+      context.guidePractice(player,rival);
       R.tick(state,.025);
     }
   }
@@ -44,10 +44,25 @@ test('guided match uses the real takedown and tap rules before turning the AI lo
   assert.equal(state.contestHistory.at(-1).attackWon,true);
   assert.equal(state.position,'half guard');
   assert.equal(player.points,2);
-  assert.equal(practice.phase,'position');
+  assert.match(tips.at(-1),/half guard/);
+  const duration=state.duration;
+  const remaining=state.remaining;
+  const still=[rival.x,rival.y];
   step(300);
-  assert.equal(practice.phase,'finish');
-  assert.equal(rival.bot,true);
-  assert.ok(state.remaining<=35);
-  assert.match(tips.at(-1),/Finish the fight/);
+  assert.equal(state.duration,duration);
+  assert.ok(state.remaining<remaining-7);
+  assert.deepEqual([rival.x,rival.y],still);
+  assert.equal(rival.bot,false);
+  step(Math.ceil(state.remaining*40)+2);
+  assert.equal(state.remaining,0);
+  assert.equal(state.winner,player.id);
+});
+
+test('a match result cannot be overwritten by a late coaching tip',()=>{
+  const overlay={innerHTML:'<h1>Training complete</h1>'};
+  const context={ending:true,$:()=>overlay};
+  const coachSource=html.slice(html.indexOf('let coachTimer;function coach('),html.indexOf('function me()'));
+  runInNewContext(coachSource,context);
+  context.coach('Fight for position.');
+  assert.equal(overlay.innerHTML,'<h1>Training complete</h1>');
 });
