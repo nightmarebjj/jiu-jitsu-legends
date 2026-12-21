@@ -243,6 +243,7 @@ body.match-active #app>header:has(#lobbyExtras){z-index:auto}
 #practiceTip{position:absolute;z-index:14;top:clamp(36px,11%,84px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);padding:6px 12px;border:1px solid #c4a354;border-radius:9px;background:#101d31f0;color:#fff1c4;text-align:center;font-size:clamp(11px,2.5vw,15px);pointer-events:none}
 #match .practice-target{outline:3px solid #ffdc73;outline-offset:2px}
 .room-share{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.room-share button{min-height:44px}.room-share span{color:#bddcff;font-size:13px}
+.room-player-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px 10px}.room-player-actions button{min-height:44px;padding:5px 9px}
 #matchPosition{position:absolute;z-index:7;left:50%;top:23%;transform:translateX(-50%);max-width:calc(100% - 24px);pointer-events:none;padding:4px 12px;border:1px solid #786747;border-radius:7px;background:#101b2bed;color:#fff0c0;font-size:clamp(11px,2.5vw,16px);line-height:1.25;text-align:center}
 #matchPosition[hidden]{display:none!important}
 #matchPosition[data-side="top"]{border-color:#61be9f;color:#b9ffdf}
@@ -1942,8 +1943,20 @@ function renderNetworkLobby(){
     const hosts=room.host===view.me.id;
     content+='<section class="online-card"><h2>Waiting room <span class="online-code">'+e(room.code)+'</span></h2>'+
       '<p>'+modeName(room.mode)+' · '+inputName(room.inputMode)+'</p>'+
-      '<ul class="online-list">'+room.players.map(player=>'<li><span>'+e(player.name)+(player.id===room.host?' · Host':'')+
-        '</span><span>'+(!player.online?'Disconnected':player.ready?'Ready':'Not ready')+'</span></li>').join('')+'</ul>';
+      '<ul class="online-list">'+room.players.map(player=>{
+        let friendAction='';
+        if(room.phase==='waiting'&&player.id!==view.me.id){
+          if(view.friends.some(friend=>friend.id===player.id))friendAction='<span>Friend</span>';
+          else if(player.friendRequestSent)friendAction='<span>Request sent</span>';
+          else{
+            const label=view.requests.some(request=>request.id===player.id)?'Accept Friend':'Add Friend';
+            friendAction='<button type="button" data-room-friend="'+e(player.id)+'" aria-label="'+label+' · '+e(player.name)+'">'+label+'</button>';
+          }
+        }
+        return '<li><span>'+e(player.name)+(player.id===room.host?' · Host':'')+
+          '</span><div class="room-player-actions"><span>'+(!player.online?'Disconnected':player.ready?'Ready':'Not ready')+'</span>'+
+          friendAction+'</div></li>';
+      }).join('')+'</ul>';
     if(room.phase==='waiting'){
       content+='<div class="room-share"><button type="button" id="copyRoomCode">Copy room code</button><span id="roomShareStatus" role="status">Share this code with your friend.</span></div>';
       if(hosts)content+='<form id="roomOptions" class="online-actions">'+modeControls(room.mode,room.inputMode,room.discoverable,room.minimum)+'<button type="submit">Set Mode</button></form>';
@@ -2050,6 +2063,11 @@ function renderNetworkLobby(){
   });
   for(const button of main.querySelectorAll('[data-watch]'))button.onclick=()=>{
     network.enterNext=true;network.matchId=null;onlineAction('spectate',{matchId:Number(button.dataset.watch)});
+  };
+  for(const button of main.querySelectorAll('[data-room-friend]'))button.onclick=async()=>{
+    button.disabled=true;
+    try{await onlineAction('friend-request',{friendCode:button.dataset.roomFriend});}
+    finally{if(button.isConnected)button.disabled=false;}
   };
   for(const button of main.querySelectorAll('[data-invite]'))button.onclick=()=>onlineAction('invite',{friendCode:button.dataset.invite});
   for(const button of main.querySelectorAll('[data-answer]'))button.onclick=()=>onlineAction('friend-answer',{friendCode:button.dataset.answer,accept:button.dataset.accept==='yes'});

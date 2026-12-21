@@ -355,3 +355,18 @@ test('a tap batch resent after a lost reply is counted once, and late taps from 
   f.send(attacker,'input',{matchId,commandId:'phone-3',entries:[{kind:'tap',source:'touch',contestStart:start-1}]});
   assert.equal(taken(),before+5,'a tap from a different contest must be ignored');
 });
+
+
+test('waiting room friend requests expose sent state to the sender and can be accepted by the other player',()=>{
+  const f=fixture(['Host','Guest','Observer']);
+  const [host,guest,observer]=f.members;
+  f.open('quick');
+  const sent=f.send(host,'friend-request',{friendCode:guest.id});
+  assert.equal(sent.room.players.find(player=>player.id===guest.id).friendRequestSent,true);
+  assert.equal(f.poll(observer).room.players.find(player=>player.id===guest.id).friendRequestSent,false);
+  assert.equal(f.poll(guest).requests[0].id,host.id);
+  const accepted=f.send(guest,'friend-request',{friendCode:host.id});
+  assert.equal(accepted.friends[0].id,host.id);
+  assert.equal(f.poll(host).friends[0].id,guest.id);
+  assert.equal(f.poll(host).room.players.find(player=>player.id===guest.id).friendRequestSent,false);
+});
