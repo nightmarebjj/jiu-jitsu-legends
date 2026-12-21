@@ -389,7 +389,7 @@ test('the mobile joystick keeps its first finger until release or loss of focus'
   const document={hidden:false,addEventListener:(name,callback)=>documentEvents.set(name,callback)};
   const context={
     $:selector=>selector==='#joy'?pad:knob,
-    playing:true,paused:false,ending:false,online:{},joy:{x:0,y:0},
+    playing:true,paused:false,ending:false,online:{},network:{},performance:{now:()=>100},joy:{x:0,y:0},
     addEventListener:(name,callback)=>events.set(name,callback),
     document,flushKeyboardMovement(){}
   };
@@ -406,6 +406,7 @@ test('the mobile joystick keeps its first finger until release or loss of focus'
   pad.onpointercancel(pointer(1,50,15));
   assert.equal(context.joy.y,0);
   assert.equal(knob.style.transform,'translate(-50%,-50%)');
+  assert.equal(context.network.touchReleasedAt,100);
   pad.onpointerdown(pointer(3,15,50));
   document.hidden=true;
   documentEvents.get('visibilitychange')();
@@ -415,4 +416,26 @@ test('the mobile joystick keeps its first finger until release or loss of focus'
   events.get('blur')();
   assert.equal(context.joy.x,0);
   assert.equal(captured.size,0);
+});
+
+test('joystick release holds the fighter still through sideways and late server corrections',()=>{
+  const player={id:'local',x:300,y:250,targetX:320,targetY:264,input:{x:1,y:0},serverFx:0};
+  const rival={...player,id:'remote',x:650,targetX:650,input:{x:0,y:0}};
+  let now=120;
+  const network={snapshotAt:100,touchReleasedAt:100,lastVisualDirection:{x:1,y:0,at:90}};
+  const context={online:{id:player.id},state:{phase:'fight',players:[player,rival]},
+    paused:false,traceMatchMovement:false,input:()=>({x:0,y:0}),network,performance:{now:()=>now}};
+  runInNewContext(slice('function smoothNetworkPositions','function applyNetworkView'),context);
+  const frame=()=>runInNewContext('smoothNetworkPositions(.016)',context);
+  frame();
+  assert.deepEqual([player.x,player.y],[300,250]);
+  now=900;
+  player.input.x=0;
+  player.targetX=312;
+  player.targetY=259;
+  frame();
+  assert.deepEqual([player.x,player.y],[300,250]);
+  player.targetX=350;
+  frame();
+  assert(player.x>300);
 });
