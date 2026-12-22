@@ -448,8 +448,6 @@ function contestSetup(state,player,opponent,move){
     quality=position==='side control'?.82:.76;
   }else if(move.name==='Pass Guard'){
     quality=position==='open guard'?.88:position==='half guard'?.73:.61;
-  }else if(move.name==='Sweep'){
-    quality=position==='closed guard'?.86:position==='half guard'?.8:.68;
   }else if(move.name==='Back Take'){
     quality=position==='mount'?.87:position==='knee on belly'?.82:.72;
   }else if(move.name==='Knee Slice'){
