@@ -1941,7 +1941,7 @@ function renderNetworkLobby(){
   const view=network.view;
   const room=view?.room;
   const presentation=room?{...room,liveMatch:room.liveMatch?.id||null}:null;
-  const signature=JSON.stringify([presentation,view?.friends,view?.requests,view?.invites,view?.me,network.error,network.connectionError]);
+  const signature=JSON.stringify([presentation,view?.friends,view?.requests,view?.invites,view?.me,view?.leaderboard,network.error,network.connectionError]);
   if(signature===network.screenSignature)return;
   network.screenSignature=signature;
   const main=$('#detail');
@@ -2026,7 +2026,11 @@ function renderNetworkLobby(){
       '<button type="submit">Find a Waiting Room</button></form></div>';
   }
   if(view){
-    content+='<section class="online-card"><h2>Friends</h2><p>Playing as '+e(activeGameName)+'</p><p>Your friend code <strong class="online-code">'+e(view.me.id)+'</strong></p>'+
+    content+='<section class="online-card"><h2>Global Rankings</h2><p>Your rank #'+e(view.me.rank)+' · '+e(view.me.rating)+' rating · '+
+      e(view.me.wins)+'W / '+e(view.me.losses)+'L / '+e(view.me.draws)+'D</p><ol class="online-list">'+
+      (view.leaderboard||[]).map(player=>'<li><span>#'+e(player.rank)+' · '+e(player.name)+'</span><b>'+e(player.rating)+
+        ' · '+e(player.wins)+'W/'+e(player.losses)+'L</b></li>').join('')+
+      '</ol></section><section class="online-card"><h2>Friends</h2><p>Playing as '+e(activeGameName)+'</p><p>Your friend code <strong class="online-code">'+e(view.me.id)+'</strong></p>'+
       '<form id="onlineDisplayName" class="online-actions"><label>Online display name<input name="name" value="'+e(view.me.name)+'" maxlength="24" required></label><button type="submit">Save Name</button></form>'+
       '<form id="requestFriend" class="online-actions"><label>Friend code<input name="friendCode" maxlength="8" required autocapitalize="characters" autocomplete="off"></label>'+
       '<button type="submit">Add Friend</button></form><ul class="online-list">'+
