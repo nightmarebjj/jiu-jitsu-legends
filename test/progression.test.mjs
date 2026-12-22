@@ -15,17 +15,17 @@ test('career achievements unlock once, award coins, and retain their IDs',()=>{
   assert.equal(earned.length,10);
   assert.equal(profile.achievements.length,10);
   assert.equal(profile.coins,2850);
-  assert.deepEqual(context.evaluateAchievements(profile,21),[]);
+  assert.equal(context.evaluateAchievements(profile,21).length,0);
   assert.equal(profile.coins,2850);
 });
 
 test('achievement thresholds do not unlock early and old profiles are supported',()=>{
   const profile={wins:0,matches:0,submissions:0,streak:0,stage:1,coins:0};
   const earned=context.evaluateAchievements(profile,1);
-  assert.deepEqual(earned,[]);
-  assert.deepEqual(profile.achievements,[]);
+  assert.equal(earned.length,0);
+  assert.equal(profile.achievements.length,0);
   profile.wins=1;
   const first=context.evaluateAchievements(profile,1);
-  assert.deepEqual(first.map(item=>item.id),['first-win']);
+  assert.deepEqual(Array.from(first,item=>item.id),['first-win']);
   assert.equal(profile.coins,100);
 });
