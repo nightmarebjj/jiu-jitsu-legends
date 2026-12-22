@@ -591,7 +591,7 @@ function advanceContest(s){
 }
 function commitMove(s,p,q,m){
  p.cd=m.cd;
- p.previousPosition=s.position;p.previousTop=s.top;p.angle=Math.atan2(q.y-p.y,q.x-p.x);p.anim=m.kind;p.move=m.name;p.animDuration=m.kind==='throw'?1.4:m.kind==='position'?1.32:m.kind==='escape'?1.48:.78;p.fx=p.animDuration;if(m.kind==='block'){p.guard=1.2;p.guardMove=m.name;return true;}if(m.kind==='dodge'){p.guard=.45;p.guardMove=m.name;if(!p.ground){p.x=clamp(p.x-Math.cos(p.angle)*55,55,845);p.y=clamp(p.y-Math.sin(p.angle)*55,55,445);}return true;}if(m.kind==='escape'){
+ p.previousPosition=s.position;p.previousTop=s.top;p.angle=Math.atan2(q.y-p.y,q.x-p.x);p.anim=m.kind;p.move=m.name;p.animDuration=m.kind==='throw'?1.4:m.kind==='position'?1.32:m.kind==='escape'?1.48:.78;p.fx=p.animDuration;if(m.kind==='block'){p.guard=1.2;p.guardMove=m.name;s.events.push({text:'SPRAWL · TAKEDOWN DEFENSE READY'});return true;}if(m.kind==='dodge'){p.guard=.45;p.guardMove=m.name;if(!p.ground){p.x=clamp(p.x-Math.cos(p.angle)*55,55,845);p.y=clamp(p.y-Math.sin(p.angle)*55,55,445);}s.events.push({text:'DODGE · FOOTWORK'});return true;}if(m.kind==='escape'){
   if(s.top===p.id||s.position.includes('guard')){
     position(s,null,'standing');
     p.x=clamp(p.x-Math.cos(p.angle)*65,55,845);
