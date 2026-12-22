@@ -756,6 +756,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       me:{id:account.id,name:account.name,rank:memberRank,rating:account.rating,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
         losses:account.losses,draws:account.draws,matches:account.matches,submissions:account.submissions},
       leaderboard,
+      allPlayers,
       gymLeaderboard:[...gyms.values()].sort((a,b)=>b.reputation-a.reputation||a.name.localeCompare(b.name)).slice(0,10).map((gym,index)=>({rank:index+1,name:gym.name,reputation:gym.reputation})),
       friends:[...account.friends].map(id=>({id,name:memberName(id),online:now()-accounts.get(id).lastSeen<=liveFor})),
       requests:[...account.requests].map(id=>({id,name:memberName(id)})),
