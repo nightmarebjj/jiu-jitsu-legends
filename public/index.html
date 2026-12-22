@@ -2938,8 +2938,15 @@ function updateTapContest(p,b){
   setText(tapControls.rightName,versus?'Player 2':b.name);
   const oursBonus=(attacking?contest.attackBonus:contest.defenseBonus)||0;
   const theirsBonus=(attacking?contest.defenseBonus:contest.attackBonus)||0;
-  setText(tapControls.leftScore,String(ours)+(oursBonus?' +1 setup':''));
-  setText(tapControls.rightScore,String(theirs)+(theirsBonus?' +1 setup':''));
+  const submission=contest.kind==='sub';
+  const attackEfficiency=submission?.4+1.6*setup.quality:1;
+  const defenseEfficiency=submission?1.6-.9*setup.quality:1;
+  const oursEfficiency=attacking?attackEfficiency:defenseEfficiency;
+  const theirsEfficiency=attacking?defenseEfficiency:attackEfficiency;
+  const oursEffective=ours*oursEfficiency+oursBonus;
+  const theirsEffective=theirs*theirsEfficiency+theirsBonus;
+  setText(tapControls.leftScore,submission?ours+' taps · '+oursEffective.toFixed(1)+' leverage':String(ours)+(oursBonus?' +1 setup':''));
+  setText(tapControls.rightScore,submission?theirs+' taps · '+theirsEffective.toFixed(1)+' leverage':String(theirs)+(theirsBonus?' +1 setup':''));
   const elapsed=Math.max(1,state.time-contest.start);
   const pace=Math.round(60*ours/elapsed);
   setText(tapControls.livePace,(versus?'P1 ':'')+pace+' clicks/min');
@@ -2947,8 +2954,8 @@ function updateTapContest(p,b){
     matchAveragePace?'Avg '+Math.round(matchAveragePace)+' clicks/min':'Avg builds as you play');
   setText(tapControls.leftAction,attacking?'TAP TO ATTACK':'TAP TO DEFEND');
   setText(tapControls.rightAction,attacking?'TAP TO DEFEND':'TAP TO ATTACK');
-  const total=ours+oursBonus+theirs+theirsBonus;
-  tapControls.balance.value=total?100*(ours+oursBonus)/total:50;
+  const total=oursEffective+theirsEffective;
+  tapControls.balance.value=total?100*oursEffective/total:50;
 }
 const tapFeedbackTimers=new WeakMap();
 function showTapInput(button){
