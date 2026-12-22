@@ -496,3 +496,16 @@ test('gym reputation is shared, ranked, normalized, and persisted across account
   assert.equal(restoredView.me.gymRep,20);
   assert.equal(restoredView.gymLeaderboard[0].reputation,20);
 });
+
+test('world player leaderboard exposes every account and shows zero rating before a first match',()=>{
+  const f=fixture(['New Fighter A','New Fighter B','New Fighter C']);
+  const [a,b,c]=f.members;
+  const view=f.poll(a);
+  assert.equal(view.leaderboard.length,3);
+  assert.equal(view.allPlayers.length,3);
+  assert.deepEqual(view.allPlayers.map(player=>player.rank),[1,2,3]);
+  assert(view.allPlayers.every(player=>player.rating===0&&player.matches===0&&
+    player.wins===0&&player.losses===0&&player.draws===0&&player.submissions===0));
+  // The private matchmaking baseline remains 1000; the public leaderboard shows zero until played.
+  assert.equal(view.me.rating,1000);
+});
