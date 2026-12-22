@@ -208,7 +208,13 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
         unpaired.delete(rival);
       }
     }
-    return [...paired,...unpaired];
+    // Preserve mutual opponent requests, then pair the remaining players
+    // by nearest competitive rating instead of leaving their matchups to
+    // the random room shuffle. This reduces avoidable skill mismatches while
+    // retaining randomized side assignment inside each bout.
+    const remaining=[...unpaired].sort((a,b)=>
+      accounts.get(a).rating-accounts.get(b).rating||a.localeCompare(b));
+    return [...paired,...remaining];
   }
   function startRound(room,ids,stage='round'){
     room.round++;
