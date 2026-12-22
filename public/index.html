@@ -650,7 +650,19 @@ function driveBot(s,p,q,dt){
   const campaign=p.campaign;
   const dx=q.x-p.x,dy=q.y-p.y,distance=Math.hypot(dx,dy)||1;
   const pace=.38+.62*skill;
-  p.input={x:distance>65?dx/distance*pace:0,y:distance>65?dy/distance*pace:0};
+  if(distance>112){
+    p.input={x:dx/distance*pace,y:dy/distance*pace};
+  }else{
+    // Close-range grappling should look like hand-fighting, not two fighters
+    // freezing face-to-face. Hold a safe working distance while circling.
+    const radial=clamp((distance-74)/34,-.42,.42);
+    const orbit=.20+.10*skill;
+    const direction=(String(p.id).charCodeAt(0)||0)%2?1:-1;
+    p.input={
+      x:dx/distance*radial-dy/distance*orbit*direction,
+      y:dy/distance*radial+dx/distance*orbit*direction
+    };
+  }
   p.think-=dt;
   if(p.think>0)return;
   const intensity=campaign&&rank>=10?.13+.16*campaign.tactics:0;
