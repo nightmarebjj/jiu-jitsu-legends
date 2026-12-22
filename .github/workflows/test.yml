@@ -22,5 +22,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Check production dependency advisories
+        run: npm audit --omit=dev
       - name: Run multiplayer and game tests
         run: npm test
