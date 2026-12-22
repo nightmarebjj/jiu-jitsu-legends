@@ -836,7 +836,7 @@ function campaign(){
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><input id="jumpLevel" type="number" min="1" max="${profile.stage}" value="${profile.stage}" placeholder="Unlocked level"><button id="jumpPlay" class="gold">PLAY LEVEL</button><button id="back">BACK</button></div>
  <select id="worldPick">${worlds.slice(0,Math.ceil(profile.stage/100)).map((name,i)=>`<option value="${i}">${i+1}. ${name} (${i*100+1}–${Math.min((i+1)*100,profile.stage)})</option>`).join('')}</select><button id="jumpWorld">GO TO WORLD</button>
  <div id="allLevels" style="height:55vh;overflow:auto;margin-top:12px">${worlds.slice(0,Math.ceil(profile.stage/100)).map((name,i)=>{let lo=i*100+1,hi=Math.min((i+1)*100,profile.stage);return `<section id="world-${i}"><h2>${i+1}. ${name} · ${lo}–${hi}</h2><div class="campaign-grid">${Array.from({length:hi-lo+1},(_,j)=>{let n=lo+j;return `<button data-stage="${n}" ${n>profile.stage?'disabled aria-label="Locked level"':''}>LEVEL ${n}<small>${n>profile.stage?'🔒 LOCKED':n<profile.stage||profile.campaignComplete?'✓ REPLAY':n===10000?'FINAL':n%100===0?'CHAMPIONSHIP':'PLAY'}</small></button>`}).join('')}</div></section>`}).join('')}</div></div>`;
- $('#careerGym').onchange=()=>{profile.gym=gyms.includes($('#careerGym').value)?$('#careerGym').value:gyms[0];save()};
+ $('#careerGym').onchange=()=>{profile.gym=gyms.includes($('#careerGym').value)?$('#careerGym').value:gyms[0];arenaCache=null;save()};
  function play(n){if(!Number.isInteger(n)||n<1||n>10000){alert('Choose a level from 1 to 10000.');return}if(n>profile.stage){alert('Win the previous level first.');return}campaignStage=n;mode='campaign';startLocal()}
  $('#jumpPlay').onclick=()=>play(Number($('#jumpLevel').value));
  $('#jumpWorld').onclick=()=>$('#world-'+$('#worldPick').value).scrollIntoView({block:'start'});
@@ -2236,21 +2236,31 @@ function showNetworkResult(){
 $('#openOnline').addEventListener('click',openNetworkLobby);
 
 const c=$('#canvas'),crowd=new Image();let g=c.getContext('2d'),renderContext=g;crowd.src=ASSET['crowd.webp'];let fighterArt=[new Image(),new Image()];fighterArt[0].src=ASSET['clean-white.png'];fighterArt[1].src=ASSET['clean-blue.png'];let pairArt=[new Image(),new Image()];pairArt[0].src=ASSET['takedown.png'];pairArt[1].src=ASSET['submission.png'];let particles=[];function oldPaired(p,b,now){let a=[p,b].find(q=>q.fx>0&&['throw','sub','position'].includes(q.anim));if(!a)return false;let target=a===p?b:p;if(target.anim==='block')return false;let art=pairArt[a.anim==='throw'?0:1];if(!art.complete||!art.naturalWidth)return false;let t=Math.max(0,Math.min(1,1-a.fx/.7));if(t<.14||t>.92)return false;let [x,y]=pt((p.x+b.x)/2,(p.y+b.y)/2),sc=.60+(p.y+b.y)/2000, w=(a.anim==='throw'?480:350)*sc,h=w*art.naturalHeight/art.naturalWidth, pulse=Math.sin(t*Math.PI);ell(x,y+12,120*sc,24*sc,'#080c2588');g.save();g.translate(x,y);g.scale(Math.cos(a.angle)>=0?1:-1,1);g.rotate((a.move==='Hip Throw'?.35:.12)*pulse);g.translate(0,-pulse*(a.anim==='throw'?42:8));g.drawImage(art,-w/2,-h*.89,w,h);g.restore();g.fillStyle='#ffdf6d';g.strokeStyle='#151b34';g.lineWidth=6;g.textAlign='center';g.font='italic 1000 34px system-ui';g.strokeText(a.move.toUpperCase(),x,y-h-18);g.fillText(a.move.toUpperCase(),x,y-h-18);return true}function burst(p){for(let i=0;i<18;i++)particles.push({x:p.x,y:p.y,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,t:.5})}function pt(x,y){let k=y/500;return[700+(x-450)*(1.09+k*.52),308+y*.84]};function path(p,fill,stroke){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.stroke()}}function ell(x,y,rx,ry,col){g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fillStyle=col;g.fill()}function grad(x,y,x2,y2,a,b){let q=g.createLinearGradient(x,y,x2,y2);q.addColorStop(0,a);q.addColorStop(1,b);return q}function limb(x,y,a,b,w,col){g.lineCap='round';g.lineWidth=w+3;g.strokeStyle='#172036';g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.lineWidth=w;g.strokeStyle=col;g.stroke()}function box(x,y,w,h,r,col){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=col;g.fill()}
-let arenaCache=null,arenaCrowdReady=false;
-function arena(){const ready=crowd.complete&&!!crowd.naturalWidth;if(!arenaCache||ready!==arenaCrowdReady){arenaCrowdReady=ready;arenaCache=document.createElement('canvas');arenaCache.width=1400;arenaCache.height=788;let prev=g;g=arenaCache.getContext('2d');
+let arenaCache=null,arenaCrowdReady=false,arenaCacheTheme='';
+function arena(){
+ const themes={
+  'Alliance Academy':{matTop:'#3f91c8',matBottom:'#123b72',border:'#7b263d',ring:'#e8f5ffb0',accent:'#b9e8ff'},
+  'Gracie Barra':{matTop:'#4b9b72',matBottom:'#174b39',border:'#202b35',ring:'#d8f4dfb0',accent:'#d7f0b2'},
+  'Atos Competition Team':{matTop:'#8465c5',matBottom:'#302052',border:'#a52f49',ring:'#eadbffb0',accent:'#e2d2ff'},
+  'Checkmat Elite':{matTop:'#d28b49',matBottom:'#62341e',border:'#1c263b',ring:'#ffe5b8b0',accent:'#ffdf9b'}
+ };
+ const theme=themes[profile.gym]||themes['Alliance Academy'];
+ const ready=crowd.complete&&!!crowd.naturalWidth;
+ const cacheKey=profile.gym+'|'+ready;
+ if(!arenaCache||ready!==arenaCrowdReady||cacheKey!==arenaCacheTheme){arenaCrowdReady=ready;arenaCacheTheme=cacheKey;arenaCache=document.createElement('canvas');arenaCache.width=1400;arenaCache.height=788;let prev=g;g=arenaCache.getContext('2d');
  g.fillStyle=grad(0,0,0,788,'#040811','#24334a');g.fillRect(0,0,1400,788);
  if(ready){g.globalAlpha=.65;g.drawImage(crowd,0,0,1400,285);g.globalAlpha=1;}g.fillStyle=grad(0,0,0,300,'#030812b0','#07132122');g.fillRect(0,0,1400,300);
  for(let i=0;i<7;i++){let x=70+i*210;g.fillStyle='#101b2d';g.fillRect(x-40,0,80,22);let beam=g.createLinearGradient(x,12,700,500);beam.addColorStop(0,'#cce8ff25');beam.addColorStop(1,'#cce8ff00');path([[x-22,17],[x+22,17],[x+210,500],[x-210,500]],beam);box(x-29,8,58,5,2,'#dcf6ff');}
  box(475,38,450,78,7,'#080f1ce8');g.textAlign='center';g.fillStyle='#d3e6fa';g.font='800 13px system-ui';g.fillText('WORLD GRAPPLING CHAMPIONSHIP',700,63);g.fillStyle='#f8d27c';g.font='italic 1000 32px system-ui';g.fillText('JIU-JITSU LEGENDS',700,99);
  path([[0,238],[1400,238],[1400,303],[0,303]],'#111b2c');for(let i=0;i<6;i++){box(i*233+5,243,223,43,5,'#1a3047');g.font='italic 800 19px system-ui';g.fillStyle='#c0d5e9';g.fillText(i%2?'LEGENDS SERIES':'JIU-JITSU LEGENDS',i*233+116,270,209);}
- path([[150,294],[1250,294],[1400,788],[0,788]],'#591c2e');path([[165,301],[1235,301],[1400,788],[0,788]],grad(0,300,0,788,'#e76b74','#aa2342'));
- const quad=[[205,315],[1195,315],[1365,788],[35,788]];path(quad,grad(0,315,0,788,'#6ac3e4','#1a487c'));g.save();g.beginPath();quad.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.closePath();g.clip();
+ path([[150,294],[1250,294],[1400,788],[0,788]],'#591c2e');path([[165,301],[1235,301],[1400,788],[0,788]],grad(0,300,0,788,theme.border,theme.border));
+ const quad=[[205,315],[1195,315],[1365,788],[35,788]];path(quad,grad(0,315,0,788,theme.matTop,theme.matBottom));g.save();g.beginPath();quad.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.closePath();g.clip();
  g.strokeStyle='#d0eaff30';g.lineWidth=1.5;for(let i=0;i<=12;i++){g.beginPath();g.moveTo(205+i*990/12,315);g.lineTo(35+i*1330/12,788);g.stroke();}for(let i=0;i<9;i++){g.beginPath();g.moveTo(0,315+i*i*7.4);g.lineTo(1400,315+i*i*7.4);g.stroke();}
- let glow=g.createRadialGradient(700,510,20,700,510,640);glow.addColorStop(0,'#e2f7ff30');glow.addColorStop(1,'#04132b40');g.fillStyle=glow;g.fillRect(0,310,1400,478);g.strokeStyle='#f2f8ffb0';g.lineWidth=4;g.beginPath();g.ellipse(700,545,255,113,0,0,Math.PI*2);g.stroke();g.lineWidth=2;g.beginPath();g.ellipse(700,545,236,102,0,0,Math.PI*2);g.stroke();
+ let glow=g.createRadialGradient(700,510,20,700,510,640);glow.addColorStop(0,'#e2f7ff30');glow.addColorStop(1,'#04132b40');g.fillStyle=glow;g.fillRect(0,310,1400,478);g.strokeStyle=theme.ring;g.lineWidth=4;g.beginPath();g.ellipse(700,545,255,113,0,0,Math.PI*2);g.stroke();g.lineWidth=2;g.beginPath();g.ellipse(700,545,236,102,0,0,Math.PI*2);g.stroke();
  // Fine mat grain and directional pools of stadium light, baked into the arena cache.
  let seed=127;for(let k=0;k<14000;k++){seed=(seed*16807)%2147483647;let x=seed%1400;seed=(seed*16807)%2147483647;let y=315+seed%473;g.fillStyle=k%2?'#ffffff0c':'#051a3412';g.fillRect(x,y,1+(k%3),1);}
  for(let x of [310,700,1090]){let q=g.createRadialGradient(x,465,10,x,465,285);q.addColorStop(0,'#d6f5ff25');q.addColorStop(1,'#d6f5ff00');g.fillStyle=q;g.fillRect(x-285,315,570,473)}
- g.save();g.translate(700,532);g.scale(1,.65);g.fillStyle='#eef7ff55';g.font='italic 1000 60px system-ui';g.fillText('J J L',0,0);g.font='700 17px system-ui';g.fillText('WORLD SERIES',0,31);g.restore();g.restore();g=prev;}g.drawImage(arenaCache,0,0);}
+ g.save();g.translate(700,532);g.scale(1,.65);g.fillStyle=theme.accent+'66';g.font='italic 1000 60px system-ui';g.fillText('J J L',0,0);g.font='700 17px system-ui';g.fillText(profile.gym.toUpperCase(),0,31);g.restore();g.restore();g=prev;}g.drawImage(arenaCache,0,0);}
 function drawOnlineMatBoundary(){
   const corners=[pt(55,55),pt(845,55),pt(845,445),pt(55,445)];
   g.save();
@@ -2281,6 +2291,19 @@ function rig(p,i,now,override={}){
  if(stance==='ground'){hip=[0,0,13];chest=[0,-26,17];head=[0,-51,20];feet=[[-21,44,5],[20,45,5]];knees=[[-22,22,21],[23,23,20]];elbows=[[-30,-10,12],[30,-10,12]];hands=[[-18,9,25],[18,9,25]];}
  if(stance==='mount'||stance==='sub'){hip=[0,0,30];chest=[0,19,52];head=[0,32,72];feet=[[-30,-22,3],[29,-22,3]];knees=[[-32,9,12],[32,9,12]];elbows=[[-31,27,30],[31,27,30]];hands=[[-17,44,14],[17,44,14]];if(stance==='sub'){hands=[[-10,42,37],[10,42,37]];elbows=[[-24,24,48],[24,24,48]];}}
  if(stance==='guard'){hip[2]-=8;chest[2]-=8;head[2]-=8;hands=[[-19,32,112],[19,32,112]];}
+ // Standing and seated hand-fighting: subtle alternating collar-tie and wrist-control reaches.
+ // The paired takedown/submission clips override this idle layer, so contact choreography stays intact.
+ if(!override.freeze&&!override.joints&&(stance==='stand'||stance==='guard')){
+   const exchange=now/390+(i?1.15:0);
+   const reach=Math.sin(exchange)*3.8;
+   const lift=Math.max(0,Math.sin(exchange+1.1))*2.8;
+   hip[0]+=Math.sin(exchange*.5)*1.1;
+   chest[0]+=Math.sin(exchange)*1.5;
+   head[0]+=Math.sin(exchange-.45)*.7;
+   elbows[0][1]+=reach*.55;elbows[1][1]-=reach*.55;
+   hands[0][1]+=reach;hands[1][1]-=reach;
+   hands[0][2]+=lift;hands[1][2]+=Math.max(0,Math.sin(exchange+Math.PI+1.1))*2.8;
+ }
  if(override.joints){({hip,chest,head,feet,knees,elbows,hands}=override.joints);}
  // Volumetric skeletal mesh renderer. All surfaces are generated in 3D joint space.
  const faces=[], add=(a,b)=>a.map((v,k)=>v+b[k]), sub=(a,b)=>a.map((v,k)=>v-b[k]), mul=(a,t)=>a.map(v=>v*t), dot=(a,b)=>a.reduce((v,x,k)=>v+x*b[k],0), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], unit=a=>mul(a,1/(Math.hypot(...a)||1));
