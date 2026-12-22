@@ -203,7 +203,9 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     for(const id of ids){
       const rival=room.players.get(id).opponent;
       if(unpaired.has(id)&&unpaired.has(rival)&&room.players.get(rival).opponent===id){
-        paired.push(id,rival);
+        // Explicitly requested matchups deserve the same fair, randomized
+        // mat-side assignment as rating-matched opponents.
+        paired.push(...(randomInt(2)?[rival,id]:[id,rival]));
         unpaired.delete(id);
         unpaired.delete(rival);
       }
