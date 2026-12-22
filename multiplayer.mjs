@@ -139,7 +139,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   }
   function createRoom(hostId,ids,options){
     let code;
-    do{code=String(randomInt(10000,100000));}while(rooms.has(code)||redirects.has(code));
+    do{code=String(randomInt(100000,1000000));}while(rooms.has(code)||redirects.has(code));
     const room=newWaitingRoom(code,hostId,ids,options);
     rooms.set(code,room);
     for(const id of ids){
@@ -161,7 +161,14 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     if(redirect&&redirect.members.has(account.id))code=redirect.code;
     const room=rooms.get(code);
     if(room?.players.has(account.id)&&account.roomCode===code)return;
-    if(!room||room.phase!=='waiting')throw problem('That room is unavailable or its match has already started. Ask for the current waiting-room code.');
+    if(!room||room.phase!=='waiting'){
+      const cutoff=now()-60_000;
+      account.joinFailures=(account.joinFailures||[]).filter(time=>time>=cutoff);
+      if(account.joinFailures.length>=10)throw problem('Too many room-code attempts. Wait a minute before trying again.',429);
+      account.joinFailures.push(now());
+      throw problem('That room is unavailable or its match has already started. Ask for the current waiting-room code.');
+    }
+    account.joinFailures=[];
     if(room.players.size>=maxPlayers)throw problem('That waiting room is full.');
     if(roomFor(account)?.phase==='playing')throw problem('Leave the current match first.');
     leave(account);
