@@ -300,7 +300,7 @@ test('releasing any arrow stops drift even while old movement snapshots arrive',
 test('a delayed socket position uses polling without taking key release off the live connection',()=>{
   const messages=[];
   let snapshots=0,alternateInputs=0;
-  const channel={ready:true,lastMessageAt:800,socket:{readyState:1,bufferedAmount:0,send(raw){messages.push(JSON.parse(raw));}}};
+  const channel={ready:true,lastMessageAt:799,socket:{readyState:1,bufferedAmount:0,send(raw){messages.push(JSON.parse(raw));}}};
   const context={channel,performance,directionHeartbeat:105,WebSocket:{OPEN:1},online:{matchId:3},network:{requestNumber:10},
     stopLiveDirection(){},stopLiveSnapshot(){},requestLiveSnapshot(){snapshots++;},sendLiveDirection(){alternateInputs++;}};
   runInNewContext(slice('function sendDirectionOnSocket','async function onlinePoll'),context);
@@ -357,7 +357,7 @@ test('a socket that closes during send preserves taps and falls back to HTTP',()
 test('a socket that closes during a direction send uses the HTTP movement fallback',()=>{
   const requests=[];
   const socket={readyState:1,bufferedAmount:0,send(){throw new Error('socket closed during send');}};
-  const context={performance,online:{matchId:4},network:{requestNumber:7,liveDirectionRequest:null,matchSocket:{
+  const context={performance,WebSocket:{OPEN:1},online:{matchId:4},network:{requestNumber:7,liveDirectionRequest:null,matchSocket:{
     ready:true,lastMessageAt:performance.now(),socket}},movementReplyLimit:220,
     networkRequest:(...args)=>{requests.push(args);return new Promise(()=>{});},AbortController};
   runInNewContext(slice('function stopLiveDirection','function sendLiveCommands'),context);
@@ -522,7 +522,7 @@ test('a recovered socket carries the retry using the original tap batch ID',()=>
   const entry={kind:'tap',source:'touch',contestStart:2};
   const context={performance:{now:()=>100},WebSocket:{OPEN:1},online:{matchId:4},
     network:{pending:[],retryCommand:{commandId:'phone-3',entries:[entry],until:150},
-      matchSocket:{ready:true,socket:{readyState:1,bufferedAmount:0,send:value=>sent.push(JSON.parse(value))}}}};
+      matchSocket:{ready:true,lastMessageAt:100,socket:{readyState:1,bufferedAmount:0,send:value=>sent.push(JSON.parse(value))}}}};
   runInNewContext(slice('function sendLiveCommands(','function sendDirectionOnSocket('),context);
   context.sendLiveCommands();
   context.sendLiveCommands();
@@ -545,7 +545,7 @@ test('paired armbar grip stays on the rendered wrist for differently sized fight
 test('the live socket limits repeated held directions but sends a reversal and release immediately',()=>{
   let now=0;
   const messages=[];
-  const channel={ready:true,socket:{readyState:1,bufferedAmount:0,send:raw=>messages.push(JSON.parse(raw))}};
+  const channel={ready:true,lastMessageAt:0,socket:{readyState:1,bufferedAmount:0,send:raw=>messages.push(JSON.parse(raw))}};
   const context={directionHeartbeat:105,performance:{now:()=>now},WebSocket:{OPEN:1},
     online:{matchId:7},network:{requestNumber:0}};
   runInNewContext(slice('function sendDirectionOnSocket','function updateLiveMovement'),context);
