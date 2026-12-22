@@ -17,7 +17,7 @@ function escapeFrom(position){
   state.time=4;
   state.position=position;
   state.top=top.id;
-  assert.equal(R.act(state,bottom,7),true);
+  assert.equal(R.act(state,bottom,5),true);
   const quality=state.contest.setup.quality;
   for(let i=0;i<6;i++)R.tapContest(state,bottom);
   R.tick(state,2.6);
