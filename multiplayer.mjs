@@ -693,12 +693,15 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     const watched=room?.matches.find(match=>match.id===account.watched);
     const selected=own&&!own.state.winner?own:watched||own;
     const champion=accounts.get(room?.champion);
-    const sortedAccounts=[...accounts.values()].sort((a,b)=>b.rating-a.rating||b.wins-a.wins||
+    const sortedAccounts=[...accounts.values()].sort((a,b)=>
+      Number(b.matches>0)-Number(a.matches>0)||b.rating-a.rating||b.wins-a.wins||
       b.matches-a.matches||a.name.localeCompare(b.name));
-    const leaderboard=sortedAccounts.slice(0,10).map((player,index)=>({
-      rank:index+1,name:player.name,rating:player.rating,wins:player.wins,losses:player.losses,
-      draws:player.draws,matches:player.matches,submissions:player.submissions
-    }));
+    const playerRow=(player,index)=>({
+      rank:index+1,name:player.name,rating:player.matches>0?player.rating:0,wins:player.wins,
+      losses:player.losses,draws:player.draws,matches:player.matches,submissions:player.submissions
+    });
+    const allPlayers=sortedAccounts.map(playerRow);
+    const leaderboard=allPlayers.slice(0,10);
     const memberRank=sortedAccounts.findIndex(player=>player.id===account.id)+1;
     const memberName=id=>accounts.get(id)?.name||'Fighter';
     const invites=account.invites.filter(entry=>entry.expires>now()&&rooms.get(entry.roomCode)?.phase==='waiting');
