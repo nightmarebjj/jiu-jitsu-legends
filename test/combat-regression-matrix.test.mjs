@@ -80,3 +80,28 @@ test('AI reduces expensive attacks when stamina is depleted',()=>{
   const tired=R.botMovePriority(state,player,throwMove);
   assert(tired<fresh,'low stamina should reduce expensive attack priority');
 });
+
+test('every move is checked against every top/bottom grappling position',()=>{
+  const positions=['standing','closed guard','open guard','half guard','side control','mount','back control','knee on belly'];
+  for(const position of positions){
+    for(const top of [true,false]){
+      const {state,player}=setup(position,top);
+      for(const move of R.moves){
+        let expected=false;
+        if(move.kind==='block'||move.kind==='dodge')expected=true;
+        else if(move.kind==='escape')expected=position!=='standing';
+        else if(move.kind==='throw')expected=position==='standing';
+        else if(move.name==='Pass Guard')expected=top&&['closed guard','half guard','open guard'].includes(position);
+        else if(move.name==='Knee Slice')expected=top&&['closed guard','half guard'].includes(position);
+        else if(move.name==='Sweep')expected=!top&&position.includes('guard');
+        else if(move.name==='Knee on Belly')expected=top&&position==='side control';
+        else if(move.name==='Reguard')expected=!top&&(position==='side control'||position==='knee on belly');
+        else if(move.name==='Mount')expected=top&&(position==='side control'||position==='knee on belly');
+        else if(move.name==='Back Take')expected=top&&['mount','side control','knee on belly'].includes(position);
+        else if(move.kind==='sub')expected=R.submissionQuality(state,player,move)>0;
+        assert.equal(R.eligible(state,player,move),expected,
+          move.name+' eligibility at '+(top?'top ':'bottom ')+position);
+      }
+    }
+  }
+});
