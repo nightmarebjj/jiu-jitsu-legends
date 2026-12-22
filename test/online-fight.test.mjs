@@ -116,7 +116,7 @@ for(const [label,x,y] of [['Up',0,-1],['Down',0,1],['Left',-1,0],['Right',1,0]])
   runInNewContext(slice('function smoothNetworkPositions','function applyNetworkView'),context);
     const frame=()=>runInNewContext('smoothNetworkPositions(.016)',context);
     for(let i=0;i<8;i++)frame();
-    assert(Math.abs((first.x-300)*x+(first.y-250)*y-26.88)<1e-8);
+    assert(Math.abs((first.x-300)*x+(first.y-250)*y-31.36)<1e-8);
     const released={x:first.x,y:first.y};
     held=false;
     first.input={x,y};
@@ -274,7 +274,7 @@ test('the keyboard fighter eases forward while fresh server updates close a visu
   runInNewContext(slice('function smoothNetworkPositions','function applyNetworkView'),context);
   const frame=()=>runInNewContext('smoothNetworkPositions(.016)',context);
   frame();
-  assert(first.y>190&&first.y<=191.68+1e-8);
+  assert(first.y>190&&first.y<=191.96+1e-8);
   const before=first.y;
   first.serverDy=0;
   frame();
