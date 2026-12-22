@@ -29,3 +29,10 @@ test('all new paired animation clips are wired into the shared contact renderer'
   assert.ok(clips);
   for(const name of ['Knee Slice','Knee on Belly'])assert.match(clips[1],new RegExp("'"+name+"':"));
 });
+
+test('Technical Stand uses a dedicated five-beat stand-up sequence instead of the generic armbar fallback',()=>{
+  const clip=html.match(/const escapeClip=\[([\s\S]*?)\n\];/);
+  assert.ok(clip,'technical stand-up clip should exist');
+  assert.equal((clip[1].match(/K\(/g)||[]).length,5);
+  assert.match(html,/'Technical Stand':escapeClip/);
+});
