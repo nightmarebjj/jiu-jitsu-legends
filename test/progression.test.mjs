@@ -10,13 +10,13 @@ const context={};
 runInNewContext(html.slice(start,end),context);
 
 test('career achievements unlock once, award coins, and retain their IDs',()=>{
-  const profile={wins:10,matches:25,submissions:10,streak:5,stage:100,coins:0,achievements:[]};
+  const profile={wins:50,matches:100,submissions:25,streak:10,stage:100,championships:1,gymRep:1000,coins:0,achievements:[]};
   const earned=context.evaluateAchievements(profile,21);
-  assert.equal(earned.length,10);
-  assert.equal(profile.achievements.length,10);
-  assert.equal(profile.coins,3050);
+  assert.equal(earned.length,16);
+  assert.equal(profile.achievements.length,16);
+  assert.equal(profile.coins,5750);
   assert.equal(context.evaluateAchievements(profile,21).length,0);
-  assert.equal(profile.coins,3050);
+  assert.equal(profile.coins,5750);
 });
 
 test('achievement thresholds do not unlock early and old profiles are supported',()=>{
