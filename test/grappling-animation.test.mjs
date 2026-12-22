@@ -14,8 +14,8 @@ test('Knee Slice has a paired multi-stage pass animation ending in the live posi
 });
 
 test('Knee on Belly has a stable top-and-bottom pose and a paired entry animation',()=>{
-  assert.match(html,/const kneeBellyTop=jp\(/,'top fighter pose should be defined');
-  assert.match(html,/const kneeBellyBottom=jp\(/,'bottom fighter pose should be defined');
+  assert.match(html,/const kneeBellyTop=\{hip:/,'top fighter pose should be defined');
+  assert.match(html,/const kneeBellyBottom=\{hip:/,'bottom fighter pose should be defined');
   assert.match(html,/case 'knee on belly':f=K\(0,kneeBellyTop,kneeBellyBottom/,
     'the renderer must recognize the persistent knee-on-belly position');
   const clip=html.match(/const kneeOnBellyClip=\[([\s\S]*?)\n\];/);
