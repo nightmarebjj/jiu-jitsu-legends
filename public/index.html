@@ -639,6 +639,7 @@ function botMovePriority(s,p,m){
     }
   }else if(m.kind==='throw')value=3;
   else if(m.kind==='escape')value=top?1:5+tactics;
+  if(m.name==='Reguard'&&!top)value+=2.5;
   if(p.style==='Wrestler'&&m.kind==='throw')value+=3;
   if(p.style==='Guard specialist'&&(m.name==='Sweep'||m.kind==='sub'))value+=2;
   if(p.style==='Pressure passer'&&m.kind==='position')value+=2;
