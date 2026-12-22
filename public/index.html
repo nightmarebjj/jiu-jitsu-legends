@@ -934,6 +934,7 @@ if(campaignStage>=10){
 // Let campaign and quick-match opponents use the new positional techniques as they level up.
 if(b.level>=3&&!b.loadout.includes(22))b.loadout.push(22);
 if(b.level>=4&&!b.loadout.includes(23))b.loadout.push(23);
+if(b.level>=3&&!b.loadout.includes(24))b.loadout.push(24);
 p.max+=profile.energy*5;p.energy=p.max;state=R.create(p,b);if(training)b.bot=false;begin();if(training){clearTimeout(coachTimer);$('#overlay').classList.add('hidden');setPracticeTip('Move toward Atlas with the joystick or arrow keys.');}}let paused=false;function setPause(v){paused=v;keys={};p2keys={};p2touch={};resetJoystick();document.getElementById('pauseMatch').textContent=v?'▶ RESUME':'Ⅱ PAUSE';document.getElementById('pauseShade').hidden=!v;}function begin(){document.getElementById('welcomeGuide')?.remove();setPause(false);$('#onlineMatchStatus').hidden=true;$('#pauseMatch').hidden=!!online;matchAveragePace=R.averageTapPace(R.recentTapSamples(profile.tapPace));observedPaceContests=0;$('#match').classList.remove('tap-playing');contestPanel.hidden=true;$('#contestRecap').hidden=true;setupSecondPlayer();tutorialHint={range:false,ground:false,energy:false};playing=true;ending=false;keys={};joy={x:0,y:0};show('match');$('#overlay').classList.add('hidden');slots($('#combatSlots'),true);$('#canvas').focus(); coach('Move into range, then use a takedown.'); }
 
 let coachTimer;function coach(text,ms=2200){if(ending)return;clearTimeout(coachTimer);
