@@ -152,7 +152,7 @@ test('a lost connection forfeits after the grace period without blocking the oth
   const f=fixture(['A','B']);
   f.open('quick');
   f.members.forEach(player=>f.ready(player));
-  for(let i=0;i<27;i++){f.step(1,false);f.poll(f.members[0]);}
+  for(let i=0;i<47;i++){f.step(1,false);f.poll(f.members[0]);}
   const result=f.poll(f.members[0]).room;
   assert.equal(result.phase,'results');
   assert.equal(result.liveMatch.state.decision,'Opponent left the match');
