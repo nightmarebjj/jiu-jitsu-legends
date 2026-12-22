@@ -406,6 +406,8 @@ test('double-forfeit round-robin pairings do not create fake draws or rating mat
   const playedIds=first.names.map(name=>f.members.find(player=>player.name===name).id);
   f.step(319);
   assert.equal(f.poll(a).room.nextStage,'round-robin');
+  // Synchronize presence so every participant crosses the grace-period boundary together.
+  for(const player of [a,b,c])f.poll(player);
   f.step(26,false);
   assert.equal(f.poll(a).room.phase,'results');
   for(const player of [a,b,c]){
