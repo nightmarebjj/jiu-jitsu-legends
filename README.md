@@ -22,6 +22,13 @@ Named worlds stay on the device. The server stores online identities, friendship
 - **Tournament.** Five-minute bouts use JJWL-style scoring: hold a scoring position for three seconds, submit to win immediately, or win by points. The last scorer wins a points tie. For a scoreless tie, the game uses recorded attempts and then a short first-score overtime if needed. The game omits penalties and out-of-bounds calls. Three players play round robin and are ranked by wins, submissions, points, then head-to-head. An exact three-way head-to-head cycle is a shared place. Larger groups play an elimination bracket with a watchable third-place bout before the final. Odd bracket rounds get one rotating bye. Between bouts, only the next scheduled players press **Next Match**. The results show the podium.
 - **Battle Again.** When all players opt in after results, the server opens a new room with a new code and clears Ready.
 
+## Combat
+
+- Move availability depends on grappling position, top/bottom control, range, energy, cooldown, and fighter level.
+- Timed takedown, positional, escape, and submission contests reward tapping speed, but technique quality and positional leverage change how much each tap contributes.
+- Sprawl is a standing takedown defense; a well-timed sprawl adds resistance to incoming takedowns. Dodge is standing footwork with a short defensive window.
+- Campaign AI weighs submission quality, position, stamina, fighter style, and tactical development instead of choosing moves only by proximity.
+
 ## Checks
 
 Run `npm test` to verify room, match, notice, and save rules.
