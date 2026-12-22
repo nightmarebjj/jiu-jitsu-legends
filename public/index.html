@@ -897,13 +897,13 @@ function campaign(){
  show('detail');
  const d=$('#detail');
  const rivals=Object.entries(profile.rivalries||{}).sort((a,b)=>(b[1].wins-b[1].losses)-(a[1].wins-a[1].losses));
- const rivalryRows=rivals.length?rivals.slice(0,6).map(([name,record])=>'<div class="career-rival"><b>'+name+'</b><span>'+record.wins+'W – '+record.losses+'L</span></div>').join(''):'<p class="online-muted">Your rival records will appear here after campaign matches.</p>';
+ const rivalryRows=rivals.length?rivals.slice(0,6).map(([name,record])=>'<div class="career-rival"><b>'+safeOnlineText(name)+'</b><span>'+record.wins+'W – '+record.losses+'L</span></div>').join(''):'<p class="online-muted">Your rival records will appear here after campaign matches.</p>';
  d.innerHTML=`<div class="panel" style="max-width:1200px">
  <h1>CAREER & CHAMPIONSHIPS</h1>
  <p>Build your reputation, represent a gym, develop rivalries, and earn championship titles.</p>
  <div class="career-dashboard">
   <section class="career-card career-gym-card"><h2>🥋 YOUR GYM</h2>
-   <p><strong id="selectedGym">${profile.gym}</strong></p>
+   <p><strong id="selectedGym">${safeOnlineText(profile.gym)}</strong></p>
    <label for="gymSearch">Search ${gymDirectory.length}+ gyms by name or location</label>
    <input id="gymSearch" type="search" autocomplete="off" placeholder="Search Northern Tribe, Plano, Atos..." value="">
    <div id="gymResults" class="gym-results" role="listbox" aria-label="Gym directory"></div>
@@ -929,7 +929,7 @@ function campaign(){
  function showGyms(query=''){
   const q=query.trim().toLocaleLowerCase();
   const matches=gymDirectory.filter(g=>!q||(g.name+' '+g.location).toLocaleLowerCase().includes(q)).slice(0,30);
-  results.innerHTML=matches.length?matches.map(g=>'<button type="button" class="gym-result '+(g.name===profile.gym?'selected':'')+'" data-gym="'+g.name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"><b>'+g.name+'</b><small>'+g.location+'</small></button>').join(''):'<p class="online-muted">No matching gym in the directory. You can add its name below.</p>';
+  results.innerHTML=matches.length?matches.map(g=>'<button type="button" class="gym-result '+(g.name===profile.gym?'selected':'')+'" data-gym="'+safeOnlineText(g.name)+'"><b>'+safeOnlineText(g.name)+'</b><small>'+safeOnlineText(g.location)+'</small></button>').join(''):'<p class="online-muted">No matching gym in the directory. You can add its name below.</p>';
  }
  function selectGym(name){
   const clean=String(name||'').trim().slice(0,80);if(!clean)return;
