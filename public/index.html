@@ -2827,7 +2827,9 @@ function result(){ending=true;if(practice){
 }if(online){showNetworkResult();return;}soundFX('victory');let p=me(),win=state.winner===p.id,draw=state.winner==='draw';const matchPace=R.tapPaceSamples(state,p.id);let newlyUnlocked=[];
 if(!online&&!versus){profile.matches=(profile.matches||0)+1;if(win&&state.finish)profile.submissions=(profile.submissions||0)+1;profile.tapPace=R.recentTapSamples([...R.recentTapSamples(profile.tapPace),...matchPace]);recordCampaignResult(p);profile.season=profile.season||{xp:0,claimed:[]};profile.season.xp+=win?(state.finish?100:80):25;profile.wins=(profile.wins||0)+(win?1:0);let day=new Date().toLocaleDateString('en-CA');if(profile.daily?.day!==day)profile.daily={day,matches:0,wins:0,subs:0,claimed:[]};profile.daily.matches++;if(win)profile.daily.wins++;if(win&&state.finish)profile.daily.subs++;profile.streak=win?(profile.streak||0)+1:0;profile.xp+=win?45:15;profile.coins+=win?80:25;if(win){profile.trophies+=25;if(campaignStage===10000)profile.campaignComplete=true;if(campaignStage===profile.stage){profile.stage=Math.min(10000,profile.stage+1)}if(campaignStage){profile.gymRep=Math.min(100000,(profile.gymRep||0)+10);if(campaignStage%100===0&&!profile.championshipLevels.includes(campaignStage)){profile.championshipLevels.push(campaignStage);profile.championships=Math.min(10000,(profile.championships||0)+1)}}}if(campaignStage){const rival=state.players.find(fighter=>fighter!==p)?.name||'Unknown rival';profile.rivalries=profile.rivalries||{};const record=profile.rivalries[rival]||{wins:0,losses:0};if(win)record.wins++;else if(!draw)record.losses++;profile.rivalries[rival]=record;}newlyUnlocked=evaluateAchievements(profile,level());save()}$('#overlay').classList.remove('hidden');$('#overlay').innerHTML=`<div class="panel match-results"><h1>${versus?(draw?'DRAW':win?'PLAYER 1 WINS':'PLAYER 2 WINS'):win?'🏆 VICTORY':draw?'DRAW':'MATCH OVER'}</h1><p>${state.finish?'Submission: '+state.finish.move+' · TAP OUT':versus?'Local match · no campaign rewards':online?'Online match complete':win?'+25 trophies · +45 XP · +80 coins':'+15 XP · +25 coins'}</p>${newlyUnlocked.length?'<p class="achievement-toast">🏅 Achievement unlocked: '+newlyUnlocked.map(item=>item.name).join(', ')+'</p>':''}<p id="matchTapPace" class="tap-pace-summary" hidden></p><details class="match-history" open><summary>Match history</summary><div id="matchHistory"></div></details><div class="match-result-actions"><button class="gold" id="again">${online?'RETURN TO LOBBY':win&&campaignStage&&campaignStage<10000?'NEXT LEVEL':'REMATCH'}</button><button id="return">LOBBY</button></div></div>`;renderMatchPace(matchPace);renderMatchHistory();$('#again').onclick=()=>{if(online)return openNetworkLobby();if(win&&campaignStage&&campaignStage<10000)campaignStage++;startLocal()};$('#return').onclick=()=>page('home')}
 function contestOutcome(entry){
-  if(entry.attackTaps+(entry.attackBonus||0)===entry.defenseTaps+(entry.defenseBonus||0))return 'Defended · Tie';
+  const attack=entry.kind==='sub'?(entry.attackScore??entry.attackTaps):entry.attackTaps+(entry.attackBonus||0);
+  const defense=entry.kind==='sub'?(entry.defenseScore??entry.defenseTaps):entry.defenseTaps+(entry.defenseBonus||0);
+  if(Math.abs(attack-defense)<.000001)return 'Defended · Tie';
   if(!entry.attackWon)return 'Defended';
   if(entry.kind==='sub')return 'Tap-out';
   if(entry.move==='Guard Pull')return 'Closed guard established';
@@ -2843,7 +2845,9 @@ function contestName(id){
 function contestScore(entry){
   const attackBonus=entry.attackBonus?' + '+entry.attackBonus+' setup':'';
   const defenseBonus=entry.defenseBonus?' + '+entry.defenseBonus+' setup':'';
-  return contestName(entry.attacker)+' '+entry.attackTaps+attackBonus+' – '+entry.defenseTaps+defenseBonus+' '+contestName(entry.defender);
+  const taps=contestName(entry.attacker)+' '+entry.attackTaps+attackBonus+' – '+entry.defenseTaps+defenseBonus+' '+contestName(entry.defender);
+  return entry.kind==='sub'&&Number.isFinite(entry.attackScore)&&Number.isFinite(entry.defenseScore)
+    ?taps+' · leverage '+entry.attackScore.toFixed(1)+'–'+entry.defenseScore.toFixed(1):taps;
 }
 function latestContestRecap(){
   if(!state||state.contest||state.winner||paused||ending||document.getElementById('controlEditor'))return null;
