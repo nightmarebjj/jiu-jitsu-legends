@@ -46,7 +46,7 @@ test('escape animation selection uses distinct five-beat clips for major bottom 
   for(const name of ['sideEscapeClip','mountEscapeClip','backEscapeClip','kneeBellyEscapeClip']){
     const clip=html.match(new RegExp('const '+name+'=\\[([\\s\\S]*?)\\n\\];'));
     assert.ok(clip,name+' should exist');
-    assert.equal((clip[1].match(/K\\(/g)||[]).length,4,name+' should have four transitions');
+    assert.equal(clip[1].split('K(').length-1,4,name+' should have four transitions');
   }
   assert.match(html,/escapeClipsByPosition\[a\.previousPosition\]/);
 });
