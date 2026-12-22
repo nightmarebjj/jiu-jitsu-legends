@@ -549,8 +549,8 @@ function advanceContest(s){
   // A dominant setup makes each attack tap more effective and reduces the defender's leverage;
   // a poor setup does the reverse. Other contests retain their original tap-for-tap rules.
   const submissionQuality=contest.kind==='sub'?clamp(contest.setup.quality,0,1):.5;
-  const attackEfficiency=contest.kind==='sub'?.4+1.6*submissionQuality:1;
-  const defenseEfficiency=contest.kind==='sub'?1.6-.9*submissionQuality:1;
+  const attackEfficiency=contest.kind==='sub'?.25+1.1*submissionQuality:1;
+  const defenseEfficiency=contest.kind==='sub'?1.7-.9*submissionQuality:1;
   const attackScore=contest.attackTaps*attackEfficiency+(contest.attackBonus||0);
   const defenseScore=contest.defenseTaps*defenseEfficiency+(contest.defenseBonus||0);
   const attackWon=attackScore>defenseScore;
