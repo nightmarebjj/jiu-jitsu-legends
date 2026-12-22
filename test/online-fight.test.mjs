@@ -301,7 +301,7 @@ test('a delayed socket position uses polling without taking key release off the 
   const messages=[];
   let snapshots=0,alternateInputs=0;
   const channel={ready:true,lastMessageAt:799,socket:{readyState:1,bufferedAmount:0,send(raw){messages.push(JSON.parse(raw));}}};
-  const context={channel,performance,directionHeartbeat:105,WebSocket:{OPEN:1},online:{matchId:3},network:{requestNumber:10},
+  const context={channel,performance:{now:()=>1000},directionHeartbeat:105,WebSocket:{OPEN:1},online:{matchId:3},network:{requestNumber:10},
     stopLiveDirection(){},stopLiveSnapshot(){},requestLiveSnapshot(){snapshots++;},sendLiveDirection(){alternateInputs++;}};
   runInNewContext(slice('function sendDirectionOnSocket','async function onlinePoll'),context);
   runInNewContext("updateLiveMovement(channel,false,false,{x:0,y:0},'keyboard',1000)",context);
@@ -366,7 +366,10 @@ test('a socket that closes during a direction send uses the HTTP movement fallba
   assert.equal(result,false);
   runInNewContext("sendLiveDirection({x:1,y:0},'touch',false,performance.now())",context);
   assert.equal(requests.length,1);
-  assert.deepEqual(requests[0][1].entries[0],{kind:'direction',source:'touch',x:1,y:0});
+  assert.equal(requests[0][1].entries[0].kind,'direction');
+  assert.equal(requests[0][1].entries[0].source,'touch');
+  assert.equal(requests[0][1].entries[0].x,1);
+  assert.equal(requests[0][1].entries[0].y,0);
 });
 
 test('taps use the live socket when it is open and never wait on a slow request',()=>{
