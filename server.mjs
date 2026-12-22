@@ -51,7 +51,7 @@ const host=process.env.JJL_HOST||(onRender?'0.0.0.0':'127.0.0.1');
 const port=Number(process.env.JJL_PORT||(onRender?(process.env.PORT||10000):3095));
 const rates=new Map();
 function json(res,status,value){
-  res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});
+  res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','x-frame-options':'DENY','referrer-policy':'strict-origin-when-cross-origin'});
   res.end(JSON.stringify(value));
 }
 async function readBody(req){
@@ -103,7 +103,7 @@ function streamMatch(res,token,connection,address){
     if(remaining>0)streamCounts.set(address,remaining);
     else streamCounts.delete(address);
   };
-  res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-cache, no-transform','x-accel-buffering':'no'});
+  res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-cache, no-transform','x-accel-buffering':'no','x-frame-options':'DENY','referrer-policy':'strict-origin-when-cross-origin','x-content-type-options':'nosniff'});
   const write=view=>res.write('data: '+JSON.stringify({...view,serverSnapshotAt:Date.now()})+'\n\n');
   write(current);
   const updates=setInterval(()=>{
