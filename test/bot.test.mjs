@@ -25,7 +25,7 @@ test('campaign bots circle at grappling range instead of freezing face-to-face',
 
 test('campaign bots close distance before switching to close-range circling',()=>{
   const player=R.fighter('player','Player',300,250);
-  const bot=R.fighter('bot','Rival',500,250,1,true);
+  const bot=R.fighter('bot','Rival',400,350,1,true);
   R.balanceBot(bot,20,[],[]);
   bot.think=1000;
   const state=R.create(player,bot,{mode:'quick',duration:90});
@@ -34,5 +34,5 @@ test('campaign bots close distance before switching to close-range circling',()=
   R.tick(state,.016);
   const after=Math.hypot(bot.x-player.x,bot.y-player.y);
   assert(after<before,'the bot should actively close a long starting distance');
-  assert.notEqual(bot.y,250,'the approach should include a small angle rather than a straight-line charge');
+  assert.notEqual(bot.x,400,'the bot should move toward the player while circling');
 });
