@@ -632,7 +632,7 @@ function botMovePriority(s,p,m){
   }else if(m.kind==='position'){
     value=4;
     if(p.campaign){
-      const improvesAttack=m.name==='Pass Guard'||m.name==='Mount'||m.name==='Back Take';
+      const improvesAttack=m.name==='Pass Guard'||m.name==='Knee Slice'||m.name==='Knee on Belly'||m.name==='Mount'||m.name==='Back Take';
       value+=tactics*(improvesAttack?2:2.6);
     }
   }else if(m.kind==='throw')value=3;
@@ -640,6 +640,7 @@ function botMovePriority(s,p,m){
   if(p.style==='Wrestler'&&m.kind==='throw')value+=3;
   if(p.style==='Guard specialist'&&(m.name==='Sweep'||m.kind==='sub'))value+=2;
   if(p.style==='Pressure passer'&&m.kind==='position')value+=2;
+  if(p.style==='Pressure passer'&&m.name==='Knee Slice')value+=1.5;
   if(p.style==='Counter fighter'&&m.kind==='block')value+=p.campaign?1.5:3;
   return value;
 }
@@ -927,7 +928,11 @@ if(campaignStage>=10){
   if(!b.loadout.includes(styleMove)){
     b.loadout[b.loadout.indexOf(6)]=styleMove;
   }
-}}p.max+=profile.energy*5;p.energy=p.max;state=R.create(p,b);if(training)b.bot=false;begin();if(training){clearTimeout(coachTimer);$('#overlay').classList.add('hidden');setPracticeTip('Move toward Atlas with the joystick or arrow keys.');}}let paused=false;function setPause(v){paused=v;keys={};p2keys={};p2touch={};resetJoystick();document.getElementById('pauseMatch').textContent=v?'▶ RESUME':'Ⅱ PAUSE';document.getElementById('pauseShade').hidden=!v;}function begin(){document.getElementById('welcomeGuide')?.remove();setPause(false);$('#onlineMatchStatus').hidden=true;$('#pauseMatch').hidden=!!online;matchAveragePace=R.averageTapPace(R.recentTapSamples(profile.tapPace));observedPaceContests=0;$('#match').classList.remove('tap-playing');contestPanel.hidden=true;$('#contestRecap').hidden=true;setupSecondPlayer();tutorialHint={range:false,ground:false,energy:false};playing=true;ending=false;keys={};joy={x:0,y:0};show('match');$('#overlay').classList.add('hidden');slots($('#combatSlots'),true);$('#canvas').focus(); coach('Move into range, then use a takedown.'); }
+}}
+// Let campaign and quick-match opponents use the new positional techniques as they level up.
+if(b.level>=3&&!b.loadout.includes(22))b.loadout.push(22);
+if(b.level>=4&&!b.loadout.includes(23))b.loadout.push(23);
+p.max+=profile.energy*5;p.energy=p.max;state=R.create(p,b);if(training)b.bot=false;begin();if(training){clearTimeout(coachTimer);$('#overlay').classList.add('hidden');setPracticeTip('Move toward Atlas with the joystick or arrow keys.');}}let paused=false;function setPause(v){paused=v;keys={};p2keys={};p2touch={};resetJoystick();document.getElementById('pauseMatch').textContent=v?'▶ RESUME':'Ⅱ PAUSE';document.getElementById('pauseShade').hidden=!v;}function begin(){document.getElementById('welcomeGuide')?.remove();setPause(false);$('#onlineMatchStatus').hidden=true;$('#pauseMatch').hidden=!!online;matchAveragePace=R.averageTapPace(R.recentTapSamples(profile.tapPace));observedPaceContests=0;$('#match').classList.remove('tap-playing');contestPanel.hidden=true;$('#contestRecap').hidden=true;setupSecondPlayer();tutorialHint={range:false,ground:false,energy:false};playing=true;ending=false;keys={};joy={x:0,y:0};show('match');$('#overlay').classList.add('hidden');slots($('#combatSlots'),true);$('#canvas').focus(); coach('Move into range, then use a takedown.'); }
 
 let coachTimer;function coach(text,ms=2200){if(ending)return;clearTimeout(coachTimer);
   const o=$('#overlay');
