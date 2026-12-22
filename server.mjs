@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { WebSocket, WebSocketServer } from 'ws';
-import { readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, renameSync, mkdirSync, copyFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createContext, runInContext } from 'node:vm';
@@ -17,30 +17,46 @@ const persistent=process.env.JJL_EPHEMERAL!=='1';
 let players=[];
 if(persistent){
   mkdirSync(dirname(dataFile),{recursive:true});
-  let saved;
-  try{saved=readFileSync(dataFile,'utf8');}
-  catch(error){if(error.code!=='ENOENT')throw error;}
-  if(saved!==undefined){
+  if(process.env.JJL_RESET_PROGRESS==='1'){
+    // Preserve a local pre-reset copy when the current runtime has a save file.
+    // Render's ephemeral filesystem may not carry this file into a new deploy.
     try{
-      const parsed=JSON.parse(saved);
-      const accounts=Array.isArray(parsed)?parsed:parsed?.accounts;
-      const rooms=parsed?.waitingRooms??[];
-      const gyms=parsed?.gyms??[];
-      if(!Array.isArray(accounts)||!Array.isArray(rooms)||!Array.isArray(gyms)||
-        gyms.some(row=>!row||typeof row.name!=='string'||!Number.isSafeInteger(row.reputation)||row.reputation<0)||
-        accounts.some(row=>!row||typeof row.id!=='string'||typeof row.token!=='string'||
-          (row.friends!=null&&!Array.isArray(row.friends))||
-          (row.requests!=null&&!Array.isArray(row.requests))||
-          (row.invites!=null&&(!Array.isArray(row.invites)||row.invites.some(invite=>!invite))))||
-        rooms.some(row=>!row||!Array.isArray(row.members))){
-        throw new SyntaxError('Invalid multiplayer save');
-      }
-      players=parsed;
+      const backup=dataFile+'.pre-reset-'+Date.now()+'.json';
+      copyFileSync(dataFile,backup);
+      console.log('Saved pre-reset progress backup at '+backup);
     }catch(error){
-      if(!(error instanceof SyntaxError))throw error;
-      const backup=dataFile+'.corrupt-'+Date.now();
-      renameSync(dataFile,backup);
-      console.error('Moved corrupt multiplayer save to '+backup+' and started with an empty save.');
+      if(error.code!=='ENOENT')throw error;
+      console.log('No existing save file was present to back up.');
+    }
+    players={accounts:[],gyms:[],waitingRooms:[]};
+    writeFileSync(dataFile,JSON.stringify(players),{mode:0o600});
+    console.log('JJL progress reset completed: accounts, gyms, and waiting rooms cleared.');
+  }else{
+    let saved;
+    try{saved=readFileSync(dataFile,'utf8');}
+    catch(error){if(error.code!=='ENOENT')throw error;}
+    if(saved!==undefined){
+      try{
+        const parsed=JSON.parse(saved);
+        const accounts=Array.isArray(parsed)?parsed:parsed?.accounts;
+        const rooms=parsed?.waitingRooms??[];
+        const gyms=parsed?.gyms??[];
+        if(!Array.isArray(accounts)||!Array.isArray(rooms)||!Array.isArray(gyms)||
+          gyms.some(row=>!row||typeof row.name!=='string'||!Number.isSafeInteger(row.reputation)||row.reputation<0)||
+          accounts.some(row=>!row||typeof row.id!=='string'||typeof row.token!=='string'||
+            (row.friends!=null&&!Array.isArray(row.friends))||
+            (row.requests!=null&&!Array.isArray(row.requests))||
+            (row.invites!=null&&(!Array.isArray(row.invites)||row.invites.some(invite=>!invite))))||
+          rooms.some(row=>!row||!Array.isArray(row.members))){
+          throw new SyntaxError('Invalid multiplayer save');
+        }
+        players=parsed;
+      }catch(error){
+        if(!(error instanceof SyntaxError))throw error;
+        const backup=dataFile+'.corrupt-'+Date.now();
+        renameSync(dataFile,backup);
+        console.error('Moved corrupt multiplayer save to '+backup+' and started with an empty save.');
+      }
     }
   }
 }
