@@ -2138,6 +2138,17 @@ function releaseLobbyPointer(event){
 document.addEventListener('pointerup',releaseLobbyPointer,true);
 document.addEventListener('pointercancel',releaseLobbyPointer,true);
 addEventListener('blur',()=>{network.lobbyPointer=null;});
+function onlineRatingTier(rating){
+  const score=Math.max(100,Number(rating)||1000);
+  if(score>=2400)return 'Legend';
+  if(score>=2100)return 'Grandmaster';
+  if(score>=1800)return 'Master';
+  if(score>=1500)return 'Elite';
+  if(score>=1250)return 'Expert';
+  if(score>=1050)return 'Contender';
+  if(score>=850)return 'Rookie';
+  return 'Beginner';
+}
 function renderNetworkLobby(){
   if(!network.roomOpen||network.lobbyPointer!=null)return;
   const view=network.view;
@@ -2228,9 +2239,9 @@ function renderNetworkLobby(){
       '<button type="submit">Find a Waiting Room</button></form></div>';
   }
   if(view){
-    content+='<section class="online-card"><h2>Global Rankings</h2><p>Your rank #'+e(view.me.rank)+' · '+e(view.me.rating)+' rating · '+
+    content+='<section class="online-card"><h2>Global Rankings</h2><p>Your rank #'+e(view.me.rank)+' · '+e(view.me.rating)+' rating · '+e(onlineRatingTier(view.me.rating))+' · '+
       e(view.me.wins)+'W / '+e(view.me.losses)+'L / '+e(view.me.draws)+'D</p><ol class="online-list">'+
-      (view.leaderboard||[]).map(player=>'<li><span>#'+e(player.rank)+' · '+e(player.name)+'</span><b>'+e(player.rating)+
+      (view.leaderboard||[]).map(player=>'<li><span>#'+e(player.rank)+' · '+e(player.name)+'</span><b>'+e(player.rating)+' · '+e(onlineRatingTier(player.rating))+
         ' · '+e(player.wins)+'W/'+e(player.losses)+'L</b></li>').join('')+
       '</ol></section><section class="online-card"><h2>Friends</h2><p>Playing as '+e(activeGameName)+'</p><p>Your friend code <strong class="online-code">'+e(view.me.id)+'</strong></p>'+
       '<form id="onlineDisplayName" class="online-actions"><label>Online display name<input name="name" value="'+e(view.me.name)+'" maxlength="24" required></label><button type="submit">Save Name</button></form>'+
