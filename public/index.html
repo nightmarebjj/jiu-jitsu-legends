@@ -511,7 +511,8 @@ function actMove(s,p,m){
   s.contest.attackBonus=setup.quality>=.85?1:0;
   s.contest.defenseBonus=setup.quality<.65?1:0;
   // Sprawl checks takedowns; a timed dodge can disrupt an incoming attack.
-  const guarded=q.guard>0&&(q.guardMove==='Dodge'||(q.guardMove==='Sprawl'&&m.kind==='throw'&&m.name!=='Guard Pull'));\n  if(guarded){s.contest.defenseBonus+=q.guardMove==='Sprawl'?3:1.5;q.guard=0;q.guardMove=null;}
+  const guarded=q.guard>0&&(q.guardMove==='Dodge'||(q.guardMove==='Sprawl'&&m.kind==='throw'&&m.name!=='Guard Pull'));
+  if(guarded){s.contest.defenseBonus+=q.guardMove==='Sprawl'?3:1.5;q.guard=0;q.guardMove=null;}
   const bot=s.players.find(fighter=>fighter.bot);
   if(bot){
     const rank=bot.rank||bot.level||1;
