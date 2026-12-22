@@ -1552,7 +1552,8 @@ function requestLiveSnapshot(now){
 }
 function sendLiveCommands(){
   const channel=network.matchSocket;
-  const socketOpen=()=>channel?.ready&&channel.socket.readyState===WebSocket.OPEN&&channel.socket.bufferedAmount<4096;
+  const socketOpen=()=>channel?.ready&&channel.socket.readyState===WebSocket.OPEN&&channel.socket.bufferedAmount<4096&&
+    performance.now()-(channel.lastMessageAt??-Infinity)<=200;
   let retry=network.retryCommand;
   if(retry&&retry.until<performance.now())retry=network.retryCommand=null;
   const newBatch=limit=>{
@@ -1586,7 +1587,8 @@ function sendLiveCommands(){
   });
 }
 function sendDirectionOnSocket(channel,direction,source){
-  if(!channel?.ready||channel.socket.readyState!==WebSocket.OPEN||channel.socket.bufferedAmount>=4096)return false;
+  if(!channel?.ready||channel.socket.readyState!==WebSocket.OPEN||channel.socket.bufferedAmount>=4096||
+    performance.now()-(channel.lastMessageAt??-Infinity)>200)return false;
   const now=performance.now();
   const previous=channel.direction;
   if(previous?.matchId===online.matchId&&previous.source===source&&previous.x===direction.x&&previous.y===direction.y&&
