@@ -2663,6 +2663,30 @@ const kneeOnBellyClip=[
  K(.78,kneeBellyTop,kneeBellyBottom,-8,12,0,0,-.12,Math.PI),
  K(1,kneeBellyTop,kneeBellyBottom,-8,12,0,0,-.12,Math.PI)
 ];
+
+const rearNakedChokeAttacker={...backRide,
+  chest:[0,8,64],head:[0,18,96],
+  elbows:[[-34,14,54],[34,13,54]],
+  hands:[[-8,30,72],[8,31,72]]
+};
+const rearNakedChokeDefender={...backSeat,
+  chest:[0,-3,50],head:[0,0,79],
+  elbows:[[-35,-8,48],[35,-7,48]],
+  hands:[[-20,8,60],[20,9,60]]
+};
+const rearNakedChokeFight={...rearNakedChokeDefender,
+  elbows:[[-39,-14,50],[40,-14,50]],
+  hands:[[-28,0,63],[29,0,63]]
+};
+const rearNakedChokeClip=[
+ groundFrame('back control',true),
+ K(.22,{...backRide,chest:[0,5,58],head:[0,14,88],
+   elbows:[[-31,15,48],[31,13,48]],hands:[[-13,24,62],[13,26,63]]},
+   rearNakedChokeDefender,-19,12,0,0,0,0),
+ K(.48,rearNakedChokeAttacker,rearNakedChokeFight,-19,12,0,0,0,0),
+ K(.78,rearNakedChokeAttacker,rearNakedChokeFight,-19,12,0,0,0,0),
+ K(1,rearNakedChokeAttacker,rearNakedChokeFight,-19,12,0,0,0,0)
+];
 // Technical stand-up sequence: frame, hip escape, post, bring the rear foot underneath, then regain stance.
 const escapeClip=[
  K(0,back,mount,-15,20,0,0,0,Math.PI),
@@ -2671,7 +2695,7 @@ const escapeClip=[
  K(.74,stand,shoot,-24,24,0,0,0,Math.PI),
  K(1,stand,stand,-32,32,0,0,0,Math.PI)
 ];
-const clips={'Double Leg':dbl,'Single Leg':single,'Ankle Pick':ankle,'Foot Sweep':foot,'Hip Throw':hip,'Body Lock':body,'Arm Drag':drag,'Armbar':armReal,'Kimura':kim,'Omoplata':oma,'Triangle':tri,'Guillotine':guill,'Guard Pull':guard,'Sweep':sweep,'Pass Guard':passNew,'Knee Slice':kneeSliceClip,'Knee on Belly':kneeOnBellyClip,'Mount':mountClip,'Back Take':backTakeClip};
+const clips={'Double Leg':dbl,'Single Leg':single,'Ankle Pick':ankle,'Foot Sweep':foot,'Hip Throw':hip,'Body Lock':body,'Arm Drag':drag,'Armbar':armReal,'Kimura':kim,'Omoplata':oma,'Triangle':tri,'Guillotine':guill,'Guard Pull':guard,'Sweep':sweep,'Pass Guard':passNew,'Knee Slice':kneeSliceClip,'Knee on Belly':kneeOnBellyClip,'Rear Naked Choke':rearNakedChokeClip,'Mount':mountClip,'Back Take':backTakeClip};
 const pairCenter=new WeakMap();
 function drawPairFrame(f,a,b,p,now,viewAngle=pairViewAngle,emphasis=1){
  const targetX=(a.x+b.x)/2,targetY=(a.y+b.y)/2;
@@ -2710,8 +2734,7 @@ function paired(p,b,now){
    if(q.anim!=='block'){
      const fromBottom=a.previousTop!==a.id;
      const armbarEntry=a.move==='Armbar'&&armbarEntries[fromBottom?'bottom':'top'][a.previousPosition];
-     const clip=(a.move==='Escape'?escapeClip:(armbarEntry||(a.move==='Rear Naked Choke'?[groundFrame('back control',true),{...groundFrame('back control',true),t:1}]
-       :(clips[a.move]||(a.anim==='throw'?dbl:arm))))).slice();
+     const clip=(a.move==='Escape'?escapeClip:(armbarEntry||(clips[a.move]||(a.anim==='throw'?dbl:arm)))).slice();
      if(a.previousPosition)clip[0]=groundFrame(a.previousPosition,a.previousTop===a.id);
      if(a.anim==='position'||a.anim==='throw')clip[clip.length-1]={...groundFrame(state.position,state.top===a.id),t:1};
      const submissionActive=state.contest?.kind==='sub'&&state.contest.attacker===a.id;
