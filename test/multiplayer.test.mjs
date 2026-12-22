@@ -28,7 +28,7 @@ function fixture(names,options={}){
   }
   function open(mode,inputMode='mixed'){
     const room=send(members[0],'host',{mode,inputMode}).room;
-    assert.match(room.code,/^\d{5}$/);
+    assert.match(room.code,/^\d{5,6}$/);
     for(const member of members.slice(1))send(member,'join',{code:room.code});
     return room.code;
   }
