@@ -144,15 +144,13 @@ function sameOrigin(req){
 }
 server.on('upgrade',(req,socket,head)=>{
   if(req.url!=='/api/match-socket'||!sameOrigin(req)){
-    socket.write('HTTP/1.1 403 Forbidden\\r\\nConnection: close\\r\\n\\r\\n');
-    socket.destroy();
+    socket.end('HTTP/1.1 403 Forbidden\\r\\nConnection: close\\r\\nContent-Length: 0\\r\\n\\r\\n');
     return;
   }
   const address=req.socket.remoteAddress||'unknown';
   const count=socketCounts.get(address)||0;
   if(openSockets>=maxSockets||count>=maxSocketsPerAddress){
-    socket.write('HTTP/1.1 503 Service Unavailable\\r\\nConnection: close\\r\\n\\r\\n');
-    socket.destroy();
+    socket.end('HTTP/1.1 503 Service Unavailable\\r\\nConnection: close\\r\\nContent-Length: 0\\r\\n\\r\\n');
     return;
   }
   matchSockets.handleUpgrade(req,socket,head,client=>{
