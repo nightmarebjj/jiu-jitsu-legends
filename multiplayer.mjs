@@ -336,6 +336,9 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       if(!Array.isArray(result.ids)||result.ids.length!==2)continue;
       const [first,second]=result.ids.map(id=>accounts.get(id));
       if(!first||!second)continue;
+      // A scheduled round-robin pairing can be recorded as a double forfeit.
+      // It has no winner and was never played, so it must not count as a draw.
+      if(result.winnerId!==first.id&&result.winnerId!==second.id&&result.winnerId!=='draw')continue;
       const expectedFirst=1/(1+10**((second.rating-first.rating)/400));
       const actualFirst=result.winnerId===first.id?1:result.winnerId===second.id?0:.5;
       const change=Math.round(24*(actualFirst-expectedFirst));
