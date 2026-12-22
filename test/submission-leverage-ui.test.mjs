@@ -14,3 +14,8 @@ test('live submission panel shows tap count and technique-adjusted leverage',()=
   assert.ok(html.includes("entry.attackScore??entry.attackTaps"));
   assert.ok(html.includes("leverage '+entry.attackScore.toFixed(1)+'–'+entry.defenseScore.toFixed(1)"));
 });
+
+test('tournament referee decisions compare technique-adjusted submission scores',()=>{
+  assert.ok(html.includes("entry.kind==='sub'?(entry.attackScore??entry.attackTaps+(entry.attackBonus||0))"));
+  assert.ok(html.includes("entry.kind==='sub'?(entry.defenseScore??entry.defenseTaps+(entry.defenseBonus||0))"));
+});
