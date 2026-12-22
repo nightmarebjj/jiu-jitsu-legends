@@ -416,3 +416,20 @@ test('double-forfeit round-robin pairings do not create fake draws or rating mat
     assert.equal(stats.draws,0);
   }
 });
+
+
+test('movement replay tracking stays bounded when a client rotates connection IDs',()=>{
+  const f=fixture(['A','B']);
+  const [a,b]=f.members;
+  f.open('quick');
+  f.ready(a);
+  const matchId=f.ready(b).room.liveMatch.id;
+  f.step(3.2);
+  const move=(connection,x)=>f.send(a,'input',{matchId,connection,directionSequence:1,
+    entries:[{kind:'direction',source:'keyboard',x,y:0}]});
+  move('connection-0',1);
+  for(let i=1;i<=8;i++)move('connection-'+i,0);
+  // The oldest connection has been evicted from the bounded replay cache.
+  // A reconnect using that ID can move again instead of being stuck forever.
+  assert.equal(move('connection-0',-1).room.liveMatch.state.players.find(player=>player.id===a.id).input.x,-1);
+});
