@@ -111,13 +111,13 @@ test('Sweep and Pass Guard use distinct position-specific technique quality',()=
   const sweep=R.moves.find(move=>move.name==='Sweep');
   const pass=R.moves.find(move=>move.name==='Pass Guard');
   for(const [position,quality] of [['closed guard',.86],['half guard',.8],['open guard',.68]]){
-    const {state,player}=setup(position,false);
-    assert.equal(R.contestSetup(state,player,sweep).quality,quality,
+    const {state,player,rival}=setup(position,false);
+    assert.equal(R.contestSetup(state,player,rival,sweep).quality,quality,
       'Sweep quality from bottom '+position);
   }
   for(const [position,quality] of [['closed guard',.61],['half guard',.73],['open guard',.88]]){
-    const {state,player}=setup(position,true);
-    assert.equal(R.contestSetup(state,player,pass).quality,quality,
+    const {state,player,rival}=setup(position,true);
+    assert.equal(R.contestSetup(state,player,rival,pass).quality,quality,
       'Pass Guard quality from top '+position);
   }
 });
