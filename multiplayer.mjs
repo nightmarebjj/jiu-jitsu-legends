@@ -19,7 +19,14 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   const redirects=new Map();
   const saved=Array.isArray(initial)?{accounts:initial}:initial;
   for(const row of saved.accounts||[]){
-    const account={...row,friends:new Set(row.friends),requests:new Set(row.requests),
+    const account={...row,
+      rating:Number.isFinite(row.rating)?clamp(Math.round(row.rating),100,3000):1000,
+      wins:Number.isSafeInteger(row.wins)&&row.wins>=0?row.wins:0,
+      losses:Number.isSafeInteger(row.losses)&&row.losses>=0?row.losses:0,
+      draws:Number.isSafeInteger(row.draws)&&row.draws>=0?row.draws:0,
+      matches:Number.isSafeInteger(row.matches)&&row.matches>=0?row.matches:0,
+      submissions:Number.isSafeInteger(row.submissions)&&row.submissions>=0?row.submissions:0,
+      friends:new Set(row.friends),requests:new Set(row.requests),
       invites:(row.invites||[]).filter(invite=>invite.expires>now()),presence:new Map(),
       lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false};
     accounts.set(account.id,account);
@@ -35,8 +42,9 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   function persist(){
     if(!store)return;
     store({
-      accounts:[...accounts.values()].map(({id,token,name,friends,requests,invites})=>
-        ({id,token,name,friends:[...friends],requests:[...requests],invites:invites.filter(entry=>entry.expires>now())})),
+      accounts:[...accounts.values()].map(({id,token,name,friends,requests,invites,rating,wins,losses,draws,matches,submissions})=>
+        ({id,token,name,rating,wins,losses,draws,matches,submissions,
+          friends:[...friends],requests:[...requests],invites:invites.filter(entry=>entry.expires>now())})),
       waitingRooms:[...rooms.values()].filter(room=>room.phase==='waiting')
         .map(({code,host,mode,inputMode,discoverable,minimum,players})=>
           ({code,host,mode,inputMode,discoverable,minimum,members:[...players.keys()]}))
@@ -46,8 +54,9 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     let id;
     do{id=randomBytes(4).toString('hex').toUpperCase();}while(accounts.has(id));
     const token=randomBytes(32).toString('base64url');
-    const account={id,token,name:clean(name,'Fighter'),friends:new Set(),requests:new Set(),
-      invites:[],presence:new Map(),lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false};
+    const account={id,token,name:clean(name,'Fighter'),rating:1000,wins:0,losses:0,draws:0,matches:0,submissions:0,
+      friends:new Set(),requests:new Set(),invites:[],presence:new Map(),
+      lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false};
     accounts.set(id,account);
     credentials.set(token,account);
     persist();
@@ -160,7 +169,10 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       room.mode==='quick'&&room.inputMode===data.inputMode&&room.players.size<maxPlayers&&
       room.code!==account.roomCode&&now()-accounts.get(room.host).lastSeen<=liveFor);
     if(!matches.length)throw problem('No open Quick Match room matches those input rules. You can host a discoverable room.');
-    join(account,matches[randomInt(matches.length)].code);
+    const averageRating=room=>[...room.players.keys()].reduce((sum,id)=>sum+(accounts.get(id)?.rating??1000),0)/Math.max(1,room.players.size);
+    matches.sort((a,b)=>Math.abs(averageRating(a)-account.rating)-Math.abs(averageRating(b)-account.rating)||
+      a.createdAt-b.createdAt);
+    join(account,matches[0].code);
   }
   function makeFighter(id,index,member){
     const base=R.fighter(id,accounts.get(id).name,index?670:230,250,100,false,member.loadout);
@@ -317,11 +329,33 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   function queueRound(room,ids,stage){
     room.next={ids,stage,ready:new Set()};
   }
+  function recordRatings(room,results){
+    if(room.ratingsRecorded)return;
+    room.ratingsRecorded=true;
+    for(const result of results){
+      if(!Array.isArray(result.ids)||result.ids.length!==2)continue;
+      const [first,second]=result.ids.map(id=>accounts.get(id));
+      if(!first||!second)continue;
+      const expectedFirst=1/(1+10**((second.rating-first.rating)/400));
+      const actualFirst=result.winnerId===first.id?1:result.winnerId===second.id?0:.5;
+      const change=Math.round(24*(actualFirst-expectedFirst));
+      first.rating=clamp(first.rating+change,100,3000);
+      second.rating=clamp(second.rating-change,100,3000);
+      first.matches++;
+      second.matches++;
+      if(actualFirst===1){first.wins++;second.losses++;}
+      else if(actualFirst===0){second.wins++;first.losses++;}
+      else{first.draws++;second.draws++;}
+      if(result.submission&&result.winnerId)accounts.get(result.winnerId).submissions++;
+    }
+    persist();
+  }
   function finishTournament(room,champion,second=null){
     room.phase='results';
     room.next=null;
     room.champion=champion??null;
     room.second=second??null;
+    recordRatings(room,room.pastMatches);
   }
   function finishRoundRobin(room){
     const rows=room.roundRobin.ids.map(id=>({id,wins:0,submissions:0,points:0}));
@@ -376,7 +410,11 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   }
   function advanceRoom(room){
     if(room.phase!=='playing'||room.matches.some(match=>!match.state.winner))return;
-    if(room.mode==='quick'){room.phase='results';return;}
+    if(room.mode==='quick'){
+      recordRatings(room,room.matches.map(match=>({ids:match.ids,winnerId:match.state.winner,submission:!!match.state.finish})));
+      room.phase='results';
+      return;
+    }
     if(room.next){
       const players=advancingPlayers(room);
       if(players.length<=1){
@@ -569,6 +607,13 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     const watched=room?.matches.find(match=>match.id===account.watched);
     const selected=own&&!own.state.winner?own:watched||own;
     const champion=accounts.get(room?.champion);
+    const sortedAccounts=[...accounts.values()].sort((a,b)=>b.rating-a.rating||b.wins-a.wins||
+      b.matches-a.matches||a.name.localeCompare(b.name));
+    const leaderboard=sortedAccounts.slice(0,10).map((player,index)=>({
+      rank:index+1,name:player.name,rating:player.rating,wins:player.wins,losses:player.losses,
+      draws:player.draws,matches:player.matches,submissions:player.submissions
+    }));
+    const memberRank=sortedAccounts.findIndex(player=>player.id===account.id)+1;
     const memberName=id=>accounts.get(id)?.name||'Fighter';
     const invites=account.invites.filter(entry=>entry.expires>now()&&rooms.get(entry.roomCode)?.phase==='waiting');
     account.invites=invites;
@@ -577,7 +622,9 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       state:{...selected.state,rules:{mode:selected.state.rules.mode,duration:selected.state.rules.duration}}
     };
     return {
-      me:{id:account.id,name:account.name},
+      me:{id:account.id,name:account.name,rank:memberRank,rating:account.rating,wins:account.wins,
+        losses:account.losses,draws:account.draws,matches:account.matches,submissions:account.submissions},
+      leaderboard,
       friends:[...account.friends].map(id=>({id,name:memberName(id),online:now()-accounts.get(id).lastSeen<=liveFor})),
       requests:[...account.requests].map(id=>({id,name:memberName(id)})),
       invites:invites.map(entry=>({id:entry.roomCode+'-'+entry.from+'-'+entry.expires,code:entry.roomCode,name:memberName(entry.from)})),
