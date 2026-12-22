@@ -2198,7 +2198,7 @@ function renderNetworkLobby(){
         room.players.filter(player=>player.id!==view.me.id).map(player=>'<option value="'+e(player.id)+'" '+
           (member?.opponent===player.id?'selected':'')+'>'+e(player.name)+' · '+e(player.id.slice(-4))+
           (player.opponent===view.me.id?' · Chose you':'')+'</option>').join('')+'</select></label>'+
-        '<p>Mutual choices are paired together. Other pairings are random.</p>';
+        '<p>Mutual choices are honored. Everyone else is paired by closest rating, with mat sides randomized.</p>';
     }
     content+='<p>'+(room.players.length<room.minimum?'Waiting for '+room.minimum+' players. Currently '+room.players.length+'.':
         room.mode==='quick'&&room.players.length%2?'Quick Match needs an even number of players.':'Starts when everyone is ready.')+'</p>'+
