@@ -753,7 +753,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       state:{...selected.state,rules:{mode:selected.state.rules.mode,duration:selected.state.rules.duration}}
     };
     return {
-      me:{id:account.id,name:account.name,rank:memberRank,rating:account.rating,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
+      me:{id:account.id,name:account.name,rank:memberRank,rating:account.matches>0?account.rating:0,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
         losses:account.losses,draws:account.draws,matches:account.matches,submissions:account.submissions},
       leaderboard,
       allPlayers,
