@@ -2640,8 +2640,8 @@ function armbarContact(frame,progress,fromBottom,attackerLook,defenderLook){
   });
 }
 const smoothPose=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
-const kneeBellyTop=jp([0,0,34],[0,18,63],[0,29,88],[[-34,-28,3],[35,-27,3]],[[-30,2,12],[35,2,12]],[[-29,24,42],[29,24,42]],[[-17,47,24],[18,46,24]]);
-const kneeBellyBottom=jp([0,0,16],[0,-29,21],[0,-54,27],[[-24,43,4],[24,43,4]],[[-22,18,22],[22,18,22]],[[-28,-12,21],[28,-12,21]],[[-19,12,31],[19,12,31]]);
+const kneeBellyTop={hip:[0,0,34],chest:[0,18,63],head:[0,29,88],feet:[[-34,-28,3],[35,-27,3]],knees:[[-30,2,12],[35,2,12]],elbows:[[-29,24,42],[29,24,42]],hands:[[-17,47,24],[18,46,24]]};
+const kneeBellyBottom={hip:[0,0,16],chest:[0,-29,21],head:[0,-54,27],feet:[[-24,43,4],[24,43,4]],knees:[[-22,18,22],[22,18,22]],elbows:[[-28,-12,21],[28,-12,21]],hands:[[-19,12,31],[19,12,31]]};
 const kneeSliceClip=[
  K(0,halfTop,halfBottom,-24,20,0,0,0,Math.PI),
  K(.22,{...halfTop,hip:[0,0,25],chest:[0,25,37],head:[0,48,48],
