@@ -509,3 +509,50 @@ test('world player leaderboard exposes every account and shows zero rating befor
   // The public profile also shows zero until the first completed match.
   assert.equal(view.me.rating,0);
 });
+
+
+test('four-player tournament awards the correct 1st through 4th placement rating bonuses',()=>{
+  const f=fixture(['A','B','C','D']);
+  const [a,b,c,d]=f.members;
+  f.open('tournament');
+  f.members.forEach(player=>f.ready(player));
+  f.step(319);
+  const semifinal=f.poll(a).room;
+  assert.equal(semifinal.nextStage,'bronze');
+  const bronze=f.members.filter(player=>f.poll(player).room.canAdvance);
+  assert.equal(bronze.length,2);
+  bronze.forEach(player=>f.send(player,'next-match'));
+  f.step(319);
+  const bronzeResult=f.poll(a).room;
+  assert.equal(bronzeResult.nextStage,'final');
+  const bronzeMatch=bronzeResult.pastMatches.find(match=>match.stage==='bronze');
+  assert(bronzeMatch);
+  const finalists=f.members.filter(player=>f.poll(player).room.canAdvance);
+  assert.equal(finalists.length,2);
+  finalists.forEach(player=>f.send(player,'next-match'));
+  f.step(319);
+  const result=f.poll(a).room;
+  assert.equal(result.phase,'results');
+  const finalMatch=result.pastMatches.find(match=>match.stage==='final');
+  assert(finalMatch);
+  const expected=new Map(f.members.map(player=>[player.id,1000]));
+  for(const match of result.pastMatches){
+    const [firstId,secondId]=match.ids;
+    const first=expected.get(firstId),second=expected.get(secondId);
+    if(first===undefined||second===undefined)continue;
+    const expectedFirst=1/(1+10**((second-first)/400));
+    const actualFirst=match.winnerId===firstId?1:match.winnerId===secondId?0:.5;
+    const change=Math.round(24*(actualFirst-expectedFirst));
+    expected.set(firstId,Math.max(100,Math.min(3000,first+change)));
+    expected.set(secondId,Math.max(100,Math.min(3000,second-change)));
+  }
+  const champion=finalMatch.winnerId;
+  const runnerUp=finalMatch.ids.find(id=>id!==champion);
+  const third=bronzeMatch.winnerId;
+  const fourth=bronzeMatch.ids.find(id=>id!==third);
+  for(const [id,bonus] of [[champion,100],[runnerUp,75],[third,60],[fourth,45]]){
+    const player=f.members.find(member=>member.id===id);
+    assert.equal(f.poll(player).me.rating,expected.get(id)+bonus,
+      player.name+' should receive the bonus for the correct tournament placement');
+  }
+});
