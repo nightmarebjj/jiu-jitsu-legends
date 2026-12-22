@@ -2105,6 +2105,7 @@ function renderLobbyLeaderboards(view){
     '<li><span>#'+e(row.rank)+' · '+e(row.name)+'</span><b>'+e(row.reputation)+' rep</b></li>').join(''):
     '<li>No gym reputation earned yet.</li>';
   status.textContent=(view.me?.gym||profile.gym)+' · '+(view.me?.gymRep||0)+' shared reputation';
+  const careerRep=$('#gymRep');if(careerRep)careerRep.textContent=(view.me?.gymRep||0)+' shared reputation';
 }
 function applyNetworkView(view){
   renderLobbyLeaderboards(view);
