@@ -2242,7 +2242,7 @@ function renderNetworkLobby(){
   }else{
     content+='<div class="online-grid"><form class="online-card" id="hostOnline"><h2>Host a Game</h2><p>Pick Mixed if a phone and a computer will play together.</p>'+
       modeControls('quick','mixed')+'<button type="submit" class="gold">Create Waiting Room</button></form>'+
-      '<form class="online-card" id="joinOnline"><h2>Join a Game</h2><p>Get the six-digit code from the host, then press Ready in the waiting room.</p><label>Six-digit room code<input name="code" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label>'+
+      '<form class="online-card" id="joinOnline"><h2>Join a Game</h2><p>Get the room code from the host, then press Ready in the waiting room.</p><label>Room code<input name="code" inputmode="numeric" autocomplete="off" pattern="[0-9]{5,6}" maxlength="6" required></label>'+
       '<button type="submit">Join Room</button></form>'+
       '<form class="online-card" id="findOnline"><h2>Find a Quick Match</h2><label>Input rules<select name="inputMode"><option value="mixed">Mixed</option><option value="touch">Touch Only</option><option value="keyboard">Keyboard &amp; Mouse</option></select></label>'+
       '<button type="submit">Find a Waiting Room</button></form></div>';
