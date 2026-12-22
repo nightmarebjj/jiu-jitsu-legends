@@ -506,6 +506,6 @@ test('world player leaderboard exposes every account and shows zero rating befor
   assert.deepEqual(view.allPlayers.map(player=>player.rank),[1,2,3]);
   assert(view.allPlayers.every(player=>player.rating===0&&player.matches===0&&
     player.wins===0&&player.losses===0&&player.draws===0&&player.submissions===0));
-  // The private matchmaking baseline remains 1000; the public leaderboard shows zero until played.
-  assert.equal(view.me.rating,1000);
+  // The public profile also shows zero until the first completed match.
+  assert.equal(view.me.rating,0);
 });
