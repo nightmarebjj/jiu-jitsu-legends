@@ -545,12 +545,19 @@ function advanceContest(s){
   if(s.time<contest.at)return;
   s.contest=null;
   const move=moves[contest.moveId];
-  const attackScore=contest.attackTaps+(contest.attackBonus||0);
-  const defenseScore=contest.defenseTaps+(contest.defenseBonus||0);
+  // Submission mechanics reward correct positional technique, not just raw button speed.
+  // A dominant setup makes each attack tap more effective and reduces the defender's leverage;
+  // a poor setup does the reverse. Other contests retain their original tap-for-tap rules.
+  const submissionQuality=contest.kind==='sub'?clamp(contest.setup.quality,0,1):.5;
+  const attackEfficiency=contest.kind==='sub'?.55+.9*submissionQuality:1;
+  const defenseEfficiency=contest.kind==='sub'?1.25-.5*submissionQuality:1;
+  const attackScore=contest.attackTaps*attackEfficiency+(contest.attackBonus||0);
+  const defenseScore=contest.defenseTaps*defenseEfficiency+(contest.defenseBonus||0);
   const attackWon=attackScore>defenseScore;
   s.contestHistory.push({
     move:contest.move,kind:contest.kind,attacker:contest.attacker,defender:contest.defender,
     attackTaps:contest.attackTaps,defenseTaps:contest.defenseTaps,duration:contest.duration,resolvedAt:s.time,attackWon,
+    ...(contest.kind==='sub'?{quality:submissionQuality,attackEfficiency,defenseEfficiency,attackScore,defenseScore}:{}),
     ...(s.rules?{quality:contest.setup.quality,attackBonus:contest.attackBonus||0,defenseBonus:contest.defenseBonus||0}:{})
   });
   if(!attackWon){
