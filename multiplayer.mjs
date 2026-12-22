@@ -282,6 +282,12 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
         if(Number.isSafeInteger(data.directionSequence)){
           const key=account.id+':'+String(data.connection??'').slice(0,64);
           if(data.directionSequence<=(match.directionSequences.get(key)??-1))continue;
+          // A client may reconnect with a new connection ID. Keep replay protection
+          // for recent connections without allowing arbitrary IDs to grow this map
+          // for the entire lifetime of a match.
+          if(!match.directionSequences.has(key)&&match.directionSequences.size>=8){
+            match.directionSequences.delete(match.directionSequences.keys().next().value);
+          }
           match.directionSequences.set(key,data.directionSequence);
         }
         const divisor=Math.max(1,Math.hypot(entry.x,entry.y));
