@@ -414,12 +414,54 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     }
     persist();
   }
+  function tournamentPlacementBonus(place){
+    if(place===1)return 100;
+    if(place===2)return 75;
+    if(place===3)return 60;
+    if(place===4)return 45;
+    if(place<=8)return 35;
+    if(place<=16)return 25;
+    if(place<=32)return 15;
+    return 10;
+  }
+  function awardTournamentPlacements(room,champion,second){
+    if(room.placementRatingsAwarded)return;
+    room.placementRatingsAwarded=true;
+    const placements=[];
+    if(room.roundRobin?.standings?.length){
+      for(const row of room.roundRobin.standings)placements.push({id:row.id,place:row.place});
+    }else{
+      if(champion)placements.push({id:champion,place:1});
+      if(second)placements.push({id:second,place:2});
+      if(room.third)placements.push({id:room.third,place:3});
+      const excluded=new Set(placements.map(row=>row.id));
+      const groups=new Map();
+      for(const row of room.eliminated||[]){
+        if(excluded.has(row.id))continue;
+        const key=row.round;
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(row);
+      }
+      let place=5;
+      for(const group of [...groups.entries()].sort((a,b)=>b[0]-a[0])){
+        for(const row of group[1])placements.push({id:row.id,place});
+        place+=group[1].length;
+      }
+    }
+    for(const row of placements){
+      const player=accounts.get(row.id);
+      if(!player||!Number.isInteger(row.place)||row.place<1)continue;
+      player.rating=clamp(player.rating+tournamentPlacementBonus(row.place),100,3000);
+    }
+    persist();
+  }
   function finishTournament(room,champion,second=null){
     room.phase='results';
     room.next=null;
     room.champion=champion??null;
     room.second=second??null;
     recordRatings(room,room.pastMatches);
+    awardTournamentPlacements(room,champion,second);
   }
   function finishRoundRobin(room){
     const rows=room.roundRobin.ids.map(id=>({id,wins:0,submissions:0,points:0}));
