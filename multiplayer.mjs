@@ -177,8 +177,18 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     if(!matches.length)throw problem('No open Quick Match room matches those input rules. You can host a discoverable room.');
     // Choose the room with the closest available opponent, not merely the
     // closest average rating. A room can contain widely different ratings.
-    const nearestRatingGap=room=>Math.min(...[...room.players.keys()].map(id=>
-      Math.abs((accounts.get(id)?.rating??1000)-account.rating)));
+    const nearestRatingGap=room=>{
+      const paired=new Set();
+      for(const id of room.players.keys()){
+        const rival=room.players.get(id).opponent;
+        if(rival&&room.players.has(rival)&&room.players.get(rival).opponent===id){
+          paired.add(id);
+          paired.add(rival);
+        }
+      }
+      const available=[...room.players.keys()].filter(id=>!paired.has(id));
+      return Math.min(...available.map(id=>Math.abs((accounts.get(id)?.rating??1000)-account.rating)));
+    };
     const averageRating=room=>[...room.players.keys()].reduce((sum,id)=>
       sum+(accounts.get(id)?.rating??1000),0)/Math.max(1,room.players.size);
     matches.sort((a,b)=>nearestRatingGap(a)-nearestRatingGap(b)||
