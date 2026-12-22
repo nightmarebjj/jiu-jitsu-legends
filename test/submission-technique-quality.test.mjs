@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+const source=html.match(/<script>\(function\(root\)\{[\s\S]*?<\/script>/)[0].slice(8,-9);
+const context={};
+runInNewContext(source,context);
+const R=context.Roll;
+
+function armbarContest(position){
+  const attacker=R.fighter('attacker','Attacker',400,250,5);
+  const defender=R.fighter('defender','Defender',450,250,5);
+  attacker.loadout=[3,4,5,6,7,11,18,19,20,21];
+  const state=R.create(attacker,defender,{mode:'quick',duration:90});
+  state.phase='fight';
+  state.time=4;
+  state.position=position;
+  state.top=attacker.id;
+  assert.equal(R.act(state,attacker,0),true);
+  for(let i=0;i<3;i++){R.tapContest(state,attacker);R.tapContest(state,defender);}
+  R.tick(state,3.6);
+  return state;
+}
+
+test('submission position quality changes the result even with identical tap counts',()=>{
+  const mount=armbarContest('mount');
+  const halfGuard=armbarContest('half guard');
+  assert.equal(mount.contestHistory[0].attackTaps,3);
+  assert.equal(mount.contestHistory[0].defenseTaps,3);
+  assert.equal(halfGuard.contestHistory[0].attackTaps,3);
+  assert.equal(halfGuard.contestHistory[0].defenseTaps,3);
+  assert.equal(mount.contestHistory[0].quality,1);
+  assert.equal(halfGuard.contestHistory[0].quality,.3);
+  assert.equal(mount.contestHistory[0].attackWon,true);
+  assert.equal(halfGuard.contestHistory[0].attackWon,false);
+});
+
+test('submission contest history exposes positional efficiency and effective scores',()=>{
+  const state=armbarContest('mount');
+  const result=state.contestHistory[0];
+  assert.equal(result.attackEfficiency,1.45);
+  assert.equal(result.defenseEfficiency,.75);
+  assert.equal(result.attackScore,4.35);
+  assert.equal(result.defenseScore,2.25);
+});
+
+test('a bottom player cannot armbar an opponent who has mount control',()=>{
+  const top=R.fighter('top','Top',400,250,5);
+  const bottom=R.fighter('bottom','Bottom',450,250,5);
+  const state=R.create(top,bottom,{mode:'quick',duration:90});
+  state.phase='fight';
+  state.position='mount';
+  state.top=top.id;
+  assert.equal(R.eligible(state,bottom,R.moves[3]),false);
+});
