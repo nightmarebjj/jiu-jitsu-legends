@@ -2596,6 +2596,14 @@ function armbarContact(frame,progress,fromBottom,attackerLook,defenderLook){
 }
 const smoothPose=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 const mountClip=[K(0,side,back,0,8,28,0,-Math.PI/2,Math.PI),K(.45,halfTop,back,-8,10,12,0,-.55,Math.PI),K(1,mountTop,back,-8,8,0,0,0,Math.PI)];
+// Technical stand-up sequence: frame, hip escape, post, bring the rear foot underneath, then regain stance.
+const escapeClip=[
+ K(0,back,mount,-15,20,0,0,0,Math.PI),
+ K(.24,sit,side,-10,16,10,0,.18,Math.PI),
+ K(.48,shoot,side,-13,22,6,0,.12,Math.PI),
+ K(.74,stand,shoot,-24,24,0,0,0,Math.PI),
+ K(1,stand,stand,-32,32,0,0,0,Math.PI)
+];
 const clips={'Double Leg':dbl,'Single Leg':single,'Ankle Pick':ankle,'Foot Sweep':foot,'Hip Throw':hip,'Body Lock':body,'Arm Drag':drag,'Armbar':armReal,'Kimura':kim,'Omoplata':oma,'Triangle':tri,'Guillotine':guill,'Guard Pull':guard,'Sweep':sweep,'Pass Guard':passNew,'Mount':mountClip,'Back Take':backTakeClip};
 const pairCenter=new WeakMap();
 function drawPairFrame(f,a,b,p,now,viewAngle=pairViewAngle,emphasis=1){
@@ -2629,14 +2637,14 @@ function pairedProgress(fx,duration,contest,previous){
  return contest&&previous?.start===contest.start?Math.max(value,previous.progress):value;
 }
 function paired(p,b,now){
- const a=[p,b].find(q=>(q.fx>0||state.contest?.kind==='sub'&&state.contest.attacker===q.id)&&['throw','sub','position'].includes(q.anim));
+ const a=[p,b].find(q=>(q.fx>0||state.contest?.kind==='sub'&&state.contest.attacker===q.id)&&['throw','sub','position','escape'].includes(q.anim));
  if(a){
    const q=a===p?b:p;
    if(q.anim!=='block'){
      const fromBottom=a.previousTop!==a.id;
      const armbarEntry=a.move==='Armbar'&&armbarEntries[fromBottom?'bottom':'top'][a.previousPosition];
-     const clip=(armbarEntry||(a.move==='Rear Naked Choke'?[groundFrame('back control',true),{...groundFrame('back control',true),t:1}]
-       :(clips[a.move]||(a.anim==='throw'?dbl:arm)))).slice();
+     const clip=(a.move==='Escape'?escapeClip:(armbarEntry||(a.move==='Rear Naked Choke'?[groundFrame('back control',true),{...groundFrame('back control',true),t:1}]
+       :(clips[a.move]||(a.anim==='throw'?dbl:arm))))).slice();
      if(a.previousPosition)clip[0]=groundFrame(a.previousPosition,a.previousTop===a.id);
      if(a.anim==='position'||a.anim==='throw')clip[clip.length-1]={...groundFrame(state.position,state.top===a.id),t:1};
      const submissionActive=state.contest?.kind==='sub'&&state.contest.attacker===a.id;
