@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+const start=html.indexOf('const careerAchievements=');
+const end=html.indexOf('function normalizeProfile',start);
+const context={};
+runInNewContext(html.slice(start,end),context);
+
+test('career achievements unlock once, award coins, and retain their IDs',()=>{
+  const profile={wins:10,matches:25,submissions:10,streak:5,stage:100,coins:0,achievements:[]};
+  const earned=context.evaluateAchievements(profile,21);
+  assert.equal(earned.length,10);
+  assert.equal(profile.achievements.length,10);
+  assert.equal(profile.coins,2850);
+  assert.deepEqual(context.evaluateAchievements(profile,21),[]);
+  assert.equal(profile.coins,2850);
+});
+
+test('achievement thresholds do not unlock early and old profiles are supported',()=>{
+  const profile={wins:0,matches:0,submissions:0,streak:0,stage:1,coins:0};
+  const earned=context.evaluateAchievements(profile,1);
+  assert.deepEqual(earned,[]);
+  assert.deepEqual(profile.achievements,[]);
+  profile.wins=1;
+  const first=context.evaluateAchievements(profile,1);
+  assert.deepEqual(first.map(item=>item.id),['first-win']);
+  assert.equal(profile.coins,100);
+});
