@@ -119,7 +119,7 @@ const server=createServer(async(req,res)=>{
   try{
     const url=new URL(req.url,'http://localhost');
     if((req.method==='GET'||req.method==='HEAD')&&['/','/index.html','/Jiu-Jitsu-Legends.html'].includes(url.pathname)){
-      res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache','x-content-type-options':'nosniff'});
+      res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache','x-content-type-options':'nosniff','x-frame-options':'DENY','referrer-policy':'strict-origin-when-cross-origin'});
       res.end(req.method==='HEAD'?'':page);
       return;
     }
