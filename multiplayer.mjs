@@ -15,9 +15,18 @@ const problem = (message,status=400)=>Object.assign(new Error(message),{status})
 export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   const accounts=new Map();
   const credentials=new Map();
+  const gyms=new Map();
+  const gymKey=name=>String(name||'').normalize('NFKC').trim().replace(/\\s+/g,' ').toLocaleLowerCase().slice(0,80);
+  const gymName=name=>String(name||'Northern Tribe Brazilian Jiu-Jitsu').normalize('NFKC').trim().replace(/\\s+/g,' ').slice(0,80)||'Northern Tribe Brazilian Jiu-Jitsu';
+  const defaultGym='Northern Tribe Brazilian Jiu-Jitsu';
   const rooms=new Map();
   const redirects=new Map();
   const saved=Array.isArray(initial)?{accounts:initial}:initial;
+  for(const row of saved.gyms||[]){
+    if(!row||typeof row.name!=='string'||!Number.isSafeInteger(row.reputation)||row.reputation<0)continue;
+    const name=gymName(row.name),key=gymKey(name);
+    if(key)gyms.set(key,{name,reputation:Math.min(1000000000,row.reputation)});
+  }
   for(const row of saved.accounts||[]){
     const account={...row,
       rating:Number.isFinite(row.rating)?clamp(Math.round(row.rating),100,3000):1000,
@@ -26,6 +35,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       draws:Number.isSafeInteger(row.draws)&&row.draws>=0?row.draws:0,
       matches:Number.isSafeInteger(row.matches)&&row.matches>=0?row.matches:0,
       submissions:Number.isSafeInteger(row.submissions)&&row.submissions>=0?row.submissions:0,
+      gym:gymName(row.gym||defaultGym),gymAwards:Array.isArray(row.gymAwards)?row.gymAwards.filter(id=>typeof id==='string').slice(-500):[],
       friends:new Set(row.friends),requests:new Set(row.requests),
       invites:(row.invites||[]).filter(invite=>invite.expires>now()),presence:new Map(),
       lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false};
@@ -42,9 +52,10 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   function persist(){
     if(!store)return;
     store({
-      accounts:[...accounts.values()].map(({id,token,name,friends,requests,invites,rating,wins,losses,draws,matches,submissions})=>
-        ({id,token,name,rating,wins,losses,draws,matches,submissions,
+      accounts:[...accounts.values()].map(({id,token,name,friends,requests,invites,rating,wins,losses,draws,matches,submissions,gym,gymAwards})=>
+        ({id,token,name,rating,wins,losses,draws,matches,submissions,gym,gymAwards,
           friends:[...friends],requests:[...requests],invites:invites.filter(entry=>entry.expires>now())})),
+      gyms:[...gyms.values()].map(gym=>({...gym})),
       waitingRooms:[...rooms.values()].filter(room=>room.phase==='waiting')
         .map(({code,host,mode,inputMode,discoverable,minimum,players})=>
           ({code,host,mode,inputMode,discoverable,minimum,members:[...players.keys()]}))
@@ -55,7 +66,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     do{id=randomBytes(4).toString('hex').toUpperCase();}while(accounts.has(id));
     const token=randomBytes(32).toString('base64url');
     const account={id,token,name:clean(name,'Fighter'),rating:1000,wins:0,losses:0,draws:0,matches:0,submissions:0,
-      friends:new Set(),requests:new Set(),invites:[],presence:new Map(),
+      gym:defaultGym,gymAwards:[],friends:new Set(),requests:new Set(),invites:[],presence:new Map(),
       lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false};
     accounts.set(id,account);
     credentials.set(token,account);
@@ -604,6 +615,28 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     switch(action){
       case 'poll':
       case 'offline':break;
+      case 'gym-select':{
+        const name=gymName(data.name);
+        const key=gymKey(name);
+        account.gym=name;
+        if(!gyms.has(key))gyms.set(key,{name,reputation:0});
+        persist();
+        break;
+      }
+      case 'gym-award':{
+        const awardId=typeof data.awardId==='string'?data.awardId.slice(0,80):'';
+        if(!awardId)throw problem('A valid gym reward ID is required.');
+        if(!account.gymAwards.includes(awardId)){
+          const key=gymKey(account.gym);
+          const gym=gyms.get(key)||{name:account.gym,reputation:0};
+          gym.reputation=Math.min(1000000000,gym.reputation+10);
+          gyms.set(key,gym);
+          account.gymAwards.push(awardId);
+          if(account.gymAwards.length>500)account.gymAwards.splice(0,account.gymAwards.length-500);
+          persist();
+        }
+        break;
+      }
       case 'display-name':{
         const name=clean(data.name,'');
         if(!name)throw problem('Enter an online display name.');
@@ -675,9 +708,10 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       state:{...selected.state,rules:{mode:selected.state.rules.mode,duration:selected.state.rules.duration}}
     };
     return {
-      me:{id:account.id,name:account.name,rank:memberRank,rating:account.rating,wins:account.wins,
+      me:{id:account.id,name:account.name,rank:memberRank,rating:account.rating,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
         losses:account.losses,draws:account.draws,matches:account.matches,submissions:account.submissions},
       leaderboard,
+      gymLeaderboard:[...gyms.values()].sort((a,b)=>b.reputation-a.reputation||a.name.localeCompare(b.name)).slice(0,10).map((gym,index)=>({rank:index+1,name:gym.name,reputation:gym.reputation})),
       friends:[...account.friends].map(id=>({id,name:memberName(id),online:now()-accounts.get(id).lastSeen<=liveFor})),
       requests:[...account.requests].map(id=>({id,name:memberName(id)})),
       invites:invites.map(entry=>({id:entry.roomCode+'-'+entry.from+'-'+entry.expires,code:entry.roomCode,name:memberName(entry.from)})),
