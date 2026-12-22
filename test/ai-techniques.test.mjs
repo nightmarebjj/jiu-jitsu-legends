@@ -9,6 +9,8 @@ test('higher-level AI opponents receive Knee Slice and Knee on Belly in their mo
     'level-three opponents should be able to attempt Knee Slice');
   assert.match(html,/if\(b\.level>=4&&!b\.loadout\.includes\(23\)\)b\.loadout\.push\(23\)/,
     'level-four opponents should be able to attempt Knee on Belly');
+  assert.match(html,/if\(b\.level>=3&&!b\.loadout\.includes\(24\)\)b\.loadout\.push\(24\)/,
+    'level-three opponents should be able to recover guard with Reguard');
 });
 
 test('campaign AI values the new positional attacks and pressure passers favor Knee Slice',()=>{
