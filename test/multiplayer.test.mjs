@@ -433,3 +433,19 @@ test('movement replay tracking stays bounded when a client rotates connection ID
   // A reconnect using that ID can move again instead of being stuck forever.
   assert.equal(move('connection-0',-1).room.liveMatch.state.players.find(player=>player.id===a.id).input.x,-1);
 });
+
+
+test('presence tracking stays bounded when a client invents many connection IDs',()=>{
+  const f=fixture(['A','B']);
+  const [a,b]=f.members;
+  f.send(a,'friend-request',{friendCode:b.id});
+  f.send(b,'friend-answer',{friendCode:a.id,accept:true});
+  f.send(a,'poll',{connection:'device-0'});
+  for(let i=1;i<=8;i++){
+    f.step(1,false);
+    f.send(a,'poll',{connection:'device-'+i});
+  }
+  // The oldest ID was evicted when the ninth concurrent ID arrived.
+  for(let i=1;i<=8;i++)f.send(a,'offline',{connection:'device-'+i});
+  assert.equal(f.poll(b).friends.find(friend=>friend.id===a.id).online,false);
+});
