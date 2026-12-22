@@ -763,7 +763,13 @@ const careerAchievements=[
   {id:'blue-belt',name:'Blue Belt',description:'Reach level 6',metric:'level',target:6,reward:200},
   {id:'purple-belt',name:'Purple Belt',description:'Reach level 11',metric:'level',target:11,reward:300},
   {id:'black-belt',name:'Black Belt',description:'Reach level 21',metric:'level',target:21,reward:750},
-  {id:'campaign-100',name:'Road Tested',description:'Reach campaign level 100',metric:'stage',target:100,reward:500}
+  {id:'campaign-100',name:'Road Tested',description:'Reach campaign level 100',metric:'stage',target:100,reward:500},
+  {id:'first-title',name:'Champion of the Mat',description:'Win your first campaign championship',metric:'championships',target:1,reward:500},
+  {id:'gym-icon',name:'Gym Legend',description:'Earn 1,000 gym reputation',metric:'gymRep',target:1000,reward:300},
+  {id:'century',name:'Century Club',description:'Complete 100 matches',metric:'matches',target:100,reward:500},
+  {id:'elite-winner',name:'Elite Competitor',description:'Win 50 matches',metric:'wins',target:50,reward:500},
+  {id:'submission-master',name:'Submission Master',description:'Win 25 matches by submission',metric:'submissions',target:25,reward:500},
+  {id:'ten-streak',name:'Unstoppable',description:'Win 10 matches in a row',metric:'streak',target:10,reward:400}
 ];
 function evaluateAchievements(profile,currentLevel){
   const unlocked=new Set(Array.isArray(profile.achievements)?profile.achievements:[]);
