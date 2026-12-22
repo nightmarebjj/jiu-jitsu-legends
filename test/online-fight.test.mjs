@@ -339,6 +339,36 @@ test('small position differences leave the local fighter still after release',()
   assert(player.x>300&&player.x<=301.152+1e-9);
 });
 
+test('a socket that closes during send preserves taps and falls back to HTTP',()=>{
+  const requests=[];
+  const socket={readyState:1,bufferedAmount:0,send(){throw new Error('socket closed during send');}};
+  const context={AbortController,AbortSignal,performance,WebSocket:{OPEN:1},online:{matchId:4},onlineStatus(){},
+    network:{connection:'abc',pending:[{kind:'tap',source:'touch',contestStart:1.5}],
+      matchSocket:{ready:true,lastMessageAt:performance.now(),socket},liveCommandRequest:null},
+    networkRequest:(...args)=>{requests.push(args);return new Promise(()=>{});}};
+  runInNewContext(slice('function sendLiveCommands','function updateLiveMovement'),context);
+  runInNewContext('sendLiveCommands()',context);
+  assert.equal(requests.length,1);
+  assert.equal(requests[0][0],'input');
+  assert.deepEqual(requests[0][1].entries.map(entry=>entry.kind),['tap']);
+  assert.equal(requests[0][1].entries[0].contestStart,1.5);
+});
+
+test('a socket that closes during a direction send uses the HTTP movement fallback',()=>{
+  const requests=[];
+  const socket={readyState:1,bufferedAmount:0,send(){throw new Error('socket closed during send');}};
+  const context={performance,online:{matchId:4},network:{requestNumber:7,liveDirectionRequest:null,matchSocket:{
+    ready:true,lastMessageAt:performance.now(),socket}},movementReplyLimit:220,
+    networkRequest:(...args)=>{requests.push(args);return new Promise(()=>{});},AbortController};
+  runInNewContext(slice('function stopLiveDirection','function sendLiveCommands'),context);
+  runInNewContext(slice('function sendDirectionOnSocket','function updateLiveMovement'),context);
+  const result=runInNewContext("sendDirectionOnSocket(network.matchSocket,{x:1,y:0},'touch')",context);
+  assert.equal(result,false);
+  runInNewContext("sendLiveDirection({x:1,y:0},'touch',false,performance.now())",context);
+  assert.equal(requests.length,1);
+  assert.deepEqual(requests[0][1].entries[0],{kind:'direction',source:'touch',x:1,y:0});
+});
+
 test('taps use the live socket when it is open and never wait on a slow request',()=>{
   const sent=[],requests=[];
   const socket={readyState:1,bufferedAmount:0,send:message=>sent.push(JSON.parse(message))};

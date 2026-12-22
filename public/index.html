@@ -1562,15 +1562,28 @@ function sendLiveCommands(){
     return {commandId:String(network.connection??'c')+'-'+network.commandNumber,entries};
   };
   if(socketOpen()){
-    if(retry){
-      network.retryCommand=null;
-      channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,commandId:retry.commandId,entries:retry.entries}));
+    try{
+      if(retry){
+        channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,commandId:retry.commandId,entries:retry.entries}));
+        network.retryCommand=null;
+        retry=null;
+      }
+      while(network.pending.length&&socketOpen()){
+        const batch=newBatch(24);
+        try{
+          channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,...batch}));
+        }catch(error){
+          // A socket can close between the readiness check and send(). Restore the
+          // unsent batch so it can use the same HTTP fallback as a stale socket.
+          network.pending.unshift(...batch.entries);
+          throw error;
+        }
+      }
+      return;
+    }catch{
+      // Keep an existing retry intact when the socket closes during its send.
+      if(retry)network.retryCommand=retry;
     }
-    while(network.pending.length&&socketOpen()){
-      const batch=newBatch(24);
-      channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,...batch}));
-    }
-    return;
   }
   if(network.liveCommandRequest||(!retry&&!network.pending.length))return;
   network.retryCommand=null;
@@ -1593,8 +1606,13 @@ function sendDirectionOnSocket(channel,direction,source){
   const previous=channel.direction;
   if(previous?.matchId===online.matchId&&previous.source===source&&previous.x===direction.x&&previous.y===direction.y&&
     now-previous.at<directionHeartbeat)return true;
-  channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,
-    directionSequence:++network.requestNumber,direction:{kind:'direction',source,x:direction.x,y:direction.y}}));
+  try{
+    channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,
+      directionSequence:++network.requestNumber,direction:{kind:'direction',source,x:direction.x,y:direction.y}}));
+  }catch{
+    // Let updateLiveMovement send this direction through the HTTP fallback.
+    return false;
+  }
   channel.direction={matchId:online.matchId,source,x:direction.x,y:direction.y,at:now};
   return true;
 }
