@@ -11,4 +11,6 @@ test('live submission panel shows tap count and technique-adjusted leverage',()=
   assert.ok(html.includes("ours+' taps · '+oursEffective.toFixed(1)+' leverage'"));
   assert.ok(html.includes("theirs+' taps · '+theirsEffective.toFixed(1)+' leverage'"));
   assert.ok(html.includes("100*oursEffective/total"));
+  assert.ok(html.includes("entry.attackScore??entry.attackTaps"));
+  assert.ok(html.includes("leverage '+entry.attackScore.toFixed(1)+'–'+entry.defenseScore.toFixed(1)"));
 });
