@@ -32,3 +32,9 @@ Named worlds stay on the device. The server stores online identities, friendship
 ## Checks
 
 Run `npm test` to verify room, match, notice, and save rules.
+
+## Shared gyms and leaderboards
+
+- Online accounts share gym membership and reputation by normalized gym name. Players representing the same academy contribute to one shared reputation total.
+- Campaign victories queue a 10-point gym contribution for the player's selected academy; queued rewards sync when the account reconnects.
+- The main lobby shows the global player leaderboard and the top gym reputation leaderboard.
