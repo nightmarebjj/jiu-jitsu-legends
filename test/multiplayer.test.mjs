@@ -396,3 +396,21 @@ test('waiting room friend requests expose sent state to the sender and can be ac
   assert.equal(f.poll(host).friends[0].id,guest.id);
   assert.equal(f.poll(host).room.players.find(player=>player.id===guest.id).friendRequestSent,false);
 });
+
+test('double-forfeit round-robin pairings do not create fake draws or rating matches',()=>{
+  const f=fixture(['A','B','C']);
+  const [a,b,c]=f.members;
+  f.open('tournament');
+  f.members.forEach(player=>f.ready(player));
+  const first=f.poll(a).room.matches[0];
+  const playedIds=first.names.map(name=>f.members.find(player=>player.name===name).id);
+  f.step(319);
+  assert.equal(f.poll(a).room.nextStage,'round-robin');
+  f.step(26,false);
+  assert.equal(f.poll(a).room.phase,'results');
+  for(const player of [a,b,c]){
+    const stats=f.poll(player).me;
+    assert.equal(stats.matches,playedIds.includes(player.id)?1:0);
+    assert.equal(stats.draws,0);
+  }
+});
