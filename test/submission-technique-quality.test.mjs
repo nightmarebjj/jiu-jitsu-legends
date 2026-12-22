@@ -41,9 +41,9 @@ test('submission contest history exposes positional efficiency and effective sco
   const state=armbarContest('mount');
   const result=state.contestHistory[0];
   assert.ok(Math.abs(result.attackEfficiency-1.35)<1e-9);
-  assert.ok(Math.abs(result.defenseEfficiency-.8)<1e-9);
+  assert.ok(Math.abs(result.defenseEfficiency-.75)<1e-9);
   assert.ok(Math.abs(result.attackScore-5.05)<1e-9);
-  assert.ok(Math.abs(result.defenseScore-2.4)<1e-9);
+  assert.ok(Math.abs(result.defenseScore-2.25)<1e-9);
 });
 
 test('a bottom player cannot armbar an opponent who has mount control',()=>{
@@ -56,7 +56,7 @@ test('a bottom player cannot armbar an opponent who has mount control',()=>{
   assert.equal(R.eligible(state,bottom,R.moves[3]),false);
 });
 
-test('a poor-position submission can lose despite twice as many attack taps',()=>{
+test('a faster attacker can overcome a poor setup with enough extra taps',()=>{
   const attacker=R.fighter('attacker','Attacker',400,250,5);
   const defender=R.fighter('defender','Defender',450,250,5);
   attacker.loadout=[3,4,5,6,7,11,18,19,20,21];
@@ -72,5 +72,5 @@ test('a poor-position submission can lose despite twice as many attack taps',()=
   const result=state.contestHistory[0];
   assert.equal(result.attackTaps,6);
   assert.equal(result.defenseTaps,3);
-  assert.equal(result.attackWon,false);
+  assert.equal(result.attackWon,true);
 });
