@@ -25,7 +25,9 @@ if(persistent){
       const parsed=JSON.parse(saved);
       const accounts=Array.isArray(parsed)?parsed:parsed?.accounts;
       const rooms=parsed?.waitingRooms??[];
-      if(!Array.isArray(accounts)||!Array.isArray(rooms)||
+      const gyms=parsed?.gyms??[];
+      if(!Array.isArray(accounts)||!Array.isArray(rooms)||!Array.isArray(gyms)||
+        gyms.some(row=>!row||typeof row.name!=='string'||!Number.isSafeInteger(row.reputation)||row.reputation<0)||
         accounts.some(row=>!row||typeof row.id!=='string'||typeof row.token!=='string'||
           (row.friends!=null&&!Array.isArray(row.friends))||
           (row.requests!=null&&!Array.isArray(row.requests))||
