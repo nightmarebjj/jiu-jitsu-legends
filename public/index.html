@@ -449,7 +449,17 @@ function contestSetup(state,player,opponent,move){
   }else if(move.name==='Pass Guard'||move.name==='Sweep'){
     quality=position==='open guard'?.88:position==='half guard'?.73:.61;
   }else if(move.name==='Back Take'){
-    quality=position==='mount'?.87:.72;
+    quality=position==='mount'?.87:position==='knee on belly'?.82:.72;
+  }else if(move.name==='Knee Slice'){
+    quality=position==='half guard'?.88:position==='closed guard'?.76:.64;
+  }else if(move.name==='Knee on Belly'){
+    quality=position==='side control'?.84:.66;
+  }else if(move.name==='Mount'){
+    quality=position==='knee on belly'?.9:.78;
+  }else if(move.name==='Sweep'){
+    quality=position==='closed guard'?.86:position==='half guard'?.8:.68;
+  }else if(move.kind==='position'){
+    quality=top?.82:.58;
   }
   return {
     quality,
@@ -497,10 +507,9 @@ function actMove(s,p,m){
     moveId:moves.indexOf(m),duration,start:s.time,at:s.time+duration,
     attackTaps:0,defenseTaps:0
   };
-  if(s.rules&&['sub','escape'].includes(m.kind)){
-    s.contest.attackBonus=setup.quality>=.85?1:0;
-    s.contest.defenseBonus=setup.quality<.65?1:0;
-  }
+  // Every timed contest uses the same positional setup advantage, in every mode.
+  s.contest.attackBonus=setup.quality>=.85?1:0;
+  s.contest.defenseBonus=setup.quality<.65?1:0;
   const bot=s.players.find(fighter=>fighter.bot);
   if(bot){
     const rank=bot.rank||bot.level||1;
@@ -547,20 +556,18 @@ function advanceContest(s){
   if(s.time<contest.at)return;
   s.contest=null;
   const move=moves[contest.moveId];
-  // Submission mechanics reward correct positional technique, not just raw button speed.
-  // A dominant setup makes each attack tap more effective and reduces the defender's leverage;
-  // a poor setup does the reverse. Other contests retain their original tap-for-tap rules.
-  const submissionQuality=contest.kind==='sub'?clamp(contest.setup.quality,0,1):.5;
-  const attackEfficiency=contest.kind==='sub'?.25+1.1*submissionQuality:1;
-  const defenseEfficiency=contest.kind==='sub'?1.7-.9*submissionQuality:1;
+  // Every timed contest rewards sound technique and position, not raw tapping speed.
+  const quality=clamp(contest.setup.quality,0,1);
+  const attackEfficiency=.25+1.1*quality;
+  const defenseEfficiency=1.7-.9*quality;
   const attackScore=contest.attackTaps*attackEfficiency+(contest.attackBonus||0);
   const defenseScore=contest.defenseTaps*defenseEfficiency+(contest.defenseBonus||0);
   const attackWon=attackScore>defenseScore;
   s.contestHistory.push({
     move:contest.move,kind:contest.kind,attacker:contest.attacker,defender:contest.defender,
     attackTaps:contest.attackTaps,defenseTaps:contest.defenseTaps,duration:contest.duration,resolvedAt:s.time,attackWon,
-    ...(contest.kind==='sub'?{quality:submissionQuality,attackEfficiency,defenseEfficiency,attackScore,defenseScore}:{}),
-    ...(s.rules?{quality:contest.setup.quality,attackBonus:contest.attackBonus||0,defenseBonus:contest.defenseBonus||0}:{})
+    quality,attackEfficiency,defenseEfficiency,attackScore,defenseScore,
+    attackBonus:contest.attackBonus||0,defenseBonus:contest.defenseBonus||0
   });
   if(!attackWon){
     attacker.cd=.65;
@@ -624,8 +631,8 @@ function resolveTournamentTie(state){
   if(state.lastScorer)return state.lastScorer;
   const threats=state.players.map(player=>state.contestHistory.reduce((best,entry)=>{
     if(entry.attacker!==player.id||entry.attackTaps===0)return best;
-    const attack=entry.kind==='sub'?(entry.attackScore??entry.attackTaps+(entry.attackBonus||0)):entry.attackTaps+(entry.attackBonus||0);
-    const defense=entry.kind==='sub'?(entry.defenseScore??entry.defenseTaps+(entry.defenseBonus||0)):entry.defenseTaps+(entry.defenseBonus||0);
+    const attack=entry.attackScore??entry.attackTaps+(entry.attackBonus||0);
+    const defense=entry.defenseScore??entry.defenseTaps+(entry.defenseBonus||0);
     return Math.max(best,entry.quality*attack/Math.max(attack,defense,1));
   },0));
   if(threats[0]!==threats[1]){
@@ -2868,8 +2875,8 @@ function result(){ending=true;if(practice){
 }if(online){showNetworkResult();return;}soundFX('victory');let p=me(),win=state.winner===p.id,draw=state.winner==='draw';const matchPace=R.tapPaceSamples(state,p.id);let newlyUnlocked=[];
 if(!online&&!versus){profile.matches=(profile.matches||0)+1;if(win&&state.finish)profile.submissions=(profile.submissions||0)+1;profile.tapPace=R.recentTapSamples([...R.recentTapSamples(profile.tapPace),...matchPace]);recordCampaignResult(p);profile.season=profile.season||{xp:0,claimed:[]};profile.season.xp+=win?(state.finish?100:80):25;profile.wins=(profile.wins||0)+(win?1:0);let day=new Date().toLocaleDateString('en-CA');if(profile.daily?.day!==day)profile.daily={day,matches:0,wins:0,subs:0,claimed:[]};profile.daily.matches++;if(win)profile.daily.wins++;if(win&&state.finish)profile.daily.subs++;profile.streak=win?(profile.streak||0)+1:0;profile.xp+=win?45:15;profile.coins+=win?80:25;if(win){profile.trophies+=25;if(campaignStage===10000)profile.campaignComplete=true;if(campaignStage===profile.stage){profile.stage=Math.min(10000,profile.stage+1)}if(campaignStage){profile.gymRep=Math.min(100000,(profile.gymRep||0)+10);if(campaignStage%100===0&&!profile.championshipLevels.includes(campaignStage)){profile.championshipLevels.push(campaignStage);profile.championships=Math.min(10000,(profile.championships||0)+1)}}}if(campaignStage){const rival=state.players.find(fighter=>fighter!==p)?.name||'Unknown rival';profile.rivalries=profile.rivalries||{};const record=profile.rivalries[rival]||{wins:0,losses:0};if(win)record.wins++;else if(!draw)record.losses++;profile.rivalries[rival]=record;}newlyUnlocked=evaluateAchievements(profile,level());save()}$('#overlay').classList.remove('hidden');$('#overlay').innerHTML=`<div class="panel match-results"><h1>${versus?(draw?'DRAW':win?'PLAYER 1 WINS':'PLAYER 2 WINS'):win?'🏆 VICTORY':draw?'DRAW':'MATCH OVER'}</h1><p>${state.finish?'Submission: '+state.finish.move+' · TAP OUT':versus?'Local match · no campaign rewards':online?'Online match complete':win?'+25 trophies · +45 XP · +80 coins':'+15 XP · +25 coins'}</p>${newlyUnlocked.length?'<p class="achievement-toast">🏅 Achievement unlocked: '+newlyUnlocked.map(item=>item.name).join(', ')+'</p>':''}<p id="matchTapPace" class="tap-pace-summary" hidden></p><details class="match-history" open><summary>Match history</summary><div id="matchHistory"></div></details><div class="match-result-actions"><button class="gold" id="again">${online?'RETURN TO LOBBY':win&&campaignStage&&campaignStage<10000?'NEXT LEVEL':'REMATCH'}</button><button id="return">LOBBY</button></div></div>`;renderMatchPace(matchPace);renderMatchHistory();$('#again').onclick=()=>{if(online)return openNetworkLobby();if(win&&campaignStage&&campaignStage<10000)campaignStage++;startLocal()};$('#return').onclick=()=>page('home')}
 function contestOutcome(entry){
-  const attack=entry.kind==='sub'?(entry.attackScore??entry.attackTaps):entry.attackTaps+(entry.attackBonus||0);
-  const defense=entry.kind==='sub'?(entry.defenseScore??entry.defenseTaps):entry.defenseTaps+(entry.defenseBonus||0);
+  const attack=entry.attackScore??entry.attackTaps+(entry.attackBonus||0);
+  const defense=entry.defenseScore??entry.defenseTaps+(entry.defenseBonus||0);
   if(Math.abs(attack-defense)<.000001)return 'Defended · Tie';
   if(!entry.attackWon)return 'Defended';
   if(entry.kind==='sub')return 'Tap-out';
@@ -2887,7 +2894,7 @@ function contestScore(entry){
   const attackBonus=entry.attackBonus?' + '+entry.attackBonus+' setup':'';
   const defenseBonus=entry.defenseBonus?' + '+entry.defenseBonus+' setup':'';
   const taps=contestName(entry.attacker)+' '+entry.attackTaps+attackBonus+' – '+entry.defenseTaps+defenseBonus+' '+contestName(entry.defender);
-  return entry.kind==='sub'&&Number.isFinite(entry.attackScore)&&Number.isFinite(entry.defenseScore)
+  return Number.isFinite(entry.attackScore)&&Number.isFinite(entry.defenseScore)
     ?taps+' · leverage '+entry.attackScore.toFixed(1)+'–'+entry.defenseScore.toFixed(1):taps;
 }
 function latestContestRecap(){
@@ -2983,15 +2990,14 @@ function updateTapContest(p,b){
   setText(tapControls.rightName,versus?'Player 2':b.name);
   const oursBonus=(attacking?contest.attackBonus:contest.defenseBonus)||0;
   const theirsBonus=(attacking?contest.defenseBonus:contest.attackBonus)||0;
-  const submission=contest.kind==='sub';
-  const attackEfficiency=submission?.25+1.1*setup.quality:1;
-  const defenseEfficiency=submission?1.7-.9*setup.quality:1;
+  const attackEfficiency=.25+1.1*setup.quality;
+  const defenseEfficiency=1.7-.9*setup.quality;
   const oursEfficiency=attacking?attackEfficiency:defenseEfficiency;
   const theirsEfficiency=attacking?defenseEfficiency:attackEfficiency;
   const oursEffective=ours*oursEfficiency+oursBonus;
   const theirsEffective=theirs*theirsEfficiency+theirsBonus;
-  setText(tapControls.leftScore,submission?ours+' taps · '+oursEffective.toFixed(1)+' leverage':String(ours)+(oursBonus?' +1 setup':''));
-  setText(tapControls.rightScore,submission?theirs+' taps · '+theirsEffective.toFixed(1)+' leverage':String(theirs)+(theirsBonus?' +1 setup':''));
+  setText(tapControls.leftScore,ours+' taps · '+oursEffective.toFixed(1)+' leverage');
+  setText(tapControls.rightScore,theirs+' taps · '+theirsEffective.toFixed(1)+' leverage');
   const elapsed=Math.max(1,state.time-contest.start);
   const pace=Math.round(60*ours/elapsed);
   setText(tapControls.livePace,(versus?'P1 ':'')+pace+' clicks/min');
@@ -3152,7 +3158,7 @@ const steps=[
 ['Upgrades','upgrades','#detail .panel','Spend coins on energy, recovery or cooldown upgrades. Each upgrade has a cost and a maximum rank.'],
 ['Progression','progress','#detail .panel','Check your fighter XP, belt, trophies and coins here. Fighter level is different from campaign level.'],
 ['Learn the match controls','combat',null,'Practice movement, takedowns, guard passing, mount, armbar and defense in the interactive combat tutorial. Dodge, Block and Takedown are the large quick buttons. Move buttons only work in compatible positions. Takedowns give you two seconds to tap, position changes give you 2.5 seconds, and submissions give you 3.5 seconds.'],
-['Ready to roll','home','#play','Watch your energy and points during a match. Tap your contest pad or press Space. The attacker has to beat the defender’s tap count. Use DEVICE to switch mobile/computer layouts. Return to NEW PLAYER GUIDE or INTERACTIVE TUTORIAL anytime.']];
+['Ready to roll','home','#play','Watch your energy and points during a match. Tap your contest pad or press Space. Clicks are adjusted by position and technique: a strong setup boosts attack leverage, while a poor setup gives the defender more leverage. Use DEVICE to switch mobile/computer layouts. Return to NEW PLAYER GUIDE or INTERACTIVE TUTORIAL anytime.']];
 function remember(){try{localStorage.setItem(key,'1')}catch(e){}completeTutorial()}
 function clearMark(){if(mark)mark.classList.remove('glGuideFocus');mark=null}
 function close(){clearMark();bar?.remove();bar=null;document.getElementById('welcomeGuide')?.remove();document.getElementById('cancelLayout')?.click();remember();page('home')}
