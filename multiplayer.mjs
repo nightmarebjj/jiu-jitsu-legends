@@ -75,6 +75,12 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     }
     if(data.action==='offline')account.presence.delete(connection);
     else{
+      // Bound per-account presence so clients cannot grow this map by
+      // inventing unlimited connection IDs. Eight concurrent tabs/devices
+      // is ample while still supporting normal reconnect and multi-tab use.
+      if(!account.presence.has(connection)&&account.presence.size>=8){
+        account.presence.delete(account.presence.keys().next().value);
+      }
       account.presence.set(connection,time);
       account.lastActivity=time;
     }
