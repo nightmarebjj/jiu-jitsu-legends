@@ -441,7 +441,9 @@ function contestSetup(state,player,opponent,move){
     const distance=Math.hypot(player.x-opponent.x,player.y-opponent.y);
     quality=clamp(1.12-distance*.006,.52,.92);
   }else if(move.kind==='escape'){
-    quality=top?.87:position==='open guard'?.86:position.includes('guard')?.73:.48;
+    quality=top?.87:position==='open guard'?.86:position.includes('guard')?.73:
+      position==='knee on belly'?.72:position==='side control'?.62:
+      position==='mount'?.58:position==='back control'?.52:.48;
   }else if(move.name==='Reguard'){
     quality=position==='side control'?.82:.76;
   }else if(move.name==='Pass Guard'||move.name==='Sweep'){
@@ -582,7 +584,17 @@ function advanceContest(s){
 }
 function commitMove(s,p,q,m){
  p.cd=m.cd;
- p.previousPosition=s.position;p.previousTop=s.top;p.angle=Math.atan2(q.y-p.y,q.x-p.x);p.anim=m.kind;p.move=m.name;p.animDuration=m.kind==='throw'?1.25:m.kind==='position'?1.2:.65;p.fx=p.animDuration;if(m.kind==='block'){p.guard=1.2;return true;}if(m.kind==='dodge'){p.guard=.45;if(!p.ground){p.x=clamp(p.x-Math.cos(p.angle)*55,55,845);p.y=clamp(p.y-Math.sin(p.angle)*55,55,445);}return true;}if(m.kind==='escape'){if(s.top===p.id||s.position.includes('guard')){position(s,null,'standing');p.x=clamp(p.x-Math.cos(p.angle)*65,55,845);p.y=clamp(p.y-Math.sin(p.angle)*65,55,445);}else position(s,q,'half guard');return true;}q.anim='hit';p.lock=q.lock=p.fx;p.cd=p.fx;q.cd=p.fx;let points=0;if(m.kind==='throw'){position(s,m.name==='Guard Pull'?q:p,m.name==='Guard Pull'?'closed guard':'half guard');points=m.name==='Guard Pull'?0:2;}else if(m.kind==='position'){if(m.name==='Pass Guard'||m.name==='Knee Slice'){position(s,p,'side control');points=3;}else if(m.name==='Sweep'){position(s,p,'half guard');points=2;}else if(m.name==='Knee on Belly'){position(s,p,'knee on belly');points=2;}else if(m.name==='Reguard'){position(s,q,'open guard');}else if(m.name==='Mount'){position(s,p,'mount');points=4;}else {position(s,p,'back control');points=4;}}if(points){
+ p.previousPosition=s.position;p.previousTop=s.top;p.angle=Math.atan2(q.y-p.y,q.x-p.x);p.anim=m.kind;p.move=m.name;p.animDuration=m.kind==='throw'?1.25:m.kind==='position'?1.2:.65;p.fx=p.animDuration;if(m.kind==='block'){p.guard=1.2;return true;}if(m.kind==='dodge'){p.guard=.45;if(!p.ground){p.x=clamp(p.x-Math.cos(p.angle)*55,55,845);p.y=clamp(p.y-Math.sin(p.angle)*55,55,445);}return true;}if(m.kind==='escape'){
+  if(s.top===p.id||s.position.includes('guard')){
+    position(s,null,'standing');
+    p.x=clamp(p.x-Math.cos(p.angle)*65,55,845);
+    p.y=clamp(p.y-Math.sin(p.angle)*65,55,445);
+  }else if(s.position==='knee on belly')position(s,q,'open guard');
+  else if(s.position==='mount')position(s,q,'half guard');
+  else if(s.position==='back control')position(s,q,'half guard');
+  else position(s,q,'half guard');
+  return true;
+}q.anim='hit';p.lock=q.lock=p.fx;p.cd=p.fx;q.cd=p.fx;let points=0;if(m.kind==='throw'){position(s,m.name==='Guard Pull'?q:p,m.name==='Guard Pull'?'closed guard':'half guard');points=m.name==='Guard Pull'?0:2;}else if(m.kind==='position'){if(m.name==='Pass Guard'||m.name==='Knee Slice'){position(s,p,'side control');points=3;}else if(m.name==='Sweep'){position(s,p,'half guard');points=2;}else if(m.name==='Knee on Belly'){position(s,p,'knee on belly');points=2;}else if(m.name==='Reguard'){position(s,q,'open guard');}else if(m.name==='Mount'){position(s,p,'mount');points=4;}else {position(s,p,'back control');points=4;}}if(points){
  if(s.rules?.mode==='tournament')s.scoringQueue.push({
    player:p.id,move:m.name,position:s.position,points,at:s.time+3
  });
@@ -2711,6 +2723,35 @@ const escapeClip=[
  K(.74,stand,shoot,-24,24,0,0,0,Math.PI),
  K(1,stand,stand,-32,32,0,0,0,Math.PI)
 ];
+const sideEscapeClip=[
+ groundFrame('side control',false),
+ K(.24,back,side,-23,17,0,0,.16,Math.PI),
+ K(.50,{...openBottom,hip:[0,-4,22]},side,-24,18,0,0,.28,Math.PI),
+ K(.76,halfBottom,halfTop,-24,20,0,0,.12,Math.PI),
+ K(1,halfBottom,halfTop,-24,20,0,0,0,Math.PI)
+];
+const mountEscapeClip=[
+ groundFrame('mount',false),
+ K(.24,back,mount,-8,8,0,0,.12,Math.PI),
+ K(.50,sit,mount,-12,12,8,0,.28,Math.PI),
+ K(.76,halfBottom,halfTop,-24,20,0,0,.12,Math.PI),
+ K(1,halfBottom,halfTop,-24,20,0,0,0,Math.PI)
+];
+const backEscapeClip=[
+ groundFrame('back control',false),
+ K(.24,backSeat,backRide,-19,12,0,0,.18,0),
+ K(.50,{...back,hip:[0,8,24],knees:[[-25,18,28],[25,18,28]]},backRide,-20,13,0,0,.30,0),
+ K(.76,halfBottom,halfTop,-24,20,0,0,.12,Math.PI),
+ K(1,halfBottom,halfTop,-24,20,0,0,0,Math.PI)
+];
+const kneeBellyEscapeClip=[
+ groundFrame('knee on belly',false),
+ K(.24,back,kneeBellyTop,-8,12,0,0,.16,Math.PI),
+ K(.50,{...openBottom,hip:[0,-5,23]},kneeBellyTop,-12,16,0,0,.28,Math.PI),
+ K(.76,openBottom,guardTop,-44,25,0,0,.12,Math.PI),
+ K(1,openBottom,guardTop,-44,25,0,0,0,Math.PI)
+];
+const escapeClipsByPosition={'side control':sideEscapeClip,mount:mountEscapeClip,'back control':backEscapeClip,'knee on belly':kneeBellyEscapeClip};
 const reguardClip=[
  groundFrame('side control',false),
  K(.22,back,side,-23,17,0,0,.12,Math.PI),
@@ -2757,7 +2798,7 @@ function paired(p,b,now){
    if(q.anim!=='block'){
      const fromBottom=a.previousTop!==a.id;
      const armbarEntry=a.move==='Armbar'&&armbarEntries[fromBottom?'bottom':'top'][a.previousPosition];
-     const clip=(a.move==='Escape'?escapeClip:(armbarEntry||(clips[a.move]||(a.anim==='throw'?dbl:arm)))).slice();
+     const clip=(a.move==='Escape'?(escapeClipsByPosition[a.previousPosition]||escapeClip):(armbarEntry||(clips[a.move]||(a.anim==='throw'?dbl:arm)))).slice();
      if(a.previousPosition)clip[0]=groundFrame(a.previousPosition,a.previousTop===a.id);
      if(a.anim==='position'||a.anim==='throw')clip[clip.length-1]={...groundFrame(state.position,state.top===a.id),t:1};
      const submissionActive=state.contest?.kind==='sub'&&state.contest.attacker===a.id;
