@@ -624,8 +624,8 @@ function resolveTournamentTie(state){
   if(state.lastScorer)return state.lastScorer;
   const threats=state.players.map(player=>state.contestHistory.reduce((best,entry)=>{
     if(entry.attacker!==player.id||entry.attackTaps===0)return best;
-    const attack=entry.attackTaps+(entry.attackBonus||0);
-    const defense=entry.defenseTaps+(entry.defenseBonus||0);
+    const attack=entry.kind==='sub'?(entry.attackScore??entry.attackTaps+(entry.attackBonus||0)):entry.attackTaps+(entry.attackBonus||0);
+    const defense=entry.kind==='sub'?(entry.defenseScore??entry.defenseTaps+(entry.defenseBonus||0)):entry.defenseTaps+(entry.defenseBonus||0);
     return Math.max(best,entry.quality*attack/Math.max(attack,defense,1));
   },0));
   if(threats[0]!==threats[1]){
