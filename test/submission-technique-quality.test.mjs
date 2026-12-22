@@ -40,10 +40,10 @@ test('submission position quality changes the result even with identical tap cou
 test('submission contest history exposes positional efficiency and effective scores',()=>{
   const state=armbarContest('mount');
   const result=state.contestHistory[0];
-  assert.equal(result.attackEfficiency,1.45);
-  assert.equal(result.defenseEfficiency,.75);
-  assert.equal(result.attackScore,4.35);
-  assert.equal(result.defenseScore,2.25);
+  assert.ok(Math.abs(result.attackEfficiency-1.45)<1e-9);
+  assert.ok(Math.abs(result.defenseEfficiency-.75)<1e-9);
+  assert.ok(Math.abs(result.attackScore-4.35)<1e-9);
+  assert.ok(Math.abs(result.defenseScore-2.25)<1e-9);
 });
 
 test('a bottom player cannot armbar an opponent who has mount control',()=>{
