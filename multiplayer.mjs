@@ -214,7 +214,14 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     // retaining randomized side assignment inside each bout.
     const remaining=[...unpaired].sort((a,b)=>
       accounts.get(a).rating-accounts.get(b).rating||a.localeCompare(b));
-    return [...paired,...remaining];
+    for(let i=0;i<remaining.length;i+=2){
+      const pair=remaining.slice(i,i+2);
+      // Randomize mat sides independently from skill-based pairing so the
+      // lower-rated fighter is not systematically assigned the same side.
+      if(pair.length===2&&randomInt(2))pair.reverse();
+      paired.push(...pair);
+    }
+    return paired;
   }
   function startRound(room,ids,stage='round'){
     room.round++;
