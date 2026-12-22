@@ -16,8 +16,8 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   const accounts=new Map();
   const credentials=new Map();
   const gyms=new Map();
-  const gymKey=name=>String(name||'').normalize('NFKC').trim().replace(/\\s+/g,' ').toLocaleLowerCase().slice(0,80);
-  const gymName=name=>String(name||'Northern Tribe Brazilian Jiu-Jitsu').normalize('NFKC').trim().replace(/\\s+/g,' ').slice(0,80)||'Northern Tribe Brazilian Jiu-Jitsu';
+  const gymKey=name=>String(name||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase().slice(0,80);
+  const gymName=name=>String(name||'Northern Tribe Brazilian Jiu-Jitsu').normalize('NFKC').trim().replace(/\s+/g,' ').slice(0,80)||'Northern Tribe Brazilian Jiu-Jitsu';
   const defaultGym='Northern Tribe Brazilian Jiu-Jitsu';
   const rooms=new Map();
   const redirects=new Map();
