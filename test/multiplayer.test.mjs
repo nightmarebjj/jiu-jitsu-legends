@@ -11,9 +11,9 @@ runInNewContext(source,context);
 const R=context.Roll;
 const loadout=[0,3,4,5,6,7,11,18,19,20];
 
-function fixture(names){
+function fixture(names,options={}){
   let time=0;
-  const api=createMultiplayer(R,{now:()=>time});
+  const api=createMultiplayer(R,{now:()=>time,...options});
   const members=names.map(name=>api.register(name));
   const send=(player,action,extra={})=>api.dispatch(player.token,{action,...extra});
   const poll=player=>send(player,'poll');
@@ -38,7 +38,8 @@ function fixture(names){
 }
 
 test('completed Quick Matches update persistent player ratings and show the global leaderboard',()=>{
-  const f=fixture(['A','B']);
+  const saved=[];
+  const f=fixture(['A','B'],{store:data=>saved.push(data)});
   const [a,b]=f.members;
   f.open('quick');
   f.ready(a);
@@ -57,6 +58,9 @@ test('completed Quick Matches update persistent player ratings and show the glob
   assert.deepEqual(result.leaderboard.map(player=>player.name),['A','B']);
   assert.equal(result.leaderboard[0].rank,1);
   assert.equal(result.leaderboard[0].rating,1012);
+  const persisted=saved.at(-1).accounts;
+  assert.equal(persisted.find(player=>player.id===a.id).rating,1012);
+  assert.equal(persisted.find(player=>player.id===b.id).losses,1);
 });
 
 test('invites enter the waiting room, never start a match, and presence and rematch are shared',()=>{
