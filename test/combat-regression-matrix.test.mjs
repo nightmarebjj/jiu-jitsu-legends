@@ -88,7 +88,7 @@ test('every move is checked against every top/bottom grappling position',()=>{
       const {state,player}=setup(position,top);
       for(const move of R.moves){
         let expected=false;
-        if(move.kind==='block'||move.kind==='dodge')expected=true;
+        if(move.kind==='block'||move.kind==='dodge')expected=position==='standing';
         else if(move.kind==='escape')expected=position!=='standing';
         else if(move.kind==='throw')expected=position==='standing';
         else if(move.name==='Pass Guard')expected=top&&['closed guard','half guard','open guard'].includes(position);
