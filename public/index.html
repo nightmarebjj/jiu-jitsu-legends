@@ -50,6 +50,15 @@ body.match-active #match canvas{display:block;width:auto;height:auto;max-width:1
 #combatSlots .unavailable{opacity:.37;filter:saturate(.35)}#combatSlots button:not(.unavailable){border-color:#ffdf81;box-shadow:0 0 8px #ffd36b55}.moveIcon{font-weight:900} #combatSlots button{border-width:2px;box-shadow:0 3px 0 #080f25,inset 0 2px 0 #ffffff55}#combatSlots button:not(:disabled):hover{filter:brightness(1.2)}.fighterhud{box-shadow:0 4px 0 #090f27;border-color:#8fcaff}#clock{box-shadow:0 4px 0 #080e22}
 body.match-active #match,body.match-active #match:fullscreen{grid-template-areas:'toolbar' 'topmoves' 'arena' 'dock';grid-template-rows:auto auto minmax(0,1fr) auto}#topMoves{grid-area:topmoves;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;padding:4px 12px;background:#101a37;border-bottom:1px solid #4566a6}#topMoves button,#moveDock #combatSlots button{min-height:calc(42px * var(--control-scale,1));padding:calc(3px * var(--control-scale,1)) 2px;opacity:var(--control-opacity,1);font-size:clamp(9px,1vw,14px)}#topMoves .moveIcon,#moveDock .moveIcon{height:calc(23px * var(--control-scale,1));width:calc(23px * var(--control-scale,1));line-height:calc(21px * var(--control-scale,1));font-size:14px}#moveDock #combatSlots{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}#topMoves .unavailable,#combatSlots .unavailable{opacity:.4;filter:saturate(.4)}#match.no-top #topMoves,#match.dock-hidden #topMoves{display:none}#match.dock-hidden{grid-template-rows:auto 0 minmax(0,1fr) 0!important}#match.joy-right #moveDock{grid-template-columns:auto minmax(0,1fr) clamp(58px,9vw,102px);grid-template-areas:'quick slots joy'}#controlEditor{position:fixed;inset:0;background:#050a19dd;display:grid;place-items:center;z-index:10000;padding:12px;overflow:auto}.editorPanel{width:min(820px,100%);background:linear-gradient(145deg,#233a71,#101b36);border:2px solid #83b5ff;border-radius:18px;padding:16px;box-shadow:0 16px 50px #0009;text-align:center}.editorPanel h2{margin:0;color:#ffdf77}.editorPanel p{margin:8px 0}.editTop,.editBottom{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:4px;min-height:12px}.editTop button,.editBottom button{padding:4px;font-size:11px;cursor:grab}.editTop button.selected,.editBottom button.selected{border-color:#ffdc6a;background:#805719}.editorPanel button small{display:block;color:#acd7ff}.editorPanel input[data-keyslot]{width:28px;padding:2px;text-align:center;font-size:11px}.editMat{height:clamp(60px,15vh,150px);background:linear-gradient(145deg,#429fe7,#285abb);border:10px solid #ed5261;margin:6px 0;display:grid;place-content:center;box-shadow:inset 0 0 25px #123a91;font-size:24px;font-style:italic}.editMat small{font-size:10px;font-style:normal}.editOptions{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:9px 0}.editOptions label{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px}.editOptions input{width:90px}.editOptions select{background:#102244;color:white;padding:4px;border:1px solid #7db6ff}.editActions{display:flex;justify-content:center;gap:8px}@media(max-width:650px){#topMoves{grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr));padding:3px}#moveDock #combatSlots{grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr))}#matchToolbar{flex-wrap:wrap;justify-content:center}.editorPanel{padding:8px}.editOptions{grid-template-columns:1fr}.editTop,.editBottom{grid-template-columns:repeat(5,minmax(0,1fr))}}
 
+.career-gym-card{grid-column:span 1;min-width:260px}
+#gymSearch,#customGym{box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid #6386b8;border-radius:8px;background:#0c1730;color:#fff;font:inherit;margin:6px 0}
+.gym-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:6px;max-height:245px;overflow:auto;padding:5px;margin:6px 0;border:1px solid #ffffff20;border-radius:8px}
+.gym-result{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:9px;border:1px solid #54749a;border-radius:7px;background:#132744;color:#fff;cursor:pointer;min-width:0}
+.gym-result small{color:#c3d5ea;font-size:11px}
+.gym-result.selected{border-color:#ffdf83;background:#35435a;box-shadow:inset 0 0 0 1px #ffdf83}
+.gym-custom{display:flex;gap:7px;align-items:center}
+.gym-custom input{flex:1;min-width:0}
+.gym-custom button{white-space:nowrap;padding:10px}
 .career-dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:16px 0}
 .career-card{padding:14px;border:1px solid #6386b8;border-radius:12px;background:linear-gradient(145deg,#1b3156,#101a32);min-width:0}
 .career-card h2{font-size:17px;color:#ffdf83}
@@ -703,8 +712,7 @@ function normalizeProfile(data){
   const value=data&&typeof data==='object'?data:{};
   value.name=typeof value.name==='string'&&value.name.trim()?value.name:'Rio Silva';
   value.stage=Math.max(1,Math.min(10000,Math.floor(Number(value.stage)||1)));
-  const gyms=['Alliance Academy','Gracie Barra','Atos Competition Team','Checkmat Elite'];
-  value.gym=gyms.includes(value.gym)?value.gym:gyms[0];
+  value.gym=typeof value.gym==='string'&&value.gym.trim()?value.gym.trim().slice(0,80):'Northern Tribe Brazilian Jiu-Jitsu';
   value.gymRep=Math.max(0,Math.min(100000,Math.floor(Number(value.gymRep)||0)));
   value.championships=Math.max(0,Math.min(10000,Math.floor(Number(value.championships)||0)));
   value.championshipLevels=Array.isArray(value.championshipLevels)?
@@ -808,21 +816,24 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!lobbyExtra
 document.querySelector('[data-mode="campaign"]').addEventListener('click',campaign);
 document.querySelector('[data-mode="spar"]').addEventListener('click',()=>{mode='spar';startLocal();});$('#play').onclick=()=>mode==='campaign'?campaign():mode==='spar'?(profile.tutorialDone?startLocal():launchTutorial(()=>startLocal())):page('online');$('#quit').onclick=()=>{if(online&&(ending||online.spectating))openNetworkLobby();else page('home');};
 const worlds=Array.from({length:100},(_,i)=>['Fundamentals','Guard Academy','Mat Masters','Competition League','Championship'][Math.min(4,Math.floor(i/20))]+' · Division '+(i+1));
+const gymDirectory=[{"name":"Northern Tribe Brazilian Jiu-Jitsu","location":"Plano, Texas","website":"https://www.northerntribebjj.com"},{"name":"Gracie Barra Little Elm","location":"Aubrey, Texas"},{"name":"Combate Academy","location":"Cross Roads, Texas"},{"name":"Daisy Fresh Jiu-Jitsu North Texas","location":"Denton, Texas"},{"name":"Samurai Brazilian Jiu-Jitsu","location":"Prosper, Texas"},{"name":"Caveirinha Jiu-Jitsu Family Academy – West Frisco","location":"Frisco, Texas"},{"name":"Gracie Barra Frisco","location":"Frisco, Texas"},{"name":"Neutral Grounds","location":"Frisco, Texas"},{"name":"Caveirinha Jiu-Jitsu Family Academy – Prosper","location":"Prosper, Texas"},{"name":"Carlos Machado Jiu Jitsu Denton","location":"Denton, Texas"},{"name":"Progresso Jiu Jitsu Frisco","location":"Frisco, Texas"},{"name":"Gracie Barra Argyle","location":"Argyle, Texas"},{"name":"Schembri Method Jiu Jitsu","location":"Argyle, Texas"},{"name":"Eclipse BJJ and Grappling Academy","location":"Krum, Texas"},{"name":"Diamondback Jiu-Jitsu","location":"Frisco, Texas"},{"name":"Rampage Jiu-Jitsu Academy","location":"Argyle, Texas"},{"name":"Jesse Palmer Brazilian Jiu Jitsu","location":"Plano, Texas"},{"name":"Carlson Gracie DFW","location":"Lewisville, Texas"},{"name":"Phat's Fight Club","location":"Aubrey, Texas"},{"name":"Alliance Jiu-Jitsu","location":"São Paulo, Brazil"},{"name":"Atos Jiu-Jitsu","location":"San Diego, California"},{"name":"Checkmat","location":"Long Beach, California"},{"name":"Gracie Barra","location":"Worldwide network"},{"name":"Renzo Gracie Academy","location":"New York, New York"},{"name":"Marcelo Garcia Jiu-Jitsu","location":"New York, New York"},{"name":"Unity Jiu Jitsu","location":"New York, New York"},{"name":"Art of Jiu Jitsu","location":"Costa Mesa, California"},{"name":"AOJ+","location":"Costa Mesa, California"},{"name":"New Wave Jiu Jitsu","location":"Austin, Texas"},{"name":"B-Team Jiu-Jitsu","location":"Austin, Texas"},{"name":"10th Planet Jiu Jitsu","location":"Los Angeles, California"},{"name":"Legion American Jiu Jitsu","location":"San Diego, California"},{"name":"Ribeiro Jiu-Jitsu","location":"San Diego, California"},{"name":"Carlson Gracie Jiu-Jitsu","location":"Chicago, Illinois"},{"name":"Gracie Humaitá","location":"Rio de Janeiro, Brazil"},{"name":"GF Team","location":"Rio de Janeiro, Brazil"},{"name":"Nova União","location":"Rio de Janeiro, Brazil"},{"name":"Fight Sports","location":"Miami, Florida"},{"name":"Pedigo Submission Fighting","location":"Mount Vernon, Illinois"},{"name":"Six Blades Jiu-Jitsu","location":"Austin, Texas"},{"name":"Gracie Elite","location":"Worldwide network"},{"name":"Cicero Costha Jiu-Jitsu","location":"São Paulo, Brazil"},{"name":"Mendes Bros Jiu-Jitsu","location":"Costa Mesa, California"},{"name":"Māximo Jiu-Jitsu","location":"United States"},{"name":"Moya Brand Jiu-Jitsu","location":"United States"},{"name":"Studio 540","location":"Solana Beach, California"},{"name":"RGA Texas","location":"Texas"},{"name":"Gracie University","location":"Torrance, California"},{"name":"Paragon Jiu-Jitsu","location":"Santa Barbara, California"},{"name":"Syndicate MMA","location":"Las Vegas, Nevada"},{"name":"MMA Lab","location":"Glendale, Arizona"},{"name":"Serra BJJ","location":"Huntington, New York"},{"name":"Brasa Jiu-Jitsu","location":"Worldwide network"},{"name":"Checkmat HQ","location":"Long Beach, California"},{"name":"AOJ","location":"Costa Mesa, California"},{"name":"Tristar Gym","location":"Montreal, Canada"},{"name":"Gracie Barra Plano","location":"Plano, Texas"},{"name":"Progresso Jiu Jitsu Plano","location":"Plano, Texas"},{"name":"McKinney Jiu-Jitsu","location":"McKinney, Texas"},{"name":"Rockstar Martial Arts","location":"North Texas"},{"name":"Zilla Brazilian Jiu-Jitsu","location":"North Texas"},{"name":"Genesis Jiu Jitsu","location":"North Texas"},{"name":"Neanderthal Fight Company","location":"North Texas"}];
 function campaign(){
  show('detail');
  const d=$('#detail');
- const gyms=['Alliance Academy','Gracie Barra','Atos Competition Team','Checkmat Elite'];
  const rivals=Object.entries(profile.rivalries||{}).sort((a,b)=>(b[1].wins-b[1].losses)-(a[1].wins-a[1].losses));
- const gymOptions=gyms.map(name=>'<option value="'+name+'" '+(profile.gym===name?'selected':'')+'>'+name+'</option>').join('');
  const rivalryRows=rivals.length?rivals.slice(0,6).map(([name,record])=>'<div class="career-rival"><b>'+name+'</b><span>'+record.wins+'W – '+record.losses+'L</span></div>').join(''):'<p class="online-muted">Your rival records will appear here after campaign matches.</p>';
  d.innerHTML=`<div class="panel" style="max-width:1200px">
  <h1>CAREER & CHAMPIONSHIPS</h1>
  <p>Build your reputation, represent a gym, develop rivalries, and earn championship titles.</p>
  <div class="career-dashboard">
-  <section class="career-card"><h2>🥋 YOUR GYM</h2>
-   <label for="careerGym">Gym affiliation</label><select id="careerGym">${gymOptions}</select>
+  <section class="career-card career-gym-card"><h2>🥋 YOUR GYM</h2>
+   <p><strong id="selectedGym">${profile.gym}</strong></p>
+   <label for="gymSearch">Search ${gymDirectory.length}+ gyms by name or location</label>
+   <input id="gymSearch" type="search" autocomplete="off" placeholder="Search Northern Tribe, Plano, Atos..." value="">
+   <div id="gymResults" class="gym-results" role="listbox" aria-label="Gym directory"></div>
+   <div class="gym-custom"><input id="customGym" maxlength="80" placeholder="Can't find your gym? Enter its name"><button id="addCustomGym">USE GYM</button></div>
    <p><strong id="gymRep">${profile.gymRep} reputation</strong></p>
-   <small>Earn 10 reputation for each campaign victory. Your gym affiliation and progress are saved to this game.</small>
+   <small>Choose a listed academy or enter your own gym. Your selection is saved and changes your arena theme.</small>
   </section>
   <section class="career-card"><h2>🏆 CHAMPIONSHIP RECORD</h2>
    <strong class="career-number">${profile.championships}</strong>
@@ -838,7 +849,23 @@ function campaign(){
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><input id="jumpLevel" type="number" min="1" max="${profile.stage}" value="${profile.stage}" placeholder="Unlocked level"><button id="jumpPlay" class="gold">PLAY LEVEL</button><button id="back">BACK</button></div>
  <select id="worldPick">${worlds.slice(0,Math.ceil(profile.stage/100)).map((name,i)=>`<option value="${i}">${i+1}. ${name} (${i*100+1}–${Math.min((i+1)*100,profile.stage)})</option>`).join('')}</select><button id="jumpWorld">GO TO WORLD</button>
  <div id="allLevels" style="height:55vh;overflow:auto;margin-top:12px">${worlds.slice(0,Math.ceil(profile.stage/100)).map((name,i)=>{let lo=i*100+1,hi=Math.min((i+1)*100,profile.stage);return `<section id="world-${i}"><h2>${i+1}. ${name} · ${lo}–${hi}</h2><div class="campaign-grid">${Array.from({length:hi-lo+1},(_,j)=>{let n=lo+j;return `<button data-stage="${n}" ${n>profile.stage?'disabled aria-label="Locked level"':''}>LEVEL ${n}<small>${n>profile.stage?'🔒 LOCKED':n<profile.stage||profile.campaignComplete?'✓ REPLAY':n===10000?'FINAL':n%100===0?'CHAMPIONSHIP':'PLAY'}</small></button>`}).join('')}</div></section>`}).join('')}</div></div>`;
- $('#careerGym').onchange=()=>{profile.gym=gyms.includes($('#careerGym').value)?$('#careerGym').value:gyms[0];arenaCache=null;save()};
+ const search=$('#gymSearch'),results=$('#gymResults');
+ function showGyms(query=''){
+  const q=query.trim().toLocaleLowerCase();
+  const matches=gymDirectory.filter(g=>!q||(g.name+' '+g.location).toLocaleLowerCase().includes(q)).slice(0,30);
+  results.innerHTML=matches.length?matches.map(g=>'<button type="button" class="gym-result '+(g.name===profile.gym?'selected':'')+'" data-gym="'+g.name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"><b>'+g.name+'</b><small>'+g.location+'</small></button>').join(''):'<p class="online-muted">No matching gym in the directory. You can add its name below.</p>';
+ }
+ function selectGym(name){
+  const clean=String(name||'').trim().slice(0,80);if(!clean)return;
+  profile.gym=clean;arenaCache=null;save();
+  $('#selectedGym').textContent=clean;showGyms(search.value);
+ }
+ showGyms();
+ search.oninput=()=>showGyms(search.value);
+ results.onclick=e=>{const button=e.target.closest('[data-gym]');if(button)selectGym(button.dataset.gym)};
+ $('#addCustomGym').onclick=()=>{const name=$('#customGym').value.trim();if(!name){$('#customGym').focus();return}selectGym(name);search.value='';showGyms();$('#customGym').value=''};
+ $('#customGym').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#addCustomGym').click()}};
+
  function play(n){if(!Number.isInteger(n)||n<1||n>10000){alert('Choose a level from 1 to 10000.');return}if(n>profile.stage){alert('Win the previous level first.');return}campaignStage=n;mode='campaign';startLocal()}
  $('#jumpPlay').onclick=()=>play(Number($('#jumpLevel').value));
  $('#jumpWorld').onclick=()=>$('#world-'+$('#worldPick').value).scrollIntoView({block:'start'});
@@ -2240,13 +2267,17 @@ $('#openOnline').addEventListener('click',openNetworkLobby);
 const c=$('#canvas'),crowd=new Image();let g=c.getContext('2d'),renderContext=g;crowd.src=ASSET['crowd.webp'];let fighterArt=[new Image(),new Image()];fighterArt[0].src=ASSET['clean-white.png'];fighterArt[1].src=ASSET['clean-blue.png'];let pairArt=[new Image(),new Image()];pairArt[0].src=ASSET['takedown.png'];pairArt[1].src=ASSET['submission.png'];let particles=[];function oldPaired(p,b,now){let a=[p,b].find(q=>q.fx>0&&['throw','sub','position'].includes(q.anim));if(!a)return false;let target=a===p?b:p;if(target.anim==='block')return false;let art=pairArt[a.anim==='throw'?0:1];if(!art.complete||!art.naturalWidth)return false;let t=Math.max(0,Math.min(1,1-a.fx/.7));if(t<.14||t>.92)return false;let [x,y]=pt((p.x+b.x)/2,(p.y+b.y)/2),sc=.60+(p.y+b.y)/2000, w=(a.anim==='throw'?480:350)*sc,h=w*art.naturalHeight/art.naturalWidth, pulse=Math.sin(t*Math.PI);ell(x,y+12,120*sc,24*sc,'#080c2588');g.save();g.translate(x,y);g.scale(Math.cos(a.angle)>=0?1:-1,1);g.rotate((a.move==='Hip Throw'?.35:.12)*pulse);g.translate(0,-pulse*(a.anim==='throw'?42:8));g.drawImage(art,-w/2,-h*.89,w,h);g.restore();g.fillStyle='#ffdf6d';g.strokeStyle='#151b34';g.lineWidth=6;g.textAlign='center';g.font='italic 1000 34px system-ui';g.strokeText(a.move.toUpperCase(),x,y-h-18);g.fillText(a.move.toUpperCase(),x,y-h-18);return true}function burst(p){for(let i=0;i<18;i++)particles.push({x:p.x,y:p.y,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,t:.5})}function pt(x,y){let k=y/500;return[700+(x-450)*(1.09+k*.52),308+y*.84]};function path(p,fill,stroke){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.stroke()}}function ell(x,y,rx,ry,col){g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fillStyle=col;g.fill()}function grad(x,y,x2,y2,a,b){let q=g.createLinearGradient(x,y,x2,y2);q.addColorStop(0,a);q.addColorStop(1,b);return q}function limb(x,y,a,b,w,col){g.lineCap='round';g.lineWidth=w+3;g.strokeStyle='#172036';g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke();g.lineWidth=w;g.strokeStyle=col;g.stroke()}function box(x,y,w,h,r,col){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=col;g.fill()}
 let arenaCache=null,arenaCrowdReady=false,arenaCacheTheme='';
 function arena(){
- const themes={
-  'Alliance Academy':{matTop:'#3f91c8',matBottom:'#123b72',border:'#7b263d',ring:'#e8f5ffb0',accent:'#b9e8ff'},
-  'Gracie Barra':{matTop:'#4b9b72',matBottom:'#174b39',border:'#202b35',ring:'#d8f4dfb0',accent:'#d7f0b2'},
-  'Atos Competition Team':{matTop:'#8465c5',matBottom:'#302052',border:'#a52f49',ring:'#eadbffb0',accent:'#e2d2ff'},
-  'Checkmat Elite':{matTop:'#d28b49',matBottom:'#62341e',border:'#1c263b',ring:'#ffe5b8b0',accent:'#ffdf9b'}
- };
- const theme=themes[profile.gym]||themes['Alliance Academy'];
+ const palettes=[
+  ['#3f91c8','#123b72','#7b263d','#e8f5ffb0','#b9e8ff'],
+  ['#4b9b72','#174b39','#202b35','#d8f4dfb0','#d7f0b2'],
+  ['#8465c5','#302052','#a52f49','#eadbffb0','#e2d2ff'],
+  ['#d28b49','#62341e','#1c263b','#ffe5b8b0','#ffdf9b'],
+  ['#b84b68','#54223d','#281c35','#ffd9e6b0','#ffbfd7'],
+  ['#4b9caa','#183d56','#263a4b','#d4f7ffb0','#b6f1f2']
+ ];
+ let hash=0;for(const ch of profile.gym)hash=(hash*31+ch.charCodeAt(0))>>>0;
+ const colors=palettes[hash%palettes.length];
+ const theme={matTop:colors[0],matBottom:colors[1],border:colors[2],ring:colors[3],accent:colors[4]};
  const ready=crowd.complete&&!!crowd.naturalWidth;
  const cacheKey=profile.gym+'|'+ready;
  if(!arenaCache||ready!==arenaCrowdReady||cacheKey!==arenaCacheTheme){arenaCrowdReady=ready;arenaCacheTheme=cacheKey;arenaCache=document.createElement('canvas');arenaCache.width=1400;arenaCache.height=788;let prev=g;g=arenaCache.getContext('2d');
