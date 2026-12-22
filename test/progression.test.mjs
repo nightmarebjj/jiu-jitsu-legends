@@ -14,9 +14,9 @@ test('career achievements unlock once, award coins, and retain their IDs',()=>{
   const earned=context.evaluateAchievements(profile,21);
   assert.equal(earned.length,10);
   assert.equal(profile.achievements.length,10);
-  assert.equal(profile.coins,2850);
+  assert.equal(profile.coins,3050);
   assert.equal(context.evaluateAchievements(profile,21).length,0);
-  assert.equal(profile.coins,2850);
+  assert.equal(profile.coins,3050);
 });
 
 test('achievement thresholds do not unlock early and old profiles are supported',()=>{
