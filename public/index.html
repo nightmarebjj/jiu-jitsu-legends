@@ -2939,8 +2939,8 @@ function updateTapContest(p,b){
   const oursBonus=(attacking?contest.attackBonus:contest.defenseBonus)||0;
   const theirsBonus=(attacking?contest.defenseBonus:contest.attackBonus)||0;
   const submission=contest.kind==='sub';
-  const attackEfficiency=submission?.4+1.6*setup.quality:1;
-  const defenseEfficiency=submission?1.6-.9*setup.quality:1;
+  const attackEfficiency=submission?.25+1.1*setup.quality:1;
+  const defenseEfficiency=submission?1.7-.9*setup.quality:1;
   const oursEfficiency=attacking?attackEfficiency:defenseEfficiency;
   const theirsEfficiency=attacking?defenseEfficiency:attackEfficiency;
   const oursEffective=ours*oursEfficiency+oursBonus;
