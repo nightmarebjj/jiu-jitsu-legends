@@ -175,8 +175,14 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       room.mode==='quick'&&room.inputMode===data.inputMode&&room.players.size<maxPlayers&&
       room.code!==account.roomCode&&now()-accounts.get(room.host).lastSeen<=liveFor);
     if(!matches.length)throw problem('No open Quick Match room matches those input rules. You can host a discoverable room.');
-    const averageRating=room=>[...room.players.keys()].reduce((sum,id)=>sum+(accounts.get(id)?.rating??1000),0)/Math.max(1,room.players.size);
-    matches.sort((a,b)=>Math.abs(averageRating(a)-account.rating)-Math.abs(averageRating(b)-account.rating)||
+    // Choose the room with the closest available opponent, not merely the
+    // closest average rating. A room can contain widely different ratings.
+    const nearestRatingGap=room=>Math.min(...[...room.players.keys()].map(id=>
+      Math.abs((accounts.get(id)?.rating??1000)-account.rating)));
+    const averageRating=room=>[...room.players.keys()].reduce((sum,id)=>
+      sum+(accounts.get(id)?.rating??1000),0)/Math.max(1,room.players.size);
+    matches.sort((a,b)=>nearestRatingGap(a)-nearestRatingGap(b)||
+      Math.abs(averageRating(a)-account.rating)-Math.abs(averageRating(b)-account.rating)||
       a.createdAt-b.createdAt);
     join(account,matches[0].code);
   }
