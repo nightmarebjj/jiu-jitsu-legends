@@ -442,7 +442,9 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
         if(!groups.has(key))groups.set(key,[]);
         groups.get(key).push(row);
       }
-      let place=5;
+      // The bronze-match loser is fourth. If a bronze match could not be
+      // completed, the remaining eligible eliminated fighter is still third.
+      let place=room.third?4:3;
       for(const group of [...groups.entries()].sort((a,b)=>b[0]-a[0])){
         for(const row of group[1])placements.push({id:row.id,place});
         place+=group[1].length;
