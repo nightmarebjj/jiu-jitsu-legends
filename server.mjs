@@ -126,13 +126,51 @@ const server=createServer(async(req,res)=>{
   }
 });
 const matchSockets=new WebSocketServer({noServer:true,maxPayload:8192});
+const socketCounts=new Map();
+let openSockets=0;
+const maxSockets=500;
+const maxSocketsPerAddress=8;
+function sameOrigin(req){
+  const origin=req.headers.origin;
+  if(!origin)return true; // Native clients and local integration tests may omit Origin.
+  try{
+    const parsed=new URL(origin);
+    const forwarded=req.headers['x-forwarded-proto'];
+    const protocol=typeof forwarded==='string'?forwarded.split(',')[0].trim():
+      (req.socket.encrypted?'https':'http');
+    return parsed.host.toLowerCase()===String(req.headers.host||'').toLowerCase()&&
+      parsed.protocol===protocol+':';
+  }catch{return false;}
+}
 server.on('upgrade',(req,socket,head)=>{
-  if(req.url!=='/api/match-socket'){socket.destroy();return;}
-  matchSockets.handleUpgrade(req,socket,head,client=>matchSockets.emit('connection',client));
+  if(req.url!=='/api/match-socket'||!sameOrigin(req)){
+    socket.write('HTTP/1.1 403 Forbidden\\r\\nConnection: close\\r\\n\\r\\n');
+    socket.destroy();
+    return;
+  }
+  const address=req.socket.remoteAddress||'unknown';
+  const count=socketCounts.get(address)||0;
+  if(openSockets>=maxSockets||count>=maxSocketsPerAddress){
+    socket.write('HTTP/1.1 503 Service Unavailable\\r\\nConnection: close\\r\\n\\r\\n');
+    socket.destroy();
+    return;
+  }
+  matchSockets.handleUpgrade(req,socket,head,client=>{
+    openSockets++;
+    socketCounts.set(address,count+1);
+    client.once('close',()=>{
+      openSockets=Math.max(0,openSockets-1);
+      const remaining=(socketCounts.get(address)||1)-1;
+      if(remaining>0)socketCounts.set(address,remaining);
+      else socketCounts.delete(address);
+    });
+    matchSockets.emit('connection',client);
+  });
 });
 matchSockets.on('connection',client=>{
   let token,connection,updates;
   const authDeadline=setTimeout(()=>client.close(1008,'Sign in first'),2000);
+  const messageWindow={started:Date.now(),count:0};
   const flush=()=>{
     if(client.readyState!==WebSocket.OPEN||client.bufferedAmount>32768)return;
     const view=game.dispatch(token,{action:'poll',connection});
@@ -146,9 +184,15 @@ matchSockets.on('connection',client=>{
   });
   client.on('message',raw=>{
     try{
+      const now=Date.now();
+      if(now-messageWindow.started>=1000){messageWindow.started=now;messageWindow.count=0;}
+      if(++messageWindow.count>80)throw Error('Message rate exceeded');
+      if(raw.length>8192)throw Error('Message too large');
       const data=JSON.parse(raw.toString());
       if(!token){
-        if(data.action!=='auth'||typeof data.token!=='string')throw Error('Sign in first');
+        if(data.action!=='auth'||typeof data.token!=='string'||data.token.length>128||
+          typeof data.connection!=='string'||data.connection.length<8||data.connection.length>64)
+          throw Error('Sign in first');
         const view=game.dispatch(data.token,{action:'poll',connection:data.connection});
         if(view.room?.phase!=='playing')throw Error('Match unavailable');
         token=data.token;
@@ -160,7 +204,7 @@ matchSockets.on('connection',client=>{
         const entries=Array.isArray(data.entries)?data.entries.slice(0,24):[data.direction];
         game.dispatch(token,{action:'input',connection,matchId:data.matchId,commandId:data.commandId,
           directionSequence:data.directionSequence,entries},{includeView:false});
-      }
+      }else throw Error('Unsupported message');
     }catch{
       client.close(1008,'Match unavailable');
     }
