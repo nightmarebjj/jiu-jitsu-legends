@@ -49,4 +49,5 @@ test('escape animation selection uses distinct five-beat clips for major bottom 
     assert.equal(clip[1].split('K(').length-1,4,name+' should have four transitions');
   }
   assert.match(html,/escapeClipsByPosition\[a\.previousPosition\]/);
+  assert.ok(html.includes("m.kind==='escape'?1.35:.65"),'escape animation should remain visible long enough to read its sequence');
 });
