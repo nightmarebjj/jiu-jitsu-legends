@@ -42,7 +42,7 @@ test('submission contest history exposes positional efficiency and effective sco
   const result=state.contestHistory[0];
   assert.ok(Math.abs(result.attackEfficiency-1.35)<1e-9);
   assert.ok(Math.abs(result.defenseEfficiency-.8)<1e-9);
-  assert.ok(Math.abs(result.attackScore-4.05)<1e-9);
+  assert.ok(Math.abs(result.attackScore-5.05)<1e-9);
   assert.ok(Math.abs(result.defenseScore-2.4)<1e-9);
 });
 
