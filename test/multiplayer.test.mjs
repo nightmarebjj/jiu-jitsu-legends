@@ -556,3 +556,15 @@ test('four-player tournament awards the correct 1st through 4th placement rating
       player.name+' should receive the bonus for the correct tournament placement');
   }
 });
+
+
+test('changing an online display name persists after a server restart',()=>{
+  let saved;
+  const f=fixture(['Original Name'],{store:data=>{saved=JSON.parse(JSON.stringify(data));}});
+  const [player]=f.members;
+  f.send(player,'display-name',{name:'Updated Fighter'});
+  assert.equal(f.poll(player).me.name,'Updated Fighter');
+  const restored=createMultiplayer(R,{initial:saved});
+  const view=restored.dispatch(player.token,{action:'poll'});
+  assert.equal(view.me.name,'Updated Fighter');
+});
