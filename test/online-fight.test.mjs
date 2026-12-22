@@ -300,15 +300,14 @@ test('releasing any arrow stops drift even while old movement snapshots arrive',
 test('a delayed socket position uses polling without taking key release off the live connection',()=>{
   const messages=[];
   let snapshots=0,alternateInputs=0;
-  const channel={ready:true,socket:{readyState:1,bufferedAmount:0,send(raw){messages.push(JSON.parse(raw));}}};
+  const channel={ready:true,lastMessageAt:800,socket:{readyState:1,bufferedAmount:0,send(raw){messages.push(JSON.parse(raw));}}};
   const context={channel,performance,directionHeartbeat:105,WebSocket:{OPEN:1},online:{matchId:3},network:{requestNumber:10},
     stopLiveDirection(){},stopLiveSnapshot(){},requestLiveSnapshot(){snapshots++;},sendLiveDirection(){alternateInputs++;}};
   runInNewContext(slice('function sendDirectionOnSocket','async function onlinePoll'),context);
   runInNewContext("updateLiveMovement(channel,false,false,{x:0,y:0},'keyboard',1000)",context);
   assert.equal(snapshots,1);
-  assert.equal(alternateInputs,0);
-  assert.deepEqual(messages[0].direction,{kind:'direction',source:'keyboard',x:0,y:0});
-  assert.equal(messages[0].directionSequence,11);
+  assert.equal(alternateInputs,1);
+  assert.equal(messages.length,0);
 });
 
 test('ordinary update gaps do not hit a fixed movement limit during a hold or a diagonal change',()=>{
@@ -344,7 +343,7 @@ test('taps use the live socket when it is open and never wait on a slow request'
   const sent=[],requests=[];
   const socket={readyState:1,bufferedAmount:0,send:message=>sent.push(JSON.parse(message))};
   const context={AbortController,AbortSignal,performance,WebSocket:{OPEN:1},online:{matchId:4},
-    network:{connection:'abc',pending:[],matchSocket:{ready:true,socket},liveCommandRequest:new Promise(()=>{})},
+    network:{connection:'abc',pending:[],matchSocket:{ready:true,lastMessageAt:performance.now(),socket},liveCommandRequest:new Promise(()=>{})},
     networkRequest:(...args)=>{requests.push(args);return new Promise(()=>{});}};
   runInNewContext(slice('function sendLiveCommands','function updateLiveMovement'),context);
   for(let i=0;i<30;i++)context.network.pending.push({kind:'tap',source:'touch',contestStart:1.5});
@@ -355,6 +354,21 @@ test('taps use the live socket when it is open and never wait on a slow request'
   assert.equal(sent[1].entries.length,6);
   assert.notEqual(sent[0].commandId,sent[1].commandId);
   assert.equal(context.network.pending.length,0);
+});
+
+
+test('taps bypass an open but stale socket and use the backup request path',()=>{
+  const sent=[],requests=[];
+  const socket={readyState:1,bufferedAmount:0,send:message=>sent.push(JSON.parse(message))};
+  const context={AbortController,AbortSignal,performance,WebSocket:{OPEN:1},online:{matchId:4},onlineStatus(){},
+    network:{connection:'abc',pending:[{kind:'tap',source:'touch',contestStart:1.5}],
+      matchSocket:{ready:true,lastMessageAt:performance.now()-500,socket},liveCommandRequest:null},
+    networkRequest:(...args)=>{requests.push(args);return new Promise(()=>{});}};
+  runInNewContext(slice('function sendLiveCommands','function updateLiveMovement'),context);
+  runInNewContext('sendLiveCommands()',context);
+  assert.equal(sent.length,0);
+  assert.equal(requests.length,1);
+  assert.deepEqual(requests[0][1].entries.map(entry=>entry.kind),['tap']);
 });
 
 test('taps from a failed request are resent once under the same batch id',async()=>{
