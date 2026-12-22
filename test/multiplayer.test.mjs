@@ -469,3 +469,30 @@ test('Quick Match pairs unselected competitors by closest rating instead of rand
   const matches=send(players[0],'poll').room.matches.map(match=>match.names.slice().sort().join(' / ')).sort();
   assert.deepEqual(matches,['Low 1 / Low 2','Mid 1 / Mid 2']);
 });
+
+
+test('gym reputation is shared, ranked, normalized, and persisted across accounts',()=>{
+  const saved=[];
+  const f=fixture(['North A','North B','Other'],{store:data=>saved.push(data)});
+  const [a,b,c]=f.members;
+  const first=f.send(a,'gym-select',{name:'  Northern   Tribe Brazilian Jiu-Jitsu '});
+  assert.equal(first.me.gym,'Northern Tribe Brazilian Jiu-Jitsu');
+  f.send(b,'gym-select',{name:'northern tribe brazilian jiu-jitsu'});
+  f.send(c,'gym-select',{name:'Gracie Barra'});
+  const a1=f.send(a,'gym-award',{awardId:'a-campaign-win-1'});
+  assert.equal(a1.me.gymRep,10);
+  const b1=f.send(b,'gym-award',{awardId:'b-campaign-win-1'});
+  assert.equal(b1.me.gymRep,20);
+  assert.equal(f.poll(a).me.gymRep,20);
+  assert.deepEqual(f.poll(a).gymLeaderboard.slice(0,1),[
+    {rank:1,name:'Northern Tribe Brazilian Jiu-Jitsu',reputation:20}
+  ]);
+  // Replaying the same request ID cannot award reputation twice.
+  assert.equal(f.send(a,'gym-award',{awardId:'a-campaign-win-1'}).me.gymRep,20);
+  const savedState=saved.at(-1);
+  assert.equal(savedState.gyms.find(gym=>gym.name==='Northern Tribe Brazilian Jiu-Jitsu').reputation,20);
+  const restored=createMultiplayer(R,{initial:savedState});
+  const restoredView=restored.dispatch(a.token,{action:'poll'});
+  assert.equal(restoredView.me.gymRep,20);
+  assert.equal(restoredView.gymLeaderboard[0].reputation,20);
+});
