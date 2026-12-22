@@ -686,9 +686,15 @@ function botMovePriority(s,p,m){
     value=top?1.4:1;
     if(q?.anim==='sub'||s.contest?.kind==='sub')value+=2.4;
     if(p.style==='Counter fighter')value+=2;
+    const distance=q?Math.hypot(q.x-p.x,q.y-p.y):Infinity;
+    const rivalHasTakedown=q?.loadout?.some(id=>moves[id]?.kind==='throw');
+    if(m.name==='Sprawl'&&s.position==='standing'&&distance<120&&rivalHasTakedown){
+      value+=q?.style==='Wrestler'?3.2:2;
+    }
   }else if(m.kind==='dodge'){
     value=1.2;
     if(q&&Math.hypot(q.x-p.x,q.y-p.y)<68)value+=1.3;
+    if(q?.style==='Wrestler'&&s.position==='standing')value+=1.4;
   }
   if(p.style==='Guard specialist'&&(m.name==='Sweep'||m.kind==='sub'))value+=1.8;
   if(p.style==='Pressure passer'&&['Pass Guard','Knee Slice','Knee on Belly','Mount'].includes(m.name))value+=2;
@@ -742,7 +748,7 @@ if(s.rules?.mode==='tournament'){
   awardTournamentControl(s);
   if(s.overtime&&s.lastScorer){s.winner=s.lastScorer;s.phase='over';return;}
 }
-for(const p of s.players){let q=s.players.find(x=>x!==p);for(const k of ['lock','cd','fx','guard'])p[k]=Math.max(0,(p[k]||0)-dt);p.energy=Math.min(p.max,p.energy+dt*(s.finish||s.contest?2:p.ground?7:12));if(p.bot)driveBot(s,p,q,dt);if(!p.ground&&!p.lock&&!s.contest&&!s.finish){let x=p.input.x||0,y=p.input.y||0,l=Math.max(1,Math.hypot(x,y));if(Math.hypot(x,y)>.05)p.angle=Math.atan2(y,x);p.x=clamp(p.x+x/l*210*dt,55,845);p.y=clamp(p.y+y/l*210*dt,55,445);}}if(!s.position||s.position==='standing'){let [a,b]=s.players,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<48){let ux=d>.01?dx/d:1,uy=d>.01?dy/d:0,k=(48-d)/2;a.x=clamp(a.x-ux*k,55,845);a.y=clamp(a.y-uy*k,55,445);b.x=clamp(b.x+ux*k,55,845);b.y=clamp(b.y+uy*k,55,445);}}if(!s.remaining&&!s.contest&&!s.finish){let [a,b]=s.players;const tied=(a.points||0)===(b.points||0);
+for(const p of s.players){let q=s.players.find(x=>x!==p);for(const k of ['lock','cd','fx','guard'])p[k]=Math.max(0,(p[k]||0)-dt);if(!p.guard)p.guardMove=null;p.energy=Math.min(p.max,p.energy+dt*(s.finish||s.contest?2:p.ground?7:12));if(p.bot)driveBot(s,p,q,dt);if(!p.ground&&!p.lock&&!s.contest&&!s.finish){let x=p.input.x||0,y=p.input.y||0,l=Math.max(1,Math.hypot(x,y));if(Math.hypot(x,y)>.05)p.angle=Math.atan2(y,x);p.x=clamp(p.x+x/l*210*dt,55,845);p.y=clamp(p.y+y/l*210*dt,55,445);}}if(!s.position||s.position==='standing'){let [a,b]=s.players,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<48){let ux=d>.01?dx/d:1,uy=d>.01?dy/d:0,k=(48-d)/2;a.x=clamp(a.x-ux*k,55,845);a.y=clamp(a.y-uy*k,55,445);b.x=clamp(b.x+ux*k,55,845);b.y=clamp(b.y+uy*k,55,445);}}if(!s.remaining&&!s.contest&&!s.finish){let [a,b]=s.players;const tied=(a.points||0)===(b.points||0);
 s.winner=tied?(s.rules?.mode==='tournament'?resolveTournamentTie(s):'draw'):
   (a.points||0)>(b.points||0)?a.id:b.id;
 if(s.winner)s.phase='over';}s.events=s.events.slice(-8);}
