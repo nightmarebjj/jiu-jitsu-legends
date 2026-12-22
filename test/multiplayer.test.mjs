@@ -37,6 +37,28 @@ function fixture(names){
   return {members,send,poll,step,open,ready,controls};
 }
 
+test('completed Quick Matches update persistent player ratings and show the global leaderboard',()=>{
+  const f=fixture(['A','B']);
+  const [a,b]=f.members;
+  f.open('quick');
+  f.ready(a);
+  f.ready(b);
+  f.send(b,'leave');
+  f.step(.1);
+  const result=f.poll(a);
+  assert.equal(result.room.phase,'results');
+  assert.equal(result.me.rating,1012);
+  assert.equal(result.me.wins,1);
+  assert.equal(result.me.matches,1);
+  const rival=f.poll(b);
+  assert.equal(rival.me.rating,988);
+  assert.equal(rival.me.losses,1);
+  assert.equal(rival.me.matches,1);
+  assert.deepEqual(result.leaderboard.map(player=>player.name),['A','B']);
+  assert.equal(result.leaderboard[0].rank,1);
+  assert.equal(result.leaderboard[0].rating,1012);
+});
+
 test('invites enter the waiting room, never start a match, and presence and rematch are shared',()=>{
   const f=fixture(['Alex','Jo']);
   const [alex,jo]=f.members;
