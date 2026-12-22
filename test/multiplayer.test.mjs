@@ -449,3 +449,23 @@ test('presence tracking stays bounded when a client invents many connection IDs'
   for(let i=1;i<=8;i++)f.send(a,'offline',{connection:'device-'+i});
   assert.equal(f.poll(b).friends.find(friend=>friend.id===a.id).online,false);
 });
+
+
+test('Quick Match pairs unselected competitors by closest rating instead of random skill gaps',()=>{
+  let time=0;
+  const players=[
+    {id:'LOW1',token:'token-low1',name:'Low 1',rating:800},
+    {id:'LOW2',token:'token-low2',name:'Low 2',rating:900},
+    {id:'MID1',token:'token-mid1',name:'Mid 1',rating:1700},
+    {id:'MID2',token:'token-mid2',name:'Mid 2',rating:1800}
+  ];
+  const api=createMultiplayer(R,{now:()=>time,initial:{accounts:players.map(player=>({
+    ...player,wins:0,losses:0,draws:0,matches:0,submissions:0,friends:[],requests:[],invites:[]
+  }))}});
+  const send=(player,action,extra={})=>api.dispatch(player.token,{action,...extra});
+  const room=send(players[0],'host',{mode:'quick',inputMode:'mixed'}).room;
+  for(const player of players.slice(1))send(player,'join',{code:room.code});
+  for(const player of players)send(player,'ready',{ready:true,loadout});
+  const matches=send(players[0],'poll').room.matches.map(match=>match.names.slice().sort().join(' / ')).sort();
+  assert.deepEqual(matches,['Low 1 / Low 2','Mid 1 / Mid 2']);
+});
