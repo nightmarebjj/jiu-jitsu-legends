@@ -5,9 +5,9 @@ import { readFileSync } from 'node:fs';
 const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 
 test('live submission panel shows tap count and technique-adjusted leverage',()=>{
-  assert.ok(html.includes("const attackEfficiency=.25+1.1*setup.quality"));
+  assert.ok(html.includes("const attackEfficiency=.7+.65*setup.quality"));
   
-  assert.ok(html.includes("const defenseEfficiency=1.7-.9*setup.quality"));
+  assert.ok(html.includes("const defenseEfficiency=1.3-.55*setup.quality"));
   assert.ok(html.includes("ours+' taps · '+oursEffective.toFixed(1)+' leverage'"));
   assert.ok(html.includes("theirs+' taps · '+theirsEffective.toFixed(1)+' leverage'"));
   assert.ok(html.includes("100*oursEffective/total"));
