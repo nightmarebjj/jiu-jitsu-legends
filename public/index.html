@@ -1394,7 +1394,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=event=>{let slot=((online||versus)&&me()?me().loadout:profile.loadout).indexOf(+b.dataset.quick);if(online){onlineAction('quick',{move:+b.dataset.quick,source:event.pointerType||onlineControlSource()});return}if(slot>=0)act(slot);else if(playing&&!ending&&!paused&&me()&&R.quick(state,me(),+b.dataset.quick)){burst(me());soundFX(me().anim)}});
 const network={
-  enabled:false,token:null,worldId:null,connection:null,requests:new Set(),view:null,timer:null,requestNumber:0,applied:0,busy:false,
+  enabled:false,token:null,worldId:null,connection:null,requests:new Set(),view:null,timer:null,requestNumber:0,applied:0,busy:false,gymSyncedFor:null,
   pending:[],roomOpen:false,enterNext:false,matchId:null,snapshotAt:0,screenSignature:'',
   resultSignature:'',error:'',connectionError:'',optionSignature:'',session:0,
   friendPresence:new Map(),friendNotice:null,inviteSeenAt:new Map(),requestSeenAt:new Map()
@@ -1518,7 +1518,7 @@ function disconnectWorldPresence(){
   Object.assign(network,{worldId:null,connection:null,token:null,requests:new Set(),timer:null,
     view:null,busy:false,roomOpen:false,pending:[],enterNext:false,matchId:null,screenSignature:'',lastServerSnapshotAt:null,
     resultSignature:'',optionSignature:'',error:'',connectionError:'',friendPresence:new Map(),
-    friendNotice:null,inviteSeenAt:new Map(),requestSeenAt:new Map()});
+    friendNotice:null,inviteSeenAt:new Map(),requestSeenAt:new Map(),gymSyncedFor:null});
   showInviteIndicators();
   if(worldId&&connection){
     // Let any already-sent request finish before closing its presence lease.
@@ -1856,7 +1856,19 @@ async function onlinePoll(session){
   try{
     if(!network.token)await registerWorldIdentity(session);
     if(!network.enabled||session!==network.session)return;
-    const connected=playing&&online&&!online.spectating&&!ending;
+    if(network.gymSyncedFor!==network.worldId){
+      const gymView=await networkRequest('gym-select',{name:profile.gym},true);
+      network.gymSyncedFor=network.worldId;
+      if(gymView?.me){profile.gymRep=gymView.me.gymRep||0;saveActiveGame();}
+    }
+    while(profile.gymPendingAwards?.length&&network.token&&network.enabled&&session===network.session){
+      const awardId=profile.gymPendingAwards[0];
+      const gymView=await networkRequest('gym-award',{awardId},true);
+      profile.gymPendingAwards.shift();
+      if(gymView?.me)profile.gymRep=gymView.me.gymRep||0;
+      saveActiveGame();
+    }
+    const connected=playing&&online&&!ending;
     if(connected){
       openMatchSocket(session);
       const channel=network.matchSocket;
@@ -2081,7 +2093,21 @@ function smoothNetworkPositions(dt){
     if(!state.winner)player.fx=Math.max(0,player.serverFx-elapsed);
   }
 }
+function renderLobbyLeaderboards(view){
+  const players=$('#lobbyLeaderboardPlayers'),gymRows=$('#lobbyLeaderboardGyms'),status=$('#lobbyGymStatus');
+  if(!players||!gymRows||!status)return;
+  if(!view){status.textContent='Connect online to load';return;}
+  const e=safeOnlineText;
+  players.innerHTML=(view.leaderboard||[]).length?(view.leaderboard||[]).map(row=>
+    '<li><span>#'+e(row.rank)+' · '+e(row.name)+'</span><b>'+e(row.rating)+' rating</b></li>').join(''):
+    '<li>No ranked players yet.</li>';
+  gymRows.innerHTML=(view.gymLeaderboard||[]).length?(view.gymLeaderboard||[]).map(row=>
+    '<li><span>#'+e(row.rank)+' · '+e(row.name)+'</span><b>'+e(row.reputation)+' rep</b></li>').join(''):
+    '<li>No gym reputation earned yet.</li>';
+  status.textContent=(view.me?.gym||profile.gym)+' · '+(view.me?.gymRep||0)+' shared reputation';
+}
 function applyNetworkView(view){
+  renderLobbyLeaderboards(view);
   const room=view.room;
   const match=room?.liveMatch;
   if(room?.phase==='waiting'){
