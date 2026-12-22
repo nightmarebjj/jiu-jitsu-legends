@@ -18,4 +18,6 @@ test('campaign AI values the new positional attacks and pressure passers favor K
     'the AI should recognize the new techniques as useful positional progress');
   assert.match(html,/if\(p\.style==='Pressure passer'&&m\.name==='Knee Slice'\)value\+=1\.5/,
     'pressure-passer opponents should favor the Knee Slice');
+  assert.match(html,/if\(m\.name==='Reguard'&&!top\)value\+=2\.5/,
+    'the AI should prioritize recovering guard when underneath');
 });
