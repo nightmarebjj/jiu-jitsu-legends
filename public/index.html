@@ -762,7 +762,7 @@ function dailyPage(){if(playing)leave();show('detail');let day=new Date().toLoca
 function achievementsPage(){
  if(playing)leave();
  const earned=evaluateAchievements(profile,level());
- if(earned.length)save();
+ if(earned.length){save();refresh();}
  show('detail');
  const unlocked=new Set(profile.achievements||[]);
  $('#detail').innerHTML=`<div class="panel"><h1>🏅 CAREER ACHIEVEMENTS</h1><p>${unlocked.size}/${careerAchievements.length} unlocked · Earn coins by reaching milestones.</p><div class="achievement-list">${careerAchievements.map(item=>{
