@@ -29,6 +29,10 @@ test('Render binds to PORT and preserves a corrupt save before accepting new pla
   const port=String(startup).match(/0\.0\.0\.0:(\d+)/)?.[1];
   assert.ok(Number(port)>0);
   const url='http://127.0.0.1:'+port+'/api/online';
+  const blocked=new WebSocket('ws://127.0.0.1:'+port+'/api/match-socket',{origin:'https://evil.example'});
+  const [rejected]=await once(blocked,'unexpected-response',{signal:AbortSignal.timeout(5000)});
+  assert.equal(rejected.statusCode,403);
+  blocked.terminate();
   async function send(action,fields,token){
     const headers={'content-type':'application/json'};
     if(token)headers.authorization='Bearer '+token;
