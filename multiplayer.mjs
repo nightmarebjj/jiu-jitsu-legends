@@ -651,7 +651,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     }
   }
   const storedActions=new Set(['host','join','find-quick','leave','options','ready','invite','invite-answer',
-    'friend-request','friend-answer','rematch']);
+    'friend-request','friend-answer','display-name','rematch']);
   function dispatch(token,data,{includeView=true}={}){
     const account=requirePlayer(token);
     const action=data?.action;
