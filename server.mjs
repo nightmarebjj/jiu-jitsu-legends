@@ -68,16 +68,41 @@ async function readBody(req){
 function limitRegistration(address){
   const time=Date.now();
   const current=rates.get(address);
-  if(!current||time-current.at>60_000){rates.set(address,{at:time,count:1});return;}
+  if(!current||time-current.at>60_000){
+    // Keep the per-IP limiter bounded even during bursts from many unique IPs.
+    if(!current&&rates.size>=10_000)rates.delete(rates.keys().next().value);
+    rates.set(address,{at:time,count:1});
+    return;
+  }
   if(++current.count>12)throw Object.assign(new Error('Try again in a minute.'),{status:429});
 }
-function streamMatch(res,token,connection){
+const streamCounts=new Map();
+let openStreams=0;
+const maxStreams=500;
+const maxStreamsPerAddress=8;
+function streamMatch(res,token,connection,address){
   const snapshot=()=>game.dispatch(token,{action:'poll',connection});
   const current=snapshot();
   if(current.room?.phase!=='playing'){
     json(res,409,{error:'Wait for the match to start.'});
     return;
   }
+  const count=streamCounts.get(address)||0;
+  if(openStreams>=maxStreams||count>=maxStreamsPerAddress){
+    json(res,503,{error:'Live match connections are full. Reconnect shortly.'});
+    return;
+  }
+  openStreams++;
+  streamCounts.set(address,count+1);
+  let released=false;
+  const release=()=>{
+    if(released)return;
+    released=true;
+    openStreams=Math.max(0,openStreams-1);
+    const remaining=(streamCounts.get(address)||1)-1;
+    if(remaining>0)streamCounts.set(address,remaining);
+    else streamCounts.delete(address);
+  };
   res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-cache, no-transform','x-accel-buffering':'no'});
   const write=view=>res.write('data: '+JSON.stringify({...view,serverSnapshotAt:Date.now()})+'\n\n');
   write(current);
@@ -87,7 +112,7 @@ function streamMatch(res,token,connection){
     write(view);
     if(view.room?.phase!=='playing')res.end();
   },50);
-  res.once('close',()=>clearInterval(updates));
+  res.once('close',()=>{clearInterval(updates);release();});
 }
 const server=createServer(async(req,res)=>{
   const enteredAt=performance.now();
@@ -109,7 +134,7 @@ const server=createServer(async(req,res)=>{
       json(res,201,game.register(body.name));
     }else{
       const token=req.headers.authorization?.replace(/^Bearer /,'');
-      if(body?.action==='stream')streamMatch(res,token,body.connection);
+      if(body?.action==='stream')streamMatch(res,token,body.connection,req.socket.remoteAddress||'unknown');
       else if(body?.action==='input'){
         const view=game.dispatch(token,body,{includeView:body.noSnapshot!==true});
         res.setHeader('server-timing','game;dur='+(performance.now()-enteredAt).toFixed(2));
