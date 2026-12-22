@@ -5,7 +5,7 @@ const inputs = new Set(['mixed','touch','keyboard']);
 const sources = {touch:'touch',pen:'touch',mouse:'keyboard',keyboard:'keyboard'};
 const maxPlayers = 32;
 const liveFor = 14_000;
-const forfeitAfter = 25_000;
+const forfeitAfter = 45_000;
 const roles = new Set(['quick','move','tap','direction']);
 const clamp = (value,min,max)=>Math.max(min,Math.min(max,value));
 const clean = (value,fallback)=>typeof value==='string'?value.trim().slice(0,24)||fallback:fallback;
