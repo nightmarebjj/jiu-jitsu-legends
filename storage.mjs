@@ -18,16 +18,15 @@ export function createPostgresStore({ connectionString = process.env.DATABASE_UR
   async function load() {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS public.jjl_game_state (
-        state_key text PRIMARY KEY,
-        state jsonb NOT NULL,
+        state_id smallint PRIMARY KEY CHECK (state_id = 1),
+        payload jsonb NOT NULL,
         updated_at timestamptz NOT NULL DEFAULT now()
       )
     `);
     const result = await pool.query(
-      'SELECT state FROM public.jjl_game_state WHERE state_key = $1',
-      ['main']
+      'SELECT payload FROM public.jjl_game_state WHERE state_id = 1'
     );
-    const state = result.rows[0]?.state;
+    const state = result.rows[0]?.payload;
     if (state == null) return emptyState();
     if (!state || typeof state !== 'object' ||
       !Array.isArray(state.accounts) || !Array.isArray(state.gyms) ||
@@ -41,11 +40,11 @@ export function createPostgresStore({ connectionString = process.env.DATABASE_UR
     const snapshot = JSON.stringify(state);
     writeQueue = writeQueue.then(async () => {
       await pool.query(
-        `INSERT INTO public.jjl_game_state (state_key, state, updated_at)
-         VALUES ($1, $2::jsonb, now())
-         ON CONFLICT (state_key) DO UPDATE
-         SET state = EXCLUDED.state, updated_at = now()`,
-        ['main', snapshot]
+        `INSERT INTO public.jjl_game_state (state_id, payload, updated_at)
+         VALUES (1, $1::jsonb, now())
+         ON CONFLICT (state_id) DO UPDATE
+         SET payload = EXCLUDED.payload, updated_at = now()`,
+        [snapshot]
       );
       lastWriteError = null;
     }).catch(error => {
