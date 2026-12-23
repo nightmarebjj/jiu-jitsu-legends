@@ -10,9 +10,9 @@ class FakePool {
   }
   async query(sql, params = []) {
     this.calls.push({ sql, params });
-    if (sql.includes('SELECT state')) return { rows: this.rows };
+    if (sql.includes('SELECT payload')) return { rows: this.rows };
     if (sql.includes('INSERT INTO')) {
-      this.rows = [{ state: JSON.parse(params[1]) }];
+      this.rows = [{ payload: JSON.parse(params[0]) }];
       return { rows: [] };
     }
     return { rows: [] };
@@ -32,7 +32,7 @@ test('Neon store initializes an empty game state without overwriting existing ro
 test('Neon store loads an existing saved state', async () => {
   const pool = new FakePool();
   const state = { accounts: [{ id: 'AB12' }], gyms: [{ name: 'Northern Tribe', reputation: 20 }], waitingRooms: [] };
-  pool.rows = [{ state }];
+  pool.rows = [{ payload: state }];
   const store = createPostgresStore({ connectionString: 'postgres://test', PoolClass: class { constructor() { return pool; } } });
   assert.deepEqual(await store.load(), state);
   assert.equal(pool.calls.some(call => call.sql.includes('INSERT INTO')), false);
@@ -46,14 +46,14 @@ test('Neon writes are serialized and flush waits for the latest snapshot', async
   store.save(first);
   store.save(second);
   await store.flush();
-  assert.deepEqual(pool.rows[0].state, second);
+  assert.deepEqual(pool.rows[0].payload, second);
   assert.equal(pool.calls.filter(call => call.sql.includes('INSERT INTO')).length, 2);
   await store.close();
 });
 
 test('Neon store refuses malformed persisted state', async () => {
   const pool = new FakePool();
-  pool.rows = [{ state: { accounts: 'not-an-array', gyms: [], waitingRooms: [] } }];
+  pool.rows = [{ payload: { accounts: 'not-an-array', gyms: [], waitingRooms: [] } }];
   const store = createPostgresStore({ connectionString: 'postgres://test', PoolClass: class { constructor() { return pool; } } });
   await assert.rejects(store.load(), /invalid Jiu-Jitsu Legends save/);
   await store.close();
