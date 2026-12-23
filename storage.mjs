@@ -7,7 +7,8 @@ export function createPostgresStore({ connectionString = process.env.DATABASE_UR
   if (!connectionString) throw new Error('DATABASE_URL is required for Neon storage.');
   const pool = new PoolClass({
     connectionString,
-    ssl: { rejectUnauthorized: false },
+    // Neon connection strings use sslmode=require; pg-connection-string
+    // currently maps that mode to full certificate and hostname verification.
     max: 5,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000
