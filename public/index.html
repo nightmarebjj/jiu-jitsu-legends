@@ -1409,7 +1409,7 @@ document.addEventListener('visibilitychange',()=>{
 document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=event=>{let slot=((online||versus)&&me()?me().loadout:profile.loadout).indexOf(+b.dataset.quick);if(online){onlineAction('quick',{move:+b.dataset.quick,source:event.pointerType||onlineControlSource()});return}if(slot>=0)act(slot);else if(playing&&!ending&&!paused&&me()&&R.quick(state,me(),+b.dataset.quick)){burst(me());soundFX(me().anim)}});
 const network={
   enabled:false,token:null,worldId:null,connection:null,requests:new Set(),view:null,timer:null,requestNumber:0,applied:0,busy:false,gymSyncedFor:null,
-  pending:[],roomOpen:false,enterNext:false,matchId:null,snapshotAt:0,screenSignature:'',
+  pending:[],socketTapCommands:new Map(),retryCommands:[],roomOpen:false,enterNext:false,matchId:null,snapshotAt:0,screenSignature:'',
   resultSignature:'',error:'',connectionError:'',optionSignature:'',session:0,
   friendPresence:new Map(),friendNotice:null,inviteSeenAt:new Map(),requestSeenAt:new Map()
 };
@@ -1719,6 +1719,12 @@ function closeMatchSocket(){
   network.matchSocket=null;
   if(!channel)return;
   clearTimeout(channel.deadline);
+  if(playing&&online&&!ending){
+    for(const command of network.socketTapCommands.values()){
+      if(!network.retryCommands.some(item=>item.commandId===command.commandId))network.retryCommands.push(command);
+    }
+  }
+  network.socketTapCommands.clear();
   channel.socket.close();
 }
 function openMatchSocket(session){
@@ -1742,6 +1748,10 @@ function openMatchSocket(session){
   socket.addEventListener('message',event=>{
     if(network.matchSocket!==channel||session!==network.session)return;
     const data=JSON.parse(event.data);
+    if(data?.type==='input-ack'){
+      network.socketTapCommands.delete(data.commandId);
+      return;
+    }
     channel.ready=true;
     clearTimeout(channel.deadline);
     channel.lastMessageAt=performance.now();
@@ -1806,10 +1816,18 @@ function sendLiveCommands(){
         network.retryCommand=null;
         retry=null;
       }
+      while(network.retryCommands.length&&socketOpen()){
+        const command=network.retryCommands[0];
+        channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,...command}));
+        network.socketTapCommands.set(command.commandId,command);
+        network.retryCommands.shift();
+      }
       while(network.pending.length&&socketOpen()){
         const batch=newBatch(24);
         try{
           channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,...batch}));
+          const taps=batch.entries.filter(entry=>entry.kind==='tap');
+          if(taps.length)network.socketTapCommands.set(batch.commandId,{commandId:batch.commandId,entries:taps});
         }catch(error){
           // A socket can close between the readiness check and send(). Restore the
           // unsent batch so it can use the same HTTP fallback as a stale socket.
@@ -1823,12 +1841,15 @@ function sendLiveCommands(){
       if(retry)network.retryCommand=retry;
     }
   }
-  if(network.liveCommandRequest||(!retry&&!network.pending.length))return;
+  if(network.liveCommandRequest||(!retry&&!network.retryCommands.length&&!network.pending.length))return;
   network.retryCommand=null;
-  const batch=retry||newBatch(64);
+  const queuedRetry=network.retryCommands[0]||null;
+  const batch=queuedRetry||retry||newBatch(64);
   const request=networkRequest('input',{matchId:online.matchId,commandId:batch.commandId,entries:batch.entries,noSnapshot:true},true,AbortSignal.timeout(2500));
   network.liveCommandRequest=request;
-  void request.catch(error=>{
+  void request.then(()=>{
+    if(queuedRetry&&network.retryCommands[0]===queuedRetry)network.retryCommands.shift();
+  }).catch(error=>{
     // Resend taps under the same id: the server ignores a batch it already counted.
     const taps=batch.entries.filter(entry=>entry.kind==='tap');
     if(!retry&&taps.length&&network.liveCommandRequest===request)network.retryCommand={commandId:batch.commandId,entries:taps,until:performance.now()+1500};
