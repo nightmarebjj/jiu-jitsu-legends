@@ -248,6 +248,9 @@ matchSockets.on('connection',client=>{
         const entries=Array.isArray(data.entries)?data.entries.slice(0,24):[data.direction];
         game.dispatch(token,{action:'input',connection,matchId:data.matchId,commandId:data.commandId,
           directionSequence:data.directionSequence,entries},{includeView:false});
+        if(typeof data.commandId==='string'&&data.commandId.length<=64&&client.readyState===WebSocket.OPEN){
+          client.send(JSON.stringify({type:'input-ack',commandId:data.commandId}));
+        }
       }else throw Error('Unsupported message');
     }catch{
       client.close(1008,'Match unavailable');
