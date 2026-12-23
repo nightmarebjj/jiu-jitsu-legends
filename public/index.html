@@ -670,6 +670,10 @@ function botMovePriority(s,p,m){
   const quality=submissionQuality(s,p,m);
   const energy=clamp((p.energy||0)/Math.max(1,p.max||100),0,1);
   const rivalEnergy=clamp((q?.energy||0)/Math.max(1,q?.max||100),0,1);
+  // Remember the rival's recent attacks. Repeated takedowns should make a smart
+  // opponent more likely to prepare a sprawl instead of choosing a random move.
+  const recentRivalAttacks=(s.contestHistory||[]).filter(entry=>entry.attacker===q?.id).slice(-6);
+  const repeatedTakedowns=recentRivalAttacks.filter(entry=>entry.kind==='throw').length;
   let value=0;
   if(m.kind==='sub'){
     // Prefer submissions that are actually available from a strong grappling position.
@@ -704,6 +708,9 @@ function botMovePriority(s,p,m){
     const rivalHasTakedown=q?.loadout?.some(id=>moves[id]?.kind==='throw');
     if(m.name==='Sprawl'&&s.position==='standing'&&distance<120&&rivalHasTakedown){
       value+=q?.style==='Wrestler'?3.2:2;
+    }
+    if(m.name==='Sprawl'&&s.position==='standing'&&distance<120&&repeatedTakedowns>=2){
+      value+=Math.min(3,(repeatedTakedowns-1)*1.15);
     }
   }else if(m.kind==='dodge'){
     value=1.2;
