@@ -1715,6 +1715,8 @@ async function openMatchStream(session){
   }
 }
 function closeMatchSocket(){
+  network.socketTapCommands ||= new Map();
+  network.retryCommands ||= [];
   const channel=network.matchSocket;
   network.matchSocket=null;
   if(!channel)return;
@@ -1799,6 +1801,8 @@ function requestLiveSnapshot(now){
   });
 }
 function sendLiveCommands(){
+  network.retryCommands ||= [];
+  network.socketTapCommands ||= new Map();
   const channel=network.matchSocket;
   const socketOpen=()=>channel?.ready&&channel.socket.readyState===WebSocket.OPEN&&channel.socket.bufferedAmount<4096&&
     performance.now()-(channel.lastMessageAt??-Infinity)<=200;
