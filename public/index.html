@@ -444,6 +444,13 @@ const contestDuration={throw:2,position:2.5,escape:2.5,sub:3.5};
 const calibratedBotTapLimit=10;
 function contestSetup(state,player,opponent,move){
   const top=state.top===player.id;
+  // Consecutive successful attacks create a brief combo window. A failed attempt
+  // or an opponent's action breaks the chain; only the last two exchanges count.
+  let combo=0;
+  for(const entry of (state.contestHistory||[]).slice(-2).reverse()){
+    if(entry.attacker!==player.id||!entry.attackWon||state.time-(entry.resolvedAt??-Infinity)>8)break;
+    combo++;
+  }
   const position=state.position;
   let quality=.72;
   if(move.kind==='sub'){
@@ -472,8 +479,9 @@ function contestSetup(state,player,opponent,move){
   }else if(move.kind==='position'){
     quality=top?.82:.58;
   }
+  quality=clamp(quality+combo*.035,.4,.98);
   return {
-    quality,
+    quality,combo,
     position:position==='standing'?'Standing':(top?'Top ':'Bottom ')+position
   };
 }
@@ -519,7 +527,8 @@ function actMove(s,p,m){
     attackTaps:0,defenseTaps:0
   };
   // Every timed contest uses the same positional setup advantage, in every mode.
-  s.contest.attackBonus=setup.quality>=.85?1:0;
+  s.contest.attackBonus=(setup.quality>=.85?1:0)+setup.combo*.75;
+  if(setup.combo)s.events.push({text:'COMBO x'+(setup.combo+1)+' · FOLLOW-UP MOMENTUM'});
   s.contest.defenseBonus=setup.quality<.65?1:0;
   // Sprawl checks takedowns; a timed dodge can disrupt an incoming attack.
   const guarded=q.guard>0&&(q.guardMove==='Dodge'||(q.guardMove==='Sprawl'&&m.kind==='throw'&&m.name!=='Guard Pull'));
