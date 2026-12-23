@@ -60,7 +60,13 @@ test('Render binds to PORT and preserves a corrupt save before accepting new pla
     t.after(()=>socket.terminate());
     await once(socket,'open',timeout);
     socket.send(JSON.stringify({action:'auth',token:player.token,connection:source+'-test'}));
-    const next=async()=>(JSON.parse((await once(socket,'message',timeout))[0])).room;
+    const next=async()=>{
+      while(true){
+        const data=JSON.parse((await once(socket,'message',timeout))[0]);
+        if(data.type==='input-ack')continue;
+        return data.room;
+      }
+    };
     const active=await next();
     assert.equal(active.phase,'playing');
     return {socket,next,matchId:active.liveMatch.id,source,sequence:0};
