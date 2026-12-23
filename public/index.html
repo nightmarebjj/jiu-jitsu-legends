@@ -247,6 +247,72 @@ body.match-active.device-mobile #match.second-touch-active #secondPlayerTouch{di
   body.device-mobile #match #moveDock #quick button{min-height:44px;min-width:0;padding:3px;font-size:9px}
   body.device-mobile #match #moveDock #combatSlots button{max-width:48px;min-height:44px}
 }
+
+/* Responsive touch dock: keep every technique and quick action the same usable size. */
+@media(max-width:850px){
+  body.match-active #match{grid-template-rows:auto auto minmax(0,1fr) auto}
+  #moveDock{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-rows:56px auto auto;
+    grid-template-areas:none;
+    align-items:stretch;
+    gap:5px;
+    padding:5px 7px max(8px,env(safe-area-inset-bottom));
+  }
+  #moveDock #joy{
+    grid-column:1/-1;
+    grid-row:1;
+    width:54px;
+    height:54px;
+    min-width:54px;
+    justify-self:center;
+    align-self:center;
+  }
+  #moveDock #combatSlots,
+  #moveDock #quick{display:contents}
+  #moveDock #combatSlots button,
+  #moveDock #quick button{
+    order:1;
+    grid-column:auto;
+    width:100%;
+    min-width:0;
+    min-height:48px;
+    height:auto;
+    aspect-ratio:auto;
+    border-radius:8px;
+    padding:4px 2px;
+    font-size:clamp(9px,2.6vw,12px);
+    line-height:1.1;
+    overflow-wrap:anywhere;
+    white-space:normal;
+    touch-action:manipulation;
+  }
+  #moveDock #combatSlots button .moveIcon{
+    width:23px;height:23px;line-height:21px;
+    font-size:13px;margin:0 auto 2px;
+  }
+  #moveDock #quick button{order:2}
+  #moveDock #quick button:nth-child(1){grid-column:2}
+  #moveDock #quick button:nth-child(2){grid-column:3}
+  #moveDock #quick button:nth-child(3){grid-column:4}
+}
+@media(max-width:380px){
+  #moveDock{gap:4px;padding-left:5px;padding-right:5px}
+  #moveDock #combatSlots button,
+  #moveDock #quick button{font-size:9px;padding:3px 1px;min-height:46px}
+  #moveDock #combatSlots button .moveIcon{width:20px;height:20px;line-height:18px}
+  #topMoves{gap:3px;padding:3px 5px}
+  #topMoves button{font-size:9px;min-height:44px}
+}
+@media(max-height:500px) and (orientation:landscape) and (max-width:850px){
+  #moveDock{grid-template-rows:42px auto auto;gap:3px;padding:3px 5px}
+  #moveDock #joy{width:40px;height:40px;min-width:40px}
+  #moveDock #combatSlots button,
+  #moveDock #quick button{min-height:40px;padding:2px 1px}
+  #moveDock #combatSlots button .moveIcon{display:none}
+  #matchToolbar{padding:2px 5px}
+}
 </style><style>
 #combatSlots button.readyMove,#topMoves button.readyMove{border-color:#62e6ac!important;box-shadow:inset 0 -3px 0 #249e76,0 0 10px #2aeab42b!important}#combatSlots button.unavailable,#topMoves button.unavailable{opacity:.46!important;filter:saturate(.5)}#combatSlots button.defenseReady,#topMoves button.defenseReady{border-color:#ffdc79!important;animation:jjPulse .5s alternate infinite}@keyframes jjPulse{to{box-shadow:0 0 18px #f8ce65!important}}@media(prefers-reduced-motion:reduce){#combatSlots button.defenseReady,#topMoves button.defenseReady{animation:none}} 
 </style><style>.teachPanel{max-width:850px!important;text-align:center}.teachRow{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.teachButton{min-width:65px;min-height:48px;font-size:12px;border-radius:3px}.teachButton small{display:block;font-size:10px}.teachActive{outline:3px solid #ffd760!important;background:#80601e!important;box-shadow:0 0 14px #ffd760!important}.teachMat{margin:10px 0;border:2px solid #8cb7ed;border-radius:8px;overflow:hidden}.teachMat svg{display:block;max-height:290px}.teachDock{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}.teachQuick{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.teachJoy button{border-radius:50%;min-height:76px;min-width:76px}#teachFeedback{color:#ffe195;font-weight:bold}</style><style id="championshipPolish">:root{--jj-gold:#f4cd80}body{background:#080e19}header{background:#0b1422;border-bottom:1px solid #31465d}.panel{background:linear-gradient(145deg,#17273bfa,#0a1424fa);border-color:#3c5067;box-shadow:0 12px 28px #0005}.gold{background:linear-gradient(180deg,#ffe4a2,#d6a249)!important;color:#17202b!important;text-shadow:none!important}button:focus-visible{outline:3px solid #f4cd80;outline-offset:2px}#pauseShade{position:absolute;inset:0;z-index:80;display:grid;place-items:center;background:#050b17d9;backdrop-filter:blur(6px)}#pauseShade[hidden]{display:none}#pauseShade>div{text-align:center;padding:32px;background:#132439;border:1px solid #56728d;border-radius:16px;box-shadow:0 20px 80px #0008}#pauseShade h1{color:#f4cd80}#pauseShade small{letter-spacing:.16em}#pauseShade button{padding:14px 28px}#combatSlots button.readyMove,#topMoves button.readyMove{box-shadow:inset 0 0 0 2px #67dcb5,0 0 12px #45d9a333}#combatSlots button.unavailable,#topMoves button.unavailable{opacity:.52}#clock{font-variant-numeric:tabular-nums}#hud .meter.green i{background:linear-gradient(90deg,#d9a644,#ffe4a2)}#hud .meter.blue i{background:linear-gradient(90deg,#2d82b4,#74e9f4)}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style><style>
