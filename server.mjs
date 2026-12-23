@@ -5,6 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createContext, runInContext } from 'node:vm';
 import { createMultiplayer } from './multiplayer.mjs';
+import { createPostgresStore } from './storage.mjs';
 
 const directory=dirname(fileURLToPath(import.meta.url));
 const page=readFileSync(resolve(directory,'public/index.html'),'utf8');
@@ -14,12 +15,14 @@ const context=createContext({});
 runInContext(engine,context);
 const dataFile=resolve(process.env.JJL_DATA||resolve(directory,'data','players.json'));
 const persistent=process.env.JJL_EPHEMERAL!=='1';
+const database=process.env.DATABASE_URL?createPostgresStore({connectionString:process.env.DATABASE_URL}):null;
 let players=[];
-if(persistent){
+if(database){
+  players=await database.load();
+  console.log('Loaded Jiu-Jitsu Legends state from Neon PostgreSQL.');
+}else if(persistent){
   mkdirSync(dirname(dataFile),{recursive:true});
   if(process.env.JJL_RESET_PROGRESS==='1'){
-    // Preserve a local pre-reset copy when the current runtime has a save file.
-    // Render's ephemeral filesystem may not carry this file into a new deploy.
     try{
       const backup=dataFile+'.pre-reset-'+Date.now()+'.json';
       copyFileSync(dataFile,backup);
@@ -60,7 +63,7 @@ if(persistent){
     }
   }
 }
-const game=createMultiplayer(context.Roll,{initial:players,store:persistent?(data)=>{
+const game=createMultiplayer(context.Roll,{initial:players,store:database?(data)=>database.save(data):persistent?(data)=>{
   writeFileSync(dataFile+'.tmp',JSON.stringify(data),{mode:0o600});
   renameSync(dataFile+'.tmp',dataFile);
 }:null});
@@ -259,4 +262,11 @@ const timer=setInterval(()=>{
 },25);
 const cleanup=setInterval(()=>{const time=Date.now();for(const [key,value] of rates)if(time-value.at>60_000)rates.delete(key);},60_000);
 server.on('close',()=>{clearInterval(timer);clearInterval(cleanup);});
+async function shutdown(){
+  server.close();
+  try{await database?.flush();}catch(error){console.error('Final Neon save failed:',error);}
+  try{await database?.close();}catch(error){console.error('Neon connection close failed:',error);}
+}
+process.once('SIGTERM',shutdown);
+process.once('SIGINT',shutdown);
 server.listen(port,host,()=>console.log('Jiu-Jitsu Legends online at http://'+host+':'+server.address().port));
