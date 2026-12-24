@@ -1053,7 +1053,8 @@ function gymWalk(startAt=null){
   {name:'Championship Board',description:'Check your career, rivals, and championship progress.',x:12,z:-10,action:'VIEW CAREER & RIVALS',run:()=>campaign()},
   {name:'Fighter Studio',description:'Customize your fighter and appearance.',x:12,z:5,action:'CUSTOMIZE FIGHTER',run:()=>page('fighters')},
   {name:'Coach Corner',description:'Get coaching and learn the fundamentals.',x:-9,z:11,action:'START GUIDED TRAINING',run:()=>startLocal(true,'fundamentals')},
-  {name:'Strength Area',description:'Build your conditioning and ground-game skills.',x:-9,z:-10,action:'START TRAINING',run:()=>startLocal(true,'ground')}
+  {name:'Strength Area',description:'Build your conditioning and ground-game skills.',x:-9,z:-10,action:'START TRAINING',run:()=>startLocal(true,'ground')},
+  {name:'Neighborhood Exit',description:'Leave the academy and explore the outdoor neighborhood.',x:0,z:16,action:'EXIT TO NEIGHBORHOOD',run:()=>gymWalk({x:0,z:19,yaw:Math.PI})}
  ];
  const obstacles=[{x:-15,z:9,w:5,d:1.4},{x:10.5,z:10,w:7,d:1.5},{x:10,z:13,w:6,d:1.2},{x:16,z:5,w:3,d:2},{x:15,z:-12,w:5,d:.8},{x:-12,z:-10,w:3,d:1}];
  const houses=[
