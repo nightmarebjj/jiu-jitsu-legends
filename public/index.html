@@ -1012,7 +1012,7 @@ function gymWalk(){
  function poly(points,color){ctx.beginPath();points.forEach((v,i)=>{const p=project(...v);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.closePath();ctx.fillStyle=color;ctx.fill();}
  function box(x,y,z,w,h,dep,col){const p=[[x-w/2,y,z-dep/2],[x+w/2,y,z-dep/2],[x+w/2,y,z+dep/2],[x-w/2,y,z+dep/2]],t=p.map(v=>[v[0],v[1]+h,v[2]]);poly([p[0],p[1],t[1],t[0]],col[0]);poly([p[1],p[2],t[2],t[1]],col[1]);poly([p[2],p[3],t[3],t[2]],col[2]);poly(t,col[3]);}
  function label(txt,x,y,z,color='#fff'){const p=project(x,y,z);ctx.textAlign='center';ctx.font='900 '+Math.max(10,p.scale*.23)+'px system-ui';ctx.fillStyle='#081321';ctx.fillText(txt,p.x+2,p.y+2);ctx.fillStyle=color;ctx.fillText(txt,p.x,p.y);}
- function avatar(x,z,color,name,phase,me){const bob=Math.sin(phase)*.04;box(x,.1+bob,z,.64,.76,.42,['#26394d','#1d2c40','#30465c',color]);box(x-.43,.34,z,.17,.58,.18,[color,color,color,color]);box(x+.43,.34,z,.17,.58,.18,[color,color,color,color]);box(x-.18,-.02,z,.2,.43,.22,['#17243a','#17243a','#101b2c','#17243a']);box(x+.18,-.02,z,.2,.43,.22,['#17243a','#17243a','#101b2c','#17243a']);const p=project(x,1.05+bob,z);ctx.beginPath();ctx.arc(p.x,p.y,p.scale*.22,0,Math.PI*2);ctx.fillStyle=skin;ctx.fill();label(name,x,1.55,z,me?'#ffe58a':'#d9edff');}
+ function avatar(x,z,color,name,phase,me,skinTone=skin,hairStyle=0){const bob=Math.sin(phase)*.04;box(x,.1+bob,z,.64,.76,.42,['#26394d','#1d2c40','#30465c',color]);box(x-.43,.34,z,.17,.58,.18,[color,color,color,color]);box(x+.43,.34,z,.17,.58,.18,[color,color,color,color]);box(x-.18,-.02,z,.2,.43,.22,['#17243a','#17243a','#101b2c','#17243a']);box(x+.18,-.02,z,.2,.43,.22,['#17243a','#17243a','#101b2c','#17243a']);const p=project(x,1.05+bob,z);ctx.beginPath();ctx.arc(p.x,p.y,p.scale*.22,0,Math.PI*2);ctx.fillStyle=skinTone;ctx.fill();if(hairStyle!==3)box(x,1.16+bob,z,.38,hairStyle===2?.16:.1,.34,['#34251f','#241a18','#453027','#513a2d']);label(name,x,1.55,z,me?'#ffe58a':'#d9edff');}
  function draw(){
   const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#152c4b');sky.addColorStop(.5,'#688394');sky.addColorStop(1,'#172432');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
   poly([[-22,0,-22],[22,0,-22],[22,0,22],[-22,0,22]],'#263746');
@@ -1030,8 +1030,8 @@ function gymWalk(){
   box(-12,0,9,3,1.3,2,['#6b4d36','#4d3526','#8b6848','#b78c5f']);label('COACH',-12,1.7,9,'#ffe1b1');
   label('MAIN MAT',-7,.35,-9);label('OPEN MAT',3,.35,-9);
   for(let x=-18;x<=18;x+=6)box(x,0,-18,.35,5,.35,['#344a5d','#24384b','#496175','#657e91']);
-  avatar(player.x,player.z,gi,profile.name||'YOU',player.walk,true);
-  for(const remote of remotePlayers)avatar(remote.x,remote.z,remote.color||'#dce6ee',remote.name,performance.now()/600,false);
+  avatar(player.x,player.z,gi,profile.name||'YOU',player.walk,true,skin,validChoice(profile.hairChoice,4));
+  for(const remote of remotePlayers)avatar(remote.x,remote.z,remote.color||'#dce6ee',remote.name,performance.now()/600,false,remote.skin||'#b77b54',remote.hair||0);
   for(const s of stations){const p=project(s.x,.4,s.z);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(5,p.scale*.3),0,Math.PI*2);ctx.strokeStyle='#ffd66b99';ctx.lineWidth=3;ctx.stroke();}
   const nearest=stations.map(s=>({...s,distance:Math.hypot(player.x-s.x,player.z-s.z)})).sort((a,b)=>a.distance-b.distance)[0];near=nearest&&nearest.distance<2.7?stations.find(s=>s.name===nearest.name):null;
   const b=$('#gymInteract');if(near){$('#gymPrompt').textContent='NEARBY: '+near.name+' · PRESS E OR INTERACT';b.disabled=false;b.textContent=near.action;}else{$('#gymPrompt').textContent='WASD / arrows to move · drag to look · approach a station to interact';b.disabled=true;b.textContent='NO STATION NEARBY';}
@@ -1045,9 +1045,9 @@ function gymWalk(){
    remotePlayers=[];return;
   }
   try{
-   const view=await networkRequest('gym-position',{x:player.x,z:player.z,yaw:player.yaw,color:gi},true);
+   const view=await networkRequest('gym-position',{x:player.x,z:player.z,yaw:player.yaw,color:gi,skin,hair:validChoice(profile.hairChoice,4)},true);
    if(!active||!view?.room)return;
-   remotePlayers=(view.room.gymPlayers||[]).map(p=>({x:p.x,z:p.z,color:p.color,name:p.name}));
+   remotePlayers=(view.room.gymPlayers||[]).map(p=>({x:p.x,z:p.z,color:p.color,skin:p.skin,hair:p.hair,name:p.name}));
    $('#gymPresence').textContent='ROOM '+view.room.code+' · '+view.room.players.length+' FIGHTERS';
   }catch(error){$('#gymPresence').textContent='RECONNECTING TO ONLINE ROOM';}
  }
