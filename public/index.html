@@ -1349,7 +1349,15 @@ function gymWalk(startAt=null){
   label('JJ LEGENDS ACADEMY',0,9,3,'#fff0ad');
   // A proper town center, playground and picnic area.
   // JiuJitsu Village town square and its community academy market.
-  box(0,.05,47,24,.12,13,['#b7a88b','#9c8d72','#c8b99b','#d6c6a8']);box(0,.2,47,9,1.5,5,['#a45d43','#774331','#bd7854','#d39168']);box(0,1.75,47,10,.45,5,['#78523a','#62402e','#946344','#b27b50']);label('JIUJITSU VILLAGE MARKET',0,3,47,'#fff0bc');
+  box(0,.05,47,24,.12,13,['#b7a88b','#9c8d72','#c8b99b','#d6c6a8']);box(0,.2,47,9,1.5,5,['#a45d43','#774331','#bd7854','#d39168']);box(0,1.75,47,10,.45,5,['#78523a','#62402e','#946344','#b27b50']);
+  // Market shopfront glass, entrance and a striped canvas awning.
+  box(-1.55,.95,44.38,4.25,.92,.12,['#9dc7cb','#456d76','#b7d9d8','#d9efea']);
+  box(-1.55,.95,44.27,4.5,1.12,.1,['#f1dfc1','#a58a68','#fff0d6','#fff7e7']);
+  box(3.05,.85,44.3,1.45,1.7,.15,['#24495e','#163548','#4c7788','#89b8c4']);
+  box(3.72,.85,44.18,.08,.2,.08,['#d9b76a','#a07c3d','#f0d38c','#fff0b5']);
+  box(0,2.28,44.18,10.1,.18,1.05,['#e4c68e','#9c774a','#f0d8a7','#f7e7c4']);
+  for(let stripe=0;stripe<10;stripe++)box(-4.5+stripe,2.3,44.05,.48,.2,1.08,[stripe%2?'#b34e42':'#f1e6ce',stripe%2?'#7d342f':'#c9bda7',stripe%2?'#d56b58':'#fff6e4',stripe%2?'#e88a6d':'#fff']);
+  label('JIUJITSU VILLAGE MARKET',0,3,47,'#fff0bc');
   box(0,.15,20,13,.22,.65,['#65472f','#4d3526','#79583a','#9b7650']);box(0,2.25,20,12,.2,.35,['#65472f','#4d3526','#79583a','#9b7650']);box(-5.8,1.2,20,.25,2.2,.3,['#65472f','#4d3526','#79583a','#9b7650']);box(5.8,1.2,20,.25,2.2,.3,['#65472f','#4d3526','#79583a','#9b7650']);label('WELCOME TO JIUJITSU VILLAGE',0,2.65,19.7,'#fff0bc');label('EVERYONE TRAINS · EVERYONE BELONGS',0,1.75,19.7,'#fff');
   box(-34,.04,91,42,.12,36,['#477b4e','#3f7048','#598b51','#6c9c5c']);box(-34,.1,91,18,.16,11,['#4a9ab0','#317b98','#63b6c2','#83c9d0']);box(-22,.2,78,3,.45,1.2,['#795b3b','#5c432e','#94704a','#b18a5a']);box(-22,.2,96,3,.45,1.2,['#795b3b','#5c432e','#94704a','#b18a5a']);
   box(-48,.15,85,3,.3,3,['#c84b43','#8c302e','#e16b5c','#f19a78']);box(-48,.9,85,.25,1.4,.25,['#d8d3c1','#aaa18b','#eee8d9','#f5eee0']);box(-52,.08,85,1,.16,1,['#e1c36b','#b89540','#f0d78b','#f8e5ad']);box(-54,.08,85,1,.16,1,['#e1c36b','#b89540','#f0d78b','#f8e5ad']);label('PLAYGROUND',-49,3,81,'#fff2b4');
