@@ -721,7 +721,9 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       case 'gym-position':{
         if(![data.x,data.z,data.yaw].every(Number.isFinite))throw problem('Invalid gym position.');
         account.gymPosition={x:clamp(data.x,-18,18),z:clamp(data.z,-17,17),yaw:((data.yaw%6.28318530718)+6.28318530718)%6.28318530718,
-          color:/^#[0-9a-f]{6}$/i.test(data.color||'')?data.color:'#e8e8e8',updatedAt:now()};
+          color:/^#[0-9a-f]{6}$/i.test(data.color||'')?data.color:'#e8e8e8',
+          skin:/^#[0-9a-f]{6}$/i.test(data.skin||'')?data.skin:'#b77b54',
+          hair:Number.isInteger(data.hair)?clamp(data.hair,0,3):0,updatedAt:now()};
         break;
       }
       case 'gym-select':{
