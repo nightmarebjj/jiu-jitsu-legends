@@ -4049,6 +4049,15 @@ window.jjThreeReady=(async()=>{
     for(const side of [-1,1]){const seam=new THREE.Mesh(new THREE.BoxGeometry(.018,.43,.02),windowTrim);seam.position.set(side*1.057,.68,-.08);g.add(seam);const arch=new THREE.Mesh(new THREE.TorusGeometry(.43,.045,6,20,Math.PI),rubber);arch.rotation.z=Math.PI;arch.position.set(side*1.065,.39,-1.3);g.add(arch);const arch2=arch.clone();arch2.position.z=1.3;g.add(arch2);}
     addContactShadow(g,3.8,5.4,.025);
     const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.12,.18,.16),chrome);bumper.position.set(0,.36,-2.08);g.add(bumper);const rearBumper=new THREE.Mesh(new THREE.BoxGeometry(2.12,.16,.14),chrome);rearBumper.position.set(0,.36,2.08);g.add(rearBumper);for(const sx of [-1,1]){const tail=new THREE.Mesh(new THREE.BoxGeometry(.34,.2,.07),new THREE.MeshStandardMaterial({color:0xc8322c,emissive:0x5a0906,roughness:.4}));tail.position.set(sx*.72,.68,2.08);g.add(tail);}
+   // Rear hatch, registration plate, reverse lamps and exhaust finish the back of each vehicle.
+   const rearTrim=new THREE.Mesh(new THREE.BoxGeometry(1.28,.035,.035),chrome);rearTrim.position.set(0,.88,2.075);g.add(rearTrim);
+   const rearPlate=new THREE.Mesh(new THREE.BoxGeometry(.62,.19,.035),new THREE.MeshStandardMaterial({color:0xf0eee2,metalness:.12,roughness:.55}));rearPlate.position.set(0,.53,2.105);g.add(rearPlate);
+   const plateInset=new THREE.Mesh(new THREE.BoxGeometry(.48,.025,.012),new THREE.MeshStandardMaterial({color:0x253b4b,roughness:.7}));plateInset.position.set(0,.53,2.13);g.add(plateInset);
+   for(const side of [-1,1]){
+    const reverse=new THREE.Mesh(new THREE.BoxGeometry(.12,.09,.035),new THREE.MeshStandardMaterial({color:0xf5f0d8,emissive:0x827b59,emissiveIntensity:.12}));reverse.position.set(side*.49,.64,2.12);g.add(reverse);
+    const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.16,10),chrome);exhaust.rotation.x=Math.PI/2;exhaust.position.set(side*.68,.28,2.13);g.add(exhaust);
+   }
+   const trunkSeam=new THREE.Mesh(new THREE.BoxGeometry(1.82,.018,.018),windowTrim);trunkSeam.position.set(0,.96,2.055);g.add(trunkSeam);
    g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false;o.renderOrder=3;}});g.frustumCulled=false;g.userData.isVehicle=true;scene.add(g);cars.push(g);}
   const player=new THREE.Group();const gi=new THREE.MeshStandardMaterial({color:0xecebe5,roughness:.95}),skin=new THREE.MeshStandardMaterial({color:0x986b52}),hair=new THREE.MeshStandardMaterial({color:0x30221e}),belt=new THREE.MeshStandardMaterial({color:0x28211d});
   // Living village: procedural residents and cars are synchronized to game simulation coordinates.
