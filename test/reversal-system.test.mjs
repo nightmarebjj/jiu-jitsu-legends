@@ -44,3 +44,16 @@ test('reversal bonus cannot be used after expiry or against another opponent',()
     assert.equal(state.contest.attackBonus,0);
   }
 });
+
+test('AI prioritizes a counter attack during its reversal window',()=>{
+  const bot=R.fighter('bot','Atlas',400,250,10,true);
+  const player=R.fighter('player','Player',450,250,10,false);
+  const state=R.create(bot,player,{mode:'quick',duration:90});
+  state.time=10;
+  const takedown=R.moves.find(item=>item.name==='Double Leg');
+  const baseline=R.botMovePriority(state,bot,takedown);
+  bot.counterUntil=15;
+  bot.counterAgainst=player.id;
+  const ready=R.botMovePriority(state,bot,takedown);
+  assert.equal(ready-baseline,2.8);
+});
