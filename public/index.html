@@ -1212,7 +1212,10 @@ function gymWalk(startAt=null){
  }
  function drawCar(c){const x=c.x,z=c.z,a=c.yaw;box(x,.35,z,2.15,.62,4.1,[c.color,'#26323b','#34424b',c.color],a);box(x,.82,z-.15,1.72,.72,2.05,['#253e50','#1b2e3d','#36566a','#52778a'],a);box(x,1.02,z-1.15,1.35,.3,.1,['#8ac5d6','#426a7b','#9ad9e5','#b9e8ed'],a);box(x,1.02,z+.85,1.35,.3,.1,['#8ac5d6','#426a7b','#9ad9e5','#b9e8ed'],a);for(const side of [-1,1])for(const end of [-1,1]){const wx=x+Math.cos(a)*side*1.05+Math.sin(a)*end*1.25,wz=z+Math.sin(a)*side*1.05-Math.cos(a)*end*1.25;box(wx,.28,wz,.22,.55,.65,['#101820','#080d12','#17212a','#222b31'],a);}box(x,.38,z-2.08,1.4,.18,.12,['#fff2bb','#fff2bb','#fff2bb','#fff2bb'],a);label(c.name,x,1.8,z,'#fff5c4');}
  function drawOutdoor(){
-  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#438fc8');sky.addColorStop(.32,'#83b9dc');sky.addColorStop(.53,'#c6dfeb');sky.addColorStop(.69,'#dce8dc');sky.addColorStop(1,'#789e68');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#438fc8');sky.addColorStop(.32,'#83b9dc');sky.addColorStop(.53,'#c6dfeb');sky.addColorStop(.69,'#dce8dc');sky.addColorStop(.78,'#91b879');sky.addColorStop(1,'#5e914f');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  // Light clouds and a textured foreground keep the view from ending in a blank gradient.
+  ctx.save();ctx.globalAlpha=.24;ctx.fillStyle='#fff';for(let i=0;i<5;i++){const cx=W*(.12+i*.19),cy=H*(.12+(i%2)*.08);ctx.beginPath();ctx.ellipse(cx,cy,42,9,0,0,Math.PI*2);ctx.ellipse(cx+24,cy-5,27,12,0,0,Math.PI*2);ctx.ellipse(cx-22,cy-3,24,10,0,0,Math.PI*2);ctx.fill();}ctx.restore();
+  for(let i=0;i<180;i++){const x=(i*97%W),y=H*(.76+((i*37)%24)/100);ctx.strokeStyle=i%3?'#477d43':'#a1bd78';ctx.globalAlpha=.16+(i%4)*.035;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(i%2?2:-2),y-3-(i%5));ctx.stroke();}ctx.globalAlpha=1;
   // Soft distant hills break up the hard, empty horizon.
   ctx.fillStyle='#83aa83';ctx.beginPath();ctx.moveTo(0,H*.535);for(let x=0;x<=W+40;x+=40)ctx.lineTo(x,H*.515+Math.sin(x*.009)*13+Math.sin(x*.021)*6);ctx.lineTo(W,H*.62);ctx.lineTo(0,H*.62);ctx.closePath();ctx.fill();
   ctx.fillStyle='#a7c59a';ctx.beginPath();ctx.moveTo(0,H*.565);for(let x=0;x<=W+40;x+=40)ctx.lineTo(x,H*.55+Math.sin(x*.012+1.7)*9);ctx.lineTo(W,H*.64);ctx.lineTo(0,H*.64);ctx.closePath();ctx.fill();
