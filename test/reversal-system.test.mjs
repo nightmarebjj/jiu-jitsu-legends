@@ -68,4 +68,6 @@ test('winning a real defense contest grants the defender a five-second counter w
   assert.equal(opponent.counterUntil,state.time+5);
   assert.equal(opponent.counterAgainst,player.id);
   assert.ok(state.events.at(-1).text.includes('COUNTER WINDOW'));
+  assert.equal(state.contestHistory.at(-1).counterGranted,true);
+  assert.equal(state.contestHistory.at(-1).counterEndsAt,state.time+5);
 });
