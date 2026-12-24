@@ -8,6 +8,12 @@ import { createMultiplayer } from './multiplayer.mjs';
 import { createPostgresStore } from './storage.mjs';
 
 const directory=dirname(fileURLToPath(import.meta.url));
+// Ensure the locally bundled Three.js module exists even when the host starts
+// the server directly instead of running npm's prestart lifecycle hook.
+const threeSource=resolve(directory,'node_modules','three','build','three.module.js');
+const threeDestination=resolve(directory,'public','vendor','three.module.js');
+mkdirSync(dirname(threeDestination),{recursive:true});
+copyFileSync(threeSource,threeDestination);
 const page=readFileSync(resolve(directory,'public/index.html'),'utf8');
 const engine=page.match(/<script>\(function\(root\)\{[\s\S]*?<\/script>/)?.[0].slice(8,-9);
 if(!engine)throw new Error('The game engine is missing from public/index.html.');
