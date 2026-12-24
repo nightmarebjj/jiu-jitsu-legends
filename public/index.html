@@ -3953,6 +3953,11 @@ window.jjThreeReady=(async()=>{
    const body=new THREE.Mesh(new THREE.BoxGeometry(2.1,.65,4.1),paint);body.position.y=.55;g.add(body);
    const hood=new THREE.Mesh(new THREE.BoxGeometry(1.98,.16,1.12),paint);hood.position.set(0,.92,-1.42);g.add(hood);
    const cab=new THREE.Mesh(new THREE.BoxGeometry(1.68,.75,2.05),glassMat);cab.position.set(0,1.18,-.08);g.add(cab);
+   // Separate windshield panes, side windows, pillars, mirrors and door hardware make the cabin read as a car rather than a single box.
+   const windshield=new THREE.Mesh(new THREE.BoxGeometry(1.52,.48,.055),glassMat);windshield.position.set(0,1.22,-1.12);windshield.rotation.x=-.16;g.add(windshield);
+   const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(1.48,.43,.055),glassMat);rearGlass.position.set(0,1.2,.98);rearGlass.rotation.x=.18;g.add(rearGlass);
+   const windowTrim=new THREE.MeshStandardMaterial({color:0x263238,roughness:.65});
+   for(const side of [-1,1]){for(const zz of [-.72,.55]){const pane=new THREE.Mesh(new THREE.BoxGeometry(.045,.48,.96),glassMat);pane.position.set(side*.85,1.23,zz);g.add(pane);}const pillar=new THREE.Mesh(new THREE.BoxGeometry(.07,.68,.09),windowTrim);pillar.position.set(side*.87,1.2,-.05);g.add(pillar);const mirror=new THREE.Mesh(new THREE.BoxGeometry(.2,.13,.25),paint);mirror.position.set(side*.98,1.03,-.82);g.add(mirror);const handle=new THREE.Mesh(new THREE.BoxGeometry(.16,.055,.045),chrome);handle.position.set(side*1.01,.78,.28);g.add(handle);}
    for(const side of [-1,1]){const sill=new THREE.Mesh(new THREE.BoxGeometry(.08,.22,2.65),chrome);sill.position.set(side*1.02,.39,0);g.add(sill);}
    for(const sx of [-1,1])for(const sz of [-1,1]){const wheel=new THREE.Group();const tire=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.22,20),rubber);tire.rotation.z=Math.PI/2;wheel.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.235,16),chrome);hub.rotation.z=Math.PI/2;wheel.add(hub);wheel.position.set(sx*1.06,.35,sz*1.3);g.add(wheel);}
    for(const sx of [-1,1]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.18,.06),new THREE.MeshStandardMaterial({color:0xfff0c4,emissive:0xffd77b,emissiveIntensity:.3}));lamp.position.set(sx*.62,.69,-2.07);g.add(lamp);}
