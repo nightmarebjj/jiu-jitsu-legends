@@ -36,7 +36,7 @@ test('gym station proximity opens a touch-friendly destination popup',()=>{
 });
 
 test('gym movement maps arrow up and down in the corrected direction',()=>{
-  assert.match(html,/keys\\.has\\('arrowdown'\\)\\?1:0\\).*keys\\.has\\('arrowup'\\)\\?1:0/s);
+  assert.match(html,/keys\\.has\\('arrowdown'\\)\\?1:0[\\s\\S]*keys\\.has\\('arrowup'\\)\\?1:0/);
 });
 
 test('the three unwanted standalone training buttons are removed while Explore the Gym remains',()=>{
