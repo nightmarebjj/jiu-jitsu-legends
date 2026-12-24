@@ -4,10 +4,11 @@ import { readFileSync } from 'node:fs';
 
 const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 
-test('lobby exposes separate fundamentals, defense, and ground training entries',()=>{
-  assert.match(html,/id="help"[^>]*>Fundamentals Training/);
-  assert.match(html,/id="defenseTraining"[^>]*>Defense &amp; Reversals/);
-  assert.match(html,/id="groundTraining"[^>]*>Ground Game Lab/);
+test('the lobby keeps the three removed standalone training entries out',()=>{
+  assert.doesNotMatch(html,/id="help"/);
+  assert.doesNotMatch(html,/id="defenseTraining"/);
+  assert.doesNotMatch(html,/id="groundTraining"/);
+  assert.match(html,/id="exploreGym"/);
 });
 
 test('defense training keeps the low-level AI active and teaches counter windows',()=>{
