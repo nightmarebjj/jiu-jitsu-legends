@@ -3283,6 +3283,15 @@ function setPracticeTip(text,target){
 }
 function guidePractice(player,rival){
   if(!practice||state.winner||state.phase!=='fight')return;
+  if((player.counterUntil||0)>state.time&&player.counterAgainst===rival.id){
+    const counter=[...document.querySelectorAll('#combatSlots [data-slot],#topMoves [data-slot]')]
+      .find(button=>{
+        const move=R.moves[player.loadout[Number(button.dataset.slot)]];
+        return move&&['throw','position','sub'].includes(move.kind)&&R.eligible(state,player,move);
+      });
+    setPracticeTip('REVERSAL WINDOW · Counter now with a takedown, position, or submission!',counter);
+    return;
+  }
   if(state.contest){
     const attacker=state.contest.attacker===player.id;
     setPracticeTip(attacker?'Tap the pad or press Space. Beat Atlas’s tap count.':
