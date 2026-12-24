@@ -51,3 +51,17 @@ test('online room menu displays all four requested room choices',()=>{
     assert.ok(html.includes(label),label+' choice is missing');
   }
 });
+
+
+test('Open Mat is the entry point for online play',()=>{
+  assert.match(html,/name:'Open Mat',description:'Join online players for live matches and open mat sessions\.',x:3,z:-5,action:'PLAY ONLINE',run:\(\)=>openNetworkLobby\(\)/);
+  assert.match(html,/OPEN MAT · ONLINE PLAY/);
+});
+
+test('all gym station markers display a floating name and description plaque',()=>{
+  assert.match(html,/Floating 3D-style wayfinding plaques/);
+  assert.match(html,/s\.description\|\|s\.action/);
+  for(const name of ['Main Mat','Open Mat','Locker Room','Championship Board','Fighter Studio','Coach Corner','Strength Area']){
+    assert.ok(html.includes("name:'"+name+"'"),name+' description plaque source is missing');
+  }
+});
