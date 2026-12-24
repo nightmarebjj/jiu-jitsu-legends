@@ -6,7 +6,7 @@ const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 
 test('lobby opens a walkable academy with keyboard and touch movement',()=>{
   assert.match(html,/id="exploreGym"[^>]*>Explore the Gym/);
-  assert.match(html,/function gymWalk\(\)/);
+  assert.match(html,/function gymWalk\(startAt=null\)/);
   assert.match(html,/aria-label="Movement joystick"/);
   assert.match(html,/gym3d-shell/);
   assert.match(html,/function project\(x,y,z\)/);
@@ -64,4 +64,34 @@ test('all gym station markers display a floating name and description plaque',()
   for(const name of ['Main Mat','Open Mat','Locker Room','Championship Board','Fighter Studio','Coach Corner','Strength Area']){
     assert.ok(html.includes("name:'"+name+"'"),name+' description plaque source is missing');
   }
+});
+
+
+test('free roam expands from the academy into a walkable outdoor neighborhood',()=>{
+  assert.match(html,/function drawOutdoor\(\)/);
+  assert.match(html,/function outside\(\)/);
+  assert.match(html,/player\.x=Math\.max\(-105/);
+  assert.match(html,/player\.z=Math\.max\(-100/);
+  assert.match(html,/TOWN ROAD/);
+  assert.match(html,/NEIGHBORHOOD PARK/);
+});
+
+test('the neighborhood includes individual homes with enter and return interactions',()=>{
+  for(const home of ['YOUR HOUSE','OAK HOUSE','BLUE HOUSE','BRICK HOUSE','RANCH HOUSE','MODERN HOUSE']){
+    assert.ok(html.includes("name:'"+home+"'"),home+' is missing');
+  }
+  assert.match(html,/function openHouse\(h\)/);
+  assert.match(html,/GO BACK OUTSIDE/);
+  assert.match(html,/LIVING ROOM/);
+  assert.match(html,/TROPHY SPACE/);
+});
+
+test('neighborhood residents have walking routes and talk interactions',()=>{
+  for(const person of ['MAYA','COACH RIVERA','LEO','SAM','JORDAN','MR. PARK']){
+    assert.ok(html.includes("name:'"+person+"'"),person+' is missing');
+  }
+  assert.match(html,/waypoints:/);
+  assert.match(html,/function talkTo\(person\)/);
+  assert.match(html,/TALK AGAIN/);
+  assert.match(html,/person\.x\+=dx\/len/);
 });
