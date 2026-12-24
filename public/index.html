@@ -3955,6 +3955,13 @@ window.jjThreeReady=(async()=>{
     for(const x of [-1.85,1.85]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.22,.32,.16),porchLightMat);lamp.position.set(x,2.45,4.23);g.add(lamp);}
     const flowerBed=new THREE.Mesh(new THREE.BoxGeometry(2.2,.18,1.15),new THREE.MeshStandardMaterial({color:0x594936,roughness:1}));flowerBed.position.set(-3.9,.12,5.4);g.add(flowerBed);
     for(let n=0;n<6;n++){const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.48,5),new THREE.MeshStandardMaterial({color:0x427343,roughness:1}));stem.position.set(-4.75+(n%3)*.8,.42,5.1+Math.floor(n/3)*.55);g.add(stem);const bloom=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshStandardMaterial({color:[0xe7c65b,0xd97d91,0xf2e8d1][n%3],roughness:.7}));bloom.position.set(-4.75+(n%3)*.8,.69,5.1+Math.floor(n/3)*.55);g.add(bloom);}
+    // A curbside mailbox gives every home a recognizable address marker.
+    const mailboxPost=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,1.15,8),new THREE.MeshStandardMaterial({color:0x76563a,roughness:.9}));mailboxPost.position.set(4.45,.58,10.2);g.add(mailboxPost);
+    const mailboxMat=new THREE.MeshStandardMaterial({color:0x315d87,metalness:.28,roughness:.42}),mailbox=new THREE.Mesh(new THREE.BoxGeometry(.78,.52,.62),mailboxMat);mailbox.position.set(4.45,1.25,10.2);g.add(mailbox);
+    const mailboxFlag=new THREE.Mesh(new THREE.BoxGeometry(.06,.4,.06),new THREE.MeshStandardMaterial({color:0xc84d42,metalness:.35,roughness:.4}));mailboxFlag.position.set(4.9,1.35,10.2);mailboxFlag.rotation.z=-.35;g.add(mailboxFlag);
+    const mailboxDoor=new THREE.Mesh(new THREE.BoxGeometry(.48,.3,.025),new THREE.MeshStandardMaterial({color:0x8eabc0,metalness:.35,roughness:.35}));mailboxDoor.position.set(4.45,1.25,10.52);g.add(mailboxDoor);
+    // Rounded foundation shrubs soften the hard corners of each facade.
+    for(let n=0;n<4;n++){const bush=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,1),new THREE.MeshStandardMaterial({color:n%2?0x477447:0x5d8a4d,roughness:1}));bush.position.set(-5.15+n*.72,.48,5.65);bush.scale.set(1,.72,.8);g.add(bush);}
     g.scale.setScalar(.58);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);
   }
   const houses=[[-31,35,0xc5a47c,0x934e3d],[31,35,0xd3c19b,0x6c5140],[-52,67,0x83a8ba,0x425b73],[50,67,0xb66f4f,0x4b3b36],[-30,99,0xc3a16d,0x76513a],[31,99,0xb4c4c0,0x454f55],[-80,35,0xd5c39d,0x805a49],[80,35,0xa7bca7,0x6c5140],[-80,67,0xe0c17e,0x9b6b43],[80,67,0xc5b4a3,0x62545a],[-80,99,0xb8a17a,0x76523a],[80,99,0xb7c7c8,0x566d78]];
