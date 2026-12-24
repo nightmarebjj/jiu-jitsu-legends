@@ -985,9 +985,9 @@ function gymWalk(){
  const held=new Set();
  const stations=[
   {name:'Training Mats',x:245,y:190,action:'START SPARRING',run:()=>{mode='spar';startLocal();}},
-  {name:'Locker Room',x:395,y:425,action:'OPEN MOVE LOCKER',run:()=>page('locker')},
+  {name:'Locker Room',x:395,y:478,action:'OPEN MOVE LOCKER',run:()=>page('locker')},
   {name:'Championship Board',x:735,y:115,action:'VIEW CAREER & RIVALS',run:()=>campaign()},
-  {name:'Fighter Studio',x:735,y:425,action:'CUSTOMIZE FIGHTER',run:()=>page('fighters')},
+  {name:'Fighter Studio',x:735,y:475,action:'CUSTOMIZE FIGHTER',run:()=>page('fighters')},
   {name:'Coach Corner',x:125,y:425,action:'START GUIDED TRAINING',run:()=>startLocal(true,'fundamentals')}
  ];
  const obstacles=[{x:45,y:355,w:155,h:68},{x:310,y:380,w:170,h:76},{x:620,y:355,w:190,h:75}];
