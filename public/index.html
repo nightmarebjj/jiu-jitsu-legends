@@ -4048,6 +4048,54 @@ window.jjThreeReady=(async()=>{
     const mailboxDoor=new THREE.Mesh(new THREE.BoxGeometry(.48,.3,.025),new THREE.MeshStandardMaterial({color:0x8eabc0,metalness:.35,roughness:.35}));mailboxDoor.position.set(4.45,1.25,10.52);g.add(mailboxDoor);
     // Rounded foundation shrubs soften the hard corners of each facade.
     for(let n=0;n<4;n++){const bush=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,1),new THREE.MeshStandardMaterial({color:n%2?0x477447:0x5d8a4d,roughness:1}));bush.position.set(-5.15+n*.72,.48,5.65);bush.scale.set(1,.72,.8);g.add(bush);}
+    // Front-window shutters, flower boxes and climbing greenery add small-scale residential detail.
+    const shutterMat=new THREE.MeshStandardMaterial({color:0x526d70,roughness:.88});
+    const planterMat=new THREE.MeshStandardMaterial({color:0x76513a,roughness:.92});
+    const soilMat=new THREE.MeshStandardMaterial({color:0x44372b,roughness:1});
+    const leafMat=new THREE.MeshStandardMaterial({color:0x477a43,roughness:1});
+    for(const wx of [-2.8,2.8]){
+      for(const side of [-1,1]){
+        const shutter=new THREE.Mesh(new THREE.BoxGeometry(.34,1.62,.13),shutterMat);
+        shutter.position.set(wx+side*1.22,2,4.16);g.add(shutter);
+        for(let slat=0;slat<5;slat++){
+          const line=new THREE.Mesh(new THREE.BoxGeometry(.28,.035,.15),trim);
+          line.position.set(wx+side*1.22,1.43+slat*.27,4.245);g.add(line);
+        }
+      }
+      const box=new THREE.Mesh(new THREE.BoxGeometry(2.15,.32,.48),planterMat);
+      box.position.set(wx,.98,4.35);g.add(box);
+      const soil=new THREE.Mesh(new THREE.BoxGeometry(1.98,.07,.34),soilMat);
+      soil.position.set(wx,1.17,4.35);g.add(soil);
+      for(let plant=0;plant<7;plant++){
+        const px=wx-.82+plant*.27;
+        const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.028,.34,5),leafMat);
+        stem.position.set(px,1.36,4.34);g.add(stem);
+        const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(.105,1),leafMat);
+        leaf.position.set(px+(plant%2?.07:-.07),1.48,4.34);leaf.scale.set(1,.62,.72);g.add(leaf);
+        if(plant%2===0){
+          const flower=new THREE.Mesh(new THREE.SphereGeometry(.075,9,7),new THREE.MeshStandardMaterial({color:plant%4?0xe7b95e:0xd77f91,roughness:.72}));
+          flower.position.set(px,1.58,4.34);g.add(flower);
+        }
+      }
+    }
+    // A small stepping-stone border and a low garden trellis make the front yard less repetitive.
+    for(let stone=0;stone<5;stone++){
+      const paver=new THREE.Mesh(new THREE.BoxGeometry(.72,.07,.58),walkMat);
+      paver.position.set(-2.25+stone*1.12,.045,8.05+(stone%2)*.18);g.add(paver);
+    }
+    const trellisMat=new THREE.MeshStandardMaterial({color:0x806448,roughness:.92});
+    for(const x of [-4.65,-3.25]){
+      const post=new THREE.Mesh(new THREE.BoxGeometry(.09,1.65,.09),trellisMat);
+      post.position.set(x,.92,6.05);g.add(post);
+    }
+    for(let y=0;y<3;y++){
+      const rail=new THREE.Mesh(new THREE.BoxGeometry(1.48,.07,.08),trellisMat);
+      rail.position.set(-3.95,.55+y*.48,6.05);g.add(rail);
+    }
+    for(let vine=0;vine<5;vine++){
+      const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(.16,1),leafMat);
+      leaf.position.set(-4.58+(vine%3)*.3,.55+vine*.22,5.96);leaf.scale.set(.7,1,.55);g.add(leaf);
+    }
     g.scale.setScalar(.58);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);
   }
   const houses=[[-31,35,0xc5a47c,0x934e3d],[31,35,0xd3c19b,0x6c5140],[-52,67,0x83a8ba,0x425b73],[50,67,0xb66f4f,0x4b3b36],[-30,99,0xc3a16d,0x76513a],[31,99,0xb4c4c0,0x454f55],[-80,35,0xd5c39d,0x805a49],[80,35,0xa7bca7,0x6c5140],[-80,67,0xe0c17e,0x9b6b43],[80,67,0xc5b4a3,0x62545a],[-80,99,0xb8a17a,0x76523a],[80,99,0xb7c7c8,0x566d78]];
