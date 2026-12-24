@@ -1187,6 +1187,14 @@ function gymWalk(startAt=null){
   // Fascia boards and eave trim make the roof read as a finished structure.
   box(x-3.05,4.25,z-4.58,6.25,.16,.18,['#e5d5b9','#9a8064','#f2e5cf','#f8efdf']);
   box(x+3.05,4.25,z-4.58,6.25,.16,.18,['#e5d5b9','#9a8064','#f2e5cf','#f8efdf']);
+  // Rain gutters and downpipes make the roofline feel like a real lived-in house.
+  box(x,4.34,z-4.64,10.95,.13,.16,['#59666a','#354247','#778489','#8d9999']);
+  box(x,4.34,z+4.64,10.95,.13,.16,['#59666a','#354247','#778489','#8d9999']);
+  for(const side of [-1,1]){
+   box(x+side*5.38,2.18,z-4.64,.13,4.18,.14,['#59666a','#354247','#778489','#8d9999']);
+   box(x+side*5.38,4.34,z-4.64,.18,.16,.2,['#a5ada8','#657176','#c2c9c0','#d4d7ce']);
+  }
+  for(let bracket=-4;bracket<=4;bracket+=2)box(x+bracket,4.25,z-4.64,.07,.2,.08,['#667477','#455257','#879294','#a5ada8']);
   // Deep-set front windows, reflective glass, frames, mullions and soft curtains.
   for(const wx of [-2.85,2.85]){
    box(x+wx,1.95,z-4.13,1.88,1.48,.12,['#294b61','#172f43','#47748a','#a0d9e6']);
