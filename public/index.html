@@ -1319,7 +1319,7 @@ function gymWalk(startAt=null){
   // Traffic signals at the academy junction give the crossings a clear town-center identity.
   const signalPoleMat=new THREE.MeshStandardMaterial({color:0x354047,metalness:.62,roughness:.42});
   const signalHousingMat=new THREE.MeshStandardMaterial({color:0x20282b,roughness:.72});
-  const signalLamps=[0xe74b3c,0xf2c34e,0x50bd70].map(color=>new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.28,roughness:.35}));
+  const signalLamps=[0xe74b3c,0xf2c34e,0x50bd70].map((color,index)=>new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:index===0?.42:.035,roughness:.35}));
   function trafficSignal(x,z,turn=0){
    const post=new THREE.Group();post.position.set(x,0,z);post.rotation.y=turn;
    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,4.3,9),signalPoleMat);pole.position.y=2.15;post.add(pole);
