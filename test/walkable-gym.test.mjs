@@ -14,6 +14,8 @@ test('lobby opens a walkable academy with keyboard and touch movement',()=>{
   assert.match(html,/keys\.add\(k\)/);
   assert.match(html,/pointerdown/);
   assert.match(html,/gym-position/);
+  assert.match(html,/id="gymOnline"/);
+  assert.match(html,/camera\.x/);
 });
 
 test('gym stations connect to the existing game modes and customization screens',()=>{
