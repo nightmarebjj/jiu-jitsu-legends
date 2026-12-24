@@ -594,7 +594,8 @@ test('the four room entry choices keep solo, public, and friend rooms separate',
 test('players can join during a match or after it ends and join the next event',()=>{
   const f=fixture(['A','B','C','D']);
   const [a,b,c,d]=f.members;
-  const code=f.open('quick');
+  const code=f.send(a,'host',{mode:'quick',inputMode:'mixed'}).room.code;
+  f.send(b,'join',{code});
   f.ready(a);
   const active=f.ready(b).room;
   assert.equal(active.phase,'playing');
