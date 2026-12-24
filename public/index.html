@@ -3890,19 +3890,19 @@ window.jjThreeReady=(async()=>{
  const make=(w,h,d,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.82}));return m;};
  function init(baseCanvas){
   const stage=baseCanvas.parentElement,canvas=document.createElement('canvas');canvas.id='jjThreeCanvas';stage.insertBefore(canvas,stage.firstChild);
-  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(stage.clientWidth,stage.clientHeight,false);renderer.shadowMap.enabled=false; // Avoid oversized shadow-map artifacts that appear as giant dark circles.
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(stage.clientWidth,stage.clientHeight,false);renderer.shadowMap.enabled=false;renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9e2);scene.fog=new THREE.Fog(0x9bc9e2,85,250);
   const camera=new THREE.PerspectiveCamera(78,stage.clientWidth/stage.clientHeight,.1,500);
   scene.add(new THREE.HemisphereLight(0xd9efff,0x536b43,2.0));
   const sun=new THREE.DirectionalLight(0xffedcf,3.1);sun.position.set(-45,75,35);sun.castShadow=false;scene.add(sun);
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360),new THREE.MeshStandardMaterial({color:0x6c9e59,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360),new THREE.MeshStandardMaterial({color:0x6c9e59,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=false;scene.add(ground);
   const roadMat=new THREE.MeshStandardMaterial({color:0x424c50,roughness:.96}),walkMat=new THREE.MeshStandardMaterial({color:0xb9b5a5,roughness:1});
   // Procedural, locally generated ground and roof textures: no paid asset/CDN dependency.
   function makeTexture(base,spots,count=900){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);for(let i=0;i<count;i++){const col=spots[i%spots.length];x.globalAlpha=.12+(i%5)*.035;x.fillStyle=col;const r=1+(i%7);x.beginPath();x.arc((i*73)%256,(i*137)%256,r,0,Math.PI*2);x.fill();}x.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t;}
   const grassTexture=makeTexture('#78985b',['#456e43','#a4b879','#d2c68a','#355e3c'],1800);grassTexture.repeat.set(22,22);
   ground.material.map=grassTexture;ground.material.color.set(0xffffff);ground.material.needsUpdate=true;
-  function slab(x,y,z,w,h,d,mat){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+  function slab(x,y,z,w,h,d,mat){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;scene.add(o);return o;}
   slab(0,-.015,27,220,.12,11,roadMat);slab(0,.005,60,220,.12,9.5,roadMat);slab(-5,.005,45,9.5,.12,95,roadMat);
   for(let x=-105;x<=105;x+=13)slab(x,.06,27,6,.025,.12,new THREE.MeshStandardMaterial({color:0xe8dba9}));
   // Curbs, center markings, crossings and paved village footpaths.
@@ -3913,9 +3913,9 @@ window.jjThreeReady=(async()=>{
   for(let x=-10;x<=10;x+=2)slab(x,.12,20.5,.9,.025,1.2,stripeMat);
   const barkMat=new THREE.MeshStandardMaterial({color:0x6f4931,roughness:1}),leafMats=[0x315e39,0x3e7844,0x568b4c,0x739c59].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
   function tree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);
-   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2*scale,.34*scale,3.25*scale,10),barkMat);trunk.position.y=1.62*scale;trunk.castShadow=true;g.add(trunk);
+   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2*scale,.34*scale,3.25*scale,10),barkMat);trunk.position.y=1.62*scale;trunk.castShadow=false;g.add(trunk);
    for(let b=0;b<3;b++){const branch=new THREE.Mesh(new THREE.CylinderGeometry(.07*scale,.12*scale,1.25*scale,7),barkMat);branch.position.set((b-1)*.38*scale,2.25*scale,0);branch.rotation.z=(b-1)*-.55;g.add(branch);}
-   for(let i=0;i<7;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((.72+(i%3)*.12)*scale,2),leafMats[i%leafMats.length]);crown.position.set(Math.sin(i*2.4)*.62*scale,3.15*scale+(i%3)*.52*scale,Math.cos(i*2.4)*.52*scale);crown.castShadow=true;g.add(crown);}
+   for(let i=0;i<7;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((.72+(i%3)*.12)*scale,2),leafMats[i%leafMats.length]);crown.position.set(Math.sin(i*2.4)*.62*scale,3.15*scale+(i%3)*.52*scale,Math.cos(i*2.4)*.52*scale);crown.castShadow=false;g.add(crown);}
    scene.add(g);}
   const sidingTexture=makeTexture('#e6dfd1',['#ffffff','#b8b3a8','#d0c8b9'],1500);sidingTexture.repeat.set(2.5,2);const roofTexture=makeTexture('#77716a',['#aaa39a','#4d4945','#8f8880'],1200);roofTexture.repeat.set(4,4);
   function house(h){const g=new THREE.Group();g.position.set(h.x,0,h.z);const wall=new THREE.MeshStandardMaterial({color:h.color||0xc5a47c,map:sidingTexture,roughness:.96}),roof=new THREE.MeshStandardMaterial({color:h.roof||0x884e3d,map:roofTexture,roughness:.94}),trim=new THREE.MeshStandardMaterial({color:0xf1e4cb,roughness:.8}),glass=new THREE.MeshStandardMaterial({color:0x79b6cf,metalness:.18,roughness:.22});
@@ -3940,7 +3940,7 @@ window.jjThreeReady=(async()=>{
    const porch=new THREE.Mesh(new THREE.BoxGeometry(4,.2,2.5),walkMat);porch.position.set(0,.1,5.1);g.add(porch);
    for(const x of [-1.7,1.7]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,2.6,8),trim);p.position.set(x,1.4,6.05);g.add(p);}
    for(const x of [-5.4,5.4]){const c=new THREE.Mesh(new THREE.BoxGeometry(.18,4.1,.18),trim);c.position.set(x,2.05,4.04);g.add(c);}
-   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(g);
+   g.scale.setScalar(.76);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);
   }
   const houses=[[-31,35,0xc5a47c,0x934e3d],[31,35,0xd3c19b,0x6c5140],[-52,67,0x83a8ba,0x425b73],[50,67,0xb66f4f,0x4b3b36],[-30,99,0xc3a16d,0x76513a],[31,99,0xb4c4c0,0x454f55],[-80,35,0xd5c39d,0x805a49],[80,35,0xa7bca7,0x6c5140],[-80,67,0xe0c17e,0x9b6b43],[80,67,0xc5b4a3,0x62545a],[-80,99,0xb8a17a,0x76523a],[80,99,0xb7c7c8,0x566d78]];
   houses.forEach(([x,z,color,roof])=>house({x,z,color,roof}));
@@ -3967,7 +3967,7 @@ window.jjThreeReady=(async()=>{
    const head=new THREE.Mesh(new THREE.SphereGeometry(.25,18,14),skinMat);head.position.y=2.12;g.add(head);
    const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.26,16,12,0,Math.PI*2,0,Math.PI*.56),dark);hairCap.position.y=2.17;g.add(hairCap);
    for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,4,8),cloth);leg.position.set(side*.19,.48,0);g.add(leg);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,8),cloth);arm.position.set(side*.48,1.38,0);arm.rotation.z=side*-.18;g.add(arm);}
-   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(g);return g;}
+   g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);return g;}
   const movingCars=[];
   const torso=new THREE.Mesh(new THREE.BoxGeometry(.95,1.25,.48),gi);torso.position.y=1.55;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.32,24,16),skin);head.position.set(0,2.45,0);player.add(head);const backHair=new THREE.Mesh(new THREE.SphereGeometry(.325,24,16),hair);backHair.scale.set(1,1.02,.8);backHair.position.set(0,2.48,.08);player.add(backHair);const waist=new THREE.Mesh(new THREE.BoxGeometry(1.02,.14,.52),belt);waist.position.y=.98;player.add(waist);
   for(const x of [-.28,.28]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.32,.85,.36),gi);leg.position.set(x,.48,0);player.add(leg);const arm=new THREE.Mesh(new THREE.BoxGeometry(.28,1.05,.32),gi);arm.position.set(x*2,1.52,0);player.add(arm);}
@@ -3976,7 +3976,7 @@ window.jjThreeReady=(async()=>{
   for(const side of [-1,1]){const lapel=new THREE.Mesh(new THREE.BoxGeometry(.19,.9,.09),lapelMat);lapel.position.set(side*.16,1.65,-.255);lapel.rotation.z=side*.22;player.add(lapel);const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),skin);hand.position.set(side*.55,1.02,0);player.add(hand);const foot=new THREE.Mesh(new THREE.BoxGeometry(.38,.18,.58),new THREE.MeshStandardMaterial({color:0xeeeae1,roughness:1}));foot.position.set(side*.28,.08,-.08);player.add(foot);}
   const beltStripe=new THREE.Mesh(new THREE.BoxGeometry(1.03,.055,.54),new THREE.MeshStandardMaterial({color:0x8b2525,roughness:.9}));beltStripe.position.set(0,.99,-.015);player.add(beltStripe);
   const collar=new THREE.Mesh(new THREE.BoxGeometry(.42,.18,.1),lapelMat);collar.position.set(0,2.08,-.23);player.add(collar);
-  player.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(player);
+  player.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(player);
   function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}new ResizeObserver(resize).observe(stage);resize();
   function update(state){if(!state)return;const p=state.player;baseCanvas.style.opacity=state.outside?'0':'1';canvas.style.opacity=state.outside?'1':'0';if(state.outside){
     player.position.set(p.x,p.y||0,p.z);player.rotation.y=p.yaw;
