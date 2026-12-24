@@ -3893,7 +3893,7 @@ window.jjThreeReady=(async()=>{
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(stage.clientWidth,stage.clientHeight,false);renderer.shadowMap.enabled=false; // Avoid oversized shadow-map artifacts that appear as giant dark circles.
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9e2);scene.fog=new THREE.Fog(0x9bc9e2,85,250);
-  const camera=new THREE.PerspectiveCamera(72,stage.clientWidth/stage.clientHeight,.1,500);
+  const camera=new THREE.PerspectiveCamera(78,stage.clientWidth/stage.clientHeight,.1,500);
   scene.add(new THREE.HemisphereLight(0xd9efff,0x536b43,2.0));
   const sun=new THREE.DirectionalLight(0xffedcf,3.1);sun.position.set(-45,75,35);sun.castShadow=false;scene.add(sun);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360),new THREE.MeshStandardMaterial({color:0x6c9e59,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
@@ -3916,8 +3916,8 @@ window.jjThreeReady=(async()=>{
    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2*scale,.34*scale,3.25*scale,10),barkMat);trunk.position.y=1.62*scale;trunk.castShadow=true;g.add(trunk);
    for(let b=0;b<3;b++){const branch=new THREE.Mesh(new THREE.CylinderGeometry(.07*scale,.12*scale,1.25*scale,7),barkMat);branch.position.set((b-1)*.38*scale,2.25*scale,0);branch.rotation.z=(b-1)*-.55;g.add(branch);}
    for(let i=0;i<7;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((.72+(i%3)*.12)*scale,2),leafMats[i%leafMats.length]);crown.position.set(Math.sin(i*2.4)*.62*scale,3.15*scale+(i%3)*.52*scale,Math.cos(i*2.4)*.52*scale);crown.castShadow=true;g.add(crown);}
-   const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.05*scale,32),new THREE.MeshBasicMaterial({color:0x263b25,transparent:true,opacity:.07,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.018;g.add(shadow);scene.add(g);}
-  function house(h){const g=new THREE.Group();g.position.set(h.x,0,h.z);const wall=new THREE.MeshStandardMaterial({color:h.color||0xc5a47c,roughness:.9}),roof=new THREE.MeshStandardMaterial({color:h.roof||0x884e3d,roughness:.9}),trim=new THREE.MeshStandardMaterial({color:0xf1e4cb,roughness:.8}),glass=new THREE.MeshStandardMaterial({color:0x79b6cf,metalness:.18,roughness:.22});
+   scene.add(g);}
+  function house(h){const g=new THREE.Group();g.position.set(h.x,0,h.z);const wall=new THREE.MeshStandardMaterial({color:h.color||0xc5a47c,roughness:.96}),roof=new THREE.MeshStandardMaterial({color:h.roof||0x884e3d,roughness:.94}),trim=new THREE.MeshStandardMaterial({color:0xf1e4cb,roughness:.8}),glass=new THREE.MeshStandardMaterial({color:0x79b6cf,metalness:.18,roughness:.22});
    const body=new THREE.Mesh(new THREE.BoxGeometry(11,4.2,8),wall);body.position.y=2.1;body.castShadow=true;body.receiveShadow=true;g.add(body);
    const roofA=new THREE.Mesh(new THREE.BoxGeometry(6.4,.24,9.2),roof);roofA.position.set(-3.1,5.05,0);roofA.rotation.z=-.30;roofA.castShadow=true;g.add(roofA);
    const roofB=new THREE.Mesh(new THREE.BoxGeometry(6.4,.24,9.2),roof);roofB.position.set(3.1,5.05,0);roofB.rotation.z=.30;roofB.castShadow=true;g.add(roofB);
@@ -3930,15 +3930,15 @@ window.jjThreeReady=(async()=>{
    for(const side of [-1,1]){const fascia=new THREE.Mesh(new THREE.BoxGeometry(.16,.2,9.35),fasciaMat);fascia.position.set(side*5.35,4.55,0);g.add(fascia);}
    const foundation=new THREE.Mesh(new THREE.BoxGeometry(11.35,.38,8.35),new THREE.MeshStandardMaterial({color:0x77756d,roughness:1}));foundation.position.y=.22;g.add(foundation);
    const chimney=new THREE.Group();const chimneyBody=new THREE.Mesh(new THREE.BoxGeometry(.9,2.3,.9),new THREE.MeshStandardMaterial({color:0x874e3e,roughness:1}));chimneyBody.position.y=5.4;chimneyBody.position.z=2.25;chimney.add(chimneyBody);const chimneyCap=new THREE.Mesh(new THREE.BoxGeometry(1.1,.18,1.1),fasciaMat);chimneyCap.position.set(0,6.58,2.25);chimney.add(chimneyCap);g.add(chimney);
-   const step=new THREE.Mesh(new THREE.BoxGeometry(3.3,.22,.8),walkMat);step.position.set(0,.12,-6.65);g.add(step);
-   const knob=new THREE.Mesh(new THREE.SphereGeometry(.075,12,8),new THREE.MeshStandardMaterial({color:0xd6b56a,metalness:.65,roughness:.3}));knob.position.set(.46,1.18,-4.25);g.add(knob);
+   const step=new THREE.Mesh(new THREE.BoxGeometry(3.3,.22,.8),walkMat);step.position.set(0,.12,6.65);g.add(step);
+   const knob=new THREE.Mesh(new THREE.SphereGeometry(.075,12,8),new THREE.MeshStandardMaterial({color:0xd6b56a,metalness:.65,roughness:.3}));knob.position.set(.46,1.18,4.25);g.add(knob);
    const ridge=slab; // roof ridge is built locally to preserve house transform
    const r=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,9.35),trim);r.position.set(0,5.98,0);g.add(r);
-   for(const wx of [-2.8,2.8]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.85,1.5,.12),glass);win.position.set(wx,2,-4.06);g.add(win);for(const [x,y,w,h] of [[wx-.98,2,.12,1.7],[wx+.98,2,.12,1.7],[wx,1.22,2,.12],[wx,2.78,2,.12]]){const t=new THREE.Mesh(new THREE.BoxGeometry(w,h,.16),trim);t.position.set(x,y,-4.14);g.add(t);}}
-   const door=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.35,.18),new THREE.MeshStandardMaterial({color:0x65452f}));door.position.set(0,1.2,-4.12);g.add(door);
-   const porch=new THREE.Mesh(new THREE.BoxGeometry(4,.2,2.5),walkMat);porch.position.set(0,.1,-5.1);g.add(porch);
-   for(const x of [-1.7,1.7]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,2.6,8),trim);p.position.set(x,1.4,-6.05);g.add(p);}
-   for(const x of [-5.4,5.4]){const c=new THREE.Mesh(new THREE.BoxGeometry(.18,4.1,.18),trim);c.position.set(x,2.05,-4.04);g.add(c);}
+   for(const side of [-1,1])for(const wx of [-2.8,2.8]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.85,1.5,.12),glass);win.position.set(wx,2,side*4.06);g.add(win);for(const [x,y,w,h] of [[wx-.98,2,.12,1.7],[wx+.98,2,.12,1.7],[wx,1.22,2,.12],[wx,2.78,2,.12]]){const t=new THREE.Mesh(new THREE.BoxGeometry(w,h,.16),trim);t.position.set(x,y,side*4.14);g.add(t);}}
+   const door=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.35,.18),new THREE.MeshStandardMaterial({color:0x65452f}));door.position.set(0,1.2,4.12);g.add(door);
+   const porch=new THREE.Mesh(new THREE.BoxGeometry(4,.2,2.5),walkMat);porch.position.set(0,.1,5.1);g.add(porch);
+   for(const x of [-1.7,1.7]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,2.6,8),trim);p.position.set(x,1.4,6.05);g.add(p);}
+   for(const x of [-5.4,5.4]){const c=new THREE.Mesh(new THREE.BoxGeometry(.18,4.1,.18),trim);c.position.set(x,2.05,4.04);g.add(c);}
    g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(g);
   }
   const houses=[[-31,35,0xc5a47c,0x934e3d],[31,35,0xd3c19b,0x6c5140],[-52,67,0x83a8ba,0x425b73],[50,67,0xb66f4f,0x4b3b36],[-30,99,0xc3a16d,0x76513a],[31,99,0xb4c4c0,0x454f55],[-80,35,0xd5c39d,0x805a49],[80,35,0xa7bca7,0x6c5140],[-80,67,0xe0c17e,0x9b6b43],[80,67,0xc5b4a3,0x62545a],[-80,99,0xb8a17a,0x76523a],[80,99,0xb7c7c8,0x566d78]];
@@ -3979,7 +3979,7 @@ window.jjThreeReady=(async()=>{
   function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}new ResizeObserver(resize).observe(stage);resize();
   function update(state){if(!state)return;const p=state.player;baseCanvas.style.opacity=state.outside?'0':'1';canvas.style.opacity=state.outside?'1':'0';if(state.outside){
     player.position.set(p.x,p.y||0,p.z);player.rotation.y=p.yaw;
-    camera.position.set(p.x-Math.sin(p.yaw)*14,p.y+5.1,p.z+Math.cos(p.yaw)*14);camera.lookAt(p.x,p.y+1.45,p.z);
+    camera.position.set(p.x-Math.sin(p.yaw)*17,p.y+5.7,p.z+Math.cos(p.yaw)*17);camera.lookAt(p.x,p.y+1.65,p.z);
     (state.people||[]).forEach((person,i)=>{let model=residentModels[i];if(!model){model=makeResident(person.color,person.skin);residentModels[i]=model;}model.visible=true;model.position.set(person.x,0,person.z);model.rotation.y=person.yaw||0;});
     residentModels.slice((state.people||[]).length).forEach(m=>m.visible=false);
     (state.cars||[]).forEach((car,i)=>{const model=cars[i];if(model){model.position.set(car.x,0,car.z);model.rotation.y=car.yaw||0;}});
