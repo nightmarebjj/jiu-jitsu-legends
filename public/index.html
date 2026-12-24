@@ -4096,6 +4096,32 @@ window.jjThreeReady=(async()=>{
       const leaf=new THREE.Mesh(new THREE.IcosahedronGeometry(.16,1),leafMat);
       leaf.position.set(-4.58+(vine%3)*.3,.55+vine*.22,5.96);leaf.scale.set(.7,1,.55);g.add(leaf);
     }
+    // Exterior utility hardware: a compact AC condenser, electric meter and service conduit.
+    const utilityMat=new THREE.MeshStandardMaterial({color:0xd5d4ca,roughness:.86});
+    const ventMat=new THREE.MeshStandardMaterial({color:0x555e60,metalness:.42,roughness:.72});
+    const condenser=new THREE.Mesh(new THREE.BoxGeometry(.95,.82,.48),utilityMat);
+    condenser.position.set(5.62,1.18,-1.25);g.add(condenser);
+    const fan=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.045,16),ventMat);
+    fan.rotation.z=Math.PI/2;fan.position.set(6.12,1.18,-1.25);g.add(fan);
+    for(let fin=0;fin<7;fin++){
+      const grilleFin=new THREE.Mesh(new THREE.BoxGeometry(.035,.62,.035),ventMat);
+      grilleFin.position.set(6.13,.88+fin*.1,-1.25);g.add(grilleFin);
+    }
+    const meter=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.12,16),new THREE.MeshStandardMaterial({color:0xe5e3d8,roughness:.45}));
+    meter.rotation.z=Math.PI/2;meter.position.set(-5.58,1.35,-1.7);g.add(meter);
+    const conduit=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.35,7),ventMat);
+    conduit.position.set(-5.56,.68,-1.7);g.add(conduit);
+    // A roof vent and aerial break up the repeated roof silhouettes across the neighborhood.
+    const roofVent=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,.58,10),ventMat);
+    roofVent.position.set(-3.6,5.35,-2.5);g.add(roofVent);
+    const ventCap=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.09,12),utilityMat);
+    ventCap.position.set(-3.6,5.66,-2.5);g.add(ventCap);
+    const aerial=new THREE.Group();
+    const aerialPole=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,1.25,6),ventMat);
+    aerialPole.position.y=.62;aerial.add(aerialPole);
+    const aerialBar=new THREE.Mesh(new THREE.BoxGeometry(.9,.035,.035),ventMat);
+    aerialBar.position.y=1.05;aerial.add(aerialBar);
+    aerial.position.set(3.7,5.35,2.2);g.add(aerial);
     g.scale.setScalar(.58);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);
   }
   const houses=[[-31,35,0xc5a47c,0x934e3d],[31,35,0xd3c19b,0x6c5140],[-52,67,0x83a8ba,0x425b73],[50,67,0xb66f4f,0x4b3b36],[-30,99,0xc3a16d,0x76513a],[31,99,0xb4c4c0,0x454f55],[-80,35,0xd5c39d,0x805a49],[80,35,0xa7bca7,0x6c5140],[-80,67,0xe0c17e,0x9b6b43],[80,67,0xc5b4a3,0x62545a],[-80,99,0xb8a17a,0x76523a],[80,99,0xb7c7c8,0x566d78]];
