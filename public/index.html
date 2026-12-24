@@ -4147,6 +4147,8 @@ window.jjThreeReady=(async()=>{
     const backrest=new THREE.Mesh(new THREE.BoxGeometry(.62,.67,.17),seatMat);backrest.position.set(side*.46,1.2,.12);g.add(backrest);
     const headrest=new THREE.Mesh(new THREE.BoxGeometry(.34,.22,.16),seatAccent);headrest.position.set(side*.46,1.64,.13);g.add(headrest);
     const seatStripe=new THREE.Mesh(new THREE.BoxGeometry(.045,.48,.018),seatAccent);seatStripe.position.set(side*.46,1.2,.027);g.add(seatStripe);
+    const beltStrap=new THREE.Mesh(new THREE.BoxGeometry(.055,.72,.035),new THREE.MeshStandardMaterial({color:0x9a9b8c,roughness:.9}));beltStrap.position.set(side*.46,1.2,.018);beltStrap.rotation.z=side*.38;g.add(beltStrap);
+    const buckle=new THREE.Mesh(new THREE.BoxGeometry(.12,.09,.04),new THREE.MeshStandardMaterial({color:0xb9b7a7,metalness:.48,roughness:.4}));buckle.position.set(side*.3,.94,-.02);g.add(buckle);
    }
    const steering=new THREE.Mesh(new THREE.TorusGeometry(.22,.028,8,20),chrome);steering.position.set(-.48,1.18,-.82);g.add(steering);
    const steeringColumn=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.34,8),dashMat);steeringColumn.rotation.x=Math.PI/2;steeringColumn.position.set(-.48,1.08,-.69);g.add(steeringColumn);
