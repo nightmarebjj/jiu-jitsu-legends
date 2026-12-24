@@ -3992,6 +3992,13 @@ window.jjThreeReady=(async()=>{
   const barkMat=new THREE.MeshStandardMaterial({color:0x6f4931,roughness:1}),leafMats=[0x315e39,0x3e7844,0x568b4c,0x739c59].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
   const swayingTrees=[];function tree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);
    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2*scale,.34*scale,3.25*scale,10),barkMat);trunk.position.y=1.62*scale;trunk.castShadow=false;g.add(trunk);
+   // Fine raised bark ridges catch daylight and keep tree trunks from reading as smooth cylinders.
+   const barkRidgeMat=new THREE.MeshStandardMaterial({color:0x563a2a,roughness:1});
+   for(let groove=0;groove<7;groove++){
+    const a=groove*Math.PI*2/7, ridge=new THREE.Mesh(new THREE.CylinderGeometry(.012*scale,.022*scale,2.55*scale,4),barkRidgeMat);
+    ridge.position.set(Math.cos(a)*.205*scale,1.58*scale,Math.sin(a)*.205*scale);
+    ridge.rotation.z=Math.sin(a)*.035;ridge.rotation.x=Math.cos(a)*.035;g.add(ridge);
+   }
    // Flared surface roots blend the trunk into the surrounding ground.
    for(let root=0;root<4;root++){const a=root*Math.PI/2,flare=new THREE.Mesh(new THREE.CylinderGeometry(.035*scale,.19*scale,.72*scale,7),barkMat);flare.position.set(Math.cos(a)*.22*scale,.25*scale,Math.sin(a)*.22*scale);flare.rotation.z=Math.cos(a)*.42;flare.rotation.x=Math.sin(a)*.42;g.add(flare);}
    for(let b=0;b<3;b++){const branch=new THREE.Mesh(new THREE.CylinderGeometry(.07*scale,.12*scale,1.25*scale,7),barkMat);branch.position.set((b-1)*.38*scale,2.25*scale,0);branch.rotation.z=(b-1)*-.55;g.add(branch);}
