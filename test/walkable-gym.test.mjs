@@ -26,3 +26,28 @@ test('gym stations connect to the existing game modes and customization screens'
   assert.match(html,/OPEN MOVE LOCKER/);
   assert.match(html,/VIEW CAREER &amp; RIVALS|VIEW CAREER & RIVALS/);
 });
+
+
+test('gym station proximity opens a touch-friendly destination popup',()=>{
+  assert.match(html,/id="gymStationPopup"[^>]*hidden/);
+  assert.match(html,/id="gymStationGo"/);
+  assert.match(html,/popup\.hidden=false/);
+  assert.match(html,/STATION AVAILABLE/);
+});
+
+test('gym movement maps arrow up and down in the corrected direction',()=>{
+  assert.match(html,/keys\.has\('arrowdown'\)\?1:0\).*keys\.has\('arrowup'\)\?-1:0/s);
+});
+
+test('the three unwanted standalone training buttons are removed while Explore the Gym remains',()=>{
+  assert.match(html,/id="exploreGym"/);
+  assert.doesNotMatch(html,/id="help"/);
+  assert.doesNotMatch(html,/id="defenseTraining"/);
+  assert.doesNotMatch(html,/id="groundTraining"/);
+});
+
+test('online room menu displays all four requested room choices',()=>{
+  for(const label of ['Only You','Everyone Online','Friends That Are Online','Start a Private Room']){
+    assert.ok(html.includes(label),label+' choice is missing');
+  }
+});
