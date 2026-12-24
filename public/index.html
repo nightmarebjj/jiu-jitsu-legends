@@ -986,7 +986,7 @@ function gymWalk(){
   {name:'Coach Corner',x:-9,z:11,action:'START GUIDED TRAINING',run:()=>startLocal(true,'fundamentals')},
   {name:'Strength Area',x:-9,z:-10,action:'START TRAINING',run:()=>startLocal(true,'ground')}
  ];
- const obstacles=[{x:-15,z:9,w:5,d:1.4},{x:10,z:13,w:6,d:1.2},{x:16,z:5,w:3,d:2},{x:-12,z:-10,w:3,d:1}];
+ const obstacles=[{x:-15,z:9,w:5,d:1.4},{x:10.5,z:10,w:7,d:1.5},{x:10,z:13,w:6,d:1.2},{x:16,z:5,w:3,d:2},{x:15,z:-12,w:5,d:.8},{x:-12,z:-10,w:3,d:1}];
  let active=true,raf=0,last=performance.now(),near=null,drag=null,joyX=0,joyY=0,stickPointer=null;let remotePlayers=[];
  const gi=giOptions[validChoice(profile.giChoice,giOptions.length)]?.[1]||'#e8e8e8';
  const skin=skinOptions[validChoice(profile.skinChoice,skinOptions.length)]?.[1]||'#b77b54';
