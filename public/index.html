@@ -990,7 +990,8 @@ function gymWalk(){
  let active=true,raf=0,last=performance.now(),near=null,drag=null,joyX=0,joyY=0,stickPointer=null;
  const gi=giOptions[validChoice(profile.giChoice,giOptions.length)]?.[1]||'#e8e8e8';
  const skin=skinOptions[validChoice(profile.skinChoice,skinOptions.length)]?.[1]||'#b77b54';
- function cleanup(){active=false;cancelAnimationFrame(raf);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('pointermove',look);window.removeEventListener('pointerup',lookEnd);gymWalkCleanup=null;}
+ let gymPresenceTimer=null;
+ function cleanup(){active=false;cancelAnimationFrame(raf);if(gymPresenceTimer)clearInterval(gymPresenceTimer);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('pointermove',look);window.removeEventListener('pointerup',lookEnd);gymWalkCleanup=null;}
  gymWalkCleanup=cleanup;
  function down(e){const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault();}if((k==='e'||k==='enter')&&near){e.preventDefault();visit(near);}}
  function up(e){keys.delete(e.key.toLowerCase());}
@@ -1037,6 +1038,20 @@ function gymWalk(){
  }
  function frame(now){if(!active)return;const dt=Math.min(.05,(now-last)/1000);last=now;let f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0)-joyY,s=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joyX,l=Math.hypot(f,s)||1;f/=l;s/=l;const speed=5.5*dt,fx=Math.sin(player.yaw),fz=-Math.cos(player.yaw),nx=player.x+(fx*f+Math.cos(player.yaw)*s)*speed,nz=player.z+(fz*f-Math.sin(player.yaw)*s)*speed,blocked=obstacles.some(o=>Math.abs(nx-o.x)<o.w/2+.45&&Math.abs(nz-o.z)<o.d/2+.45);if(!blocked){player.x=Math.max(-18,Math.min(18,nx));player.z=Math.max(-17,Math.min(17,nz));}if(Math.abs(f)+Math.abs(s)>.05)player.walk+=dt*9;camera.x+=(player.x-camera.x)*Math.min(1,dt*5);camera.z+=(player.z+10-camera.z)*Math.min(1,dt*5);draw();raf=requestAnimationFrame(frame);}
  draw();raf=requestAnimationFrame(frame);
+ async function syncGymPresence(){
+  if(!active||!network?.enabled||!network?.token||!network?.view?.room){
+   $('#gymPresence').textContent=network?.enabled?'OPEN AN ONLINE ROOM TO SEE FRIENDS':'LOCAL EXPLORATION · OPEN ONLINE PLAY TO MEET PLAYERS';
+   remotePlayers=[];return;
+  }
+  try{
+   const view=await networkRequest('gym-position',{x:player.x,z:player.z,yaw:player.yaw,color:gi},true);
+   if(!active||!view?.room)return;
+   remotePlayers=(view.room.gymPlayers||[]).map(p=>({x:p.x,z:p.z,color:p.color,name:p.name}));
+   $('#gymPresence').textContent='ROOM '+view.room.code+' · '+view.room.players.length+' FIGHTERS';
+  }catch(error){$('#gymPresence').textContent='RECONNECTING TO ONLINE ROOM';}
+ }
+ void syncGymPresence();
+ gymPresenceTimer=setInterval(()=>{void syncGymPresence();},1100);
 }function campaign(){
  show('detail');
  const d=$('#detail');
