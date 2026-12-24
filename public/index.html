@@ -3890,7 +3890,7 @@ window.jjThreeReady=(async()=>{
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(stage.clientWidth,stage.clientHeight,false);renderer.shadowMap.enabled=false;renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9e2);scene.fog=new THREE.Fog(0x9bc9e2,85,250);
-  const camera=new THREE.PerspectiveCamera(78,stage.clientWidth/stage.clientHeight,.1,500);
+  const camera=new THREE.PerspectiveCamera(78,stage.clientWidth/stage.clientHeight,.025,900);
   scene.add(new THREE.HemisphereLight(0xd9efff,0x536b43,2.0));
   const sun=new THREE.DirectionalLight(0xffedcf,3.1);sun.position.set(-45,75,35);sun.castShadow=false;scene.add(sun);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,360),new THREE.MeshStandardMaterial({color:0x6c9e59,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=false;scene.add(ground);
@@ -3957,7 +3957,7 @@ window.jjThreeReady=(async()=>{
    for(const sx of [-1,1])for(const sz of [-1,1]){const wheel=new THREE.Group();const tire=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.22,20),rubber);tire.rotation.z=Math.PI/2;wheel.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.235,16),chrome);hub.rotation.z=Math.PI/2;wheel.add(hub);wheel.position.set(sx*1.06,.35,sz*1.3);g.add(wheel);}
    for(const sx of [-1,1]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.42,.18,.06),new THREE.MeshStandardMaterial({color:0xfff0c4,emissive:0xffd77b,emissiveIntensity:.3}));lamp.position.set(sx*.62,.69,-2.07);g.add(lamp);}
    const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.12,.18,.16),chrome);bumper.position.set(0,.36,-2.08);g.add(bumper);
-   g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(g);cars.push(g);}
+   g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false;o.renderOrder=3;}});g.frustumCulled=false;g.userData.isVehicle=true;scene.add(g);cars.push(g);}
   const player=new THREE.Group();const gi=new THREE.MeshStandardMaterial({color:0xecebe5,roughness:.95}),skin=new THREE.MeshStandardMaterial({color:0x986b52}),hair=new THREE.MeshStandardMaterial({color:0x30221e}),belt=new THREE.MeshStandardMaterial({color:0x28211d});
   // Living village: procedural residents and cars are synchronized to game simulation coordinates.
   const residentModels=[];
@@ -3984,7 +3984,7 @@ window.jjThreeReady=(async()=>{
     camera.position.set(p.x-Math.sin(p.yaw)*21,p.y+6.2,p.z+Math.cos(p.yaw)*21);camera.lookAt(p.x,p.y+1.7,p.z);
     (state.people||[]).forEach((person,i)=>{let model=residentModels[i];if(!model){model=makeResident(person.color,person.skin);residentModels[i]=model;}model.visible=true;model.position.set(person.x,0,person.z);model.rotation.y=person.yaw||0;});
     residentModels.slice((state.people||[]).length).forEach(m=>m.visible=false);
-    (state.cars||[]).forEach((car,i)=>{const model=cars[i];if(model){model.position.set(car.x,0,car.z);model.rotation.y=car.yaw||0;}});
+    (state.cars||[]).forEach((car,i)=>{const model=cars[i];if(model){model.visible=true;model.position.set(car.x,.015,car.z);model.rotation.y=car.yaw||0;model.updateMatrixWorld(true);}});
    }renderer.render(scene,camera);}
   return update;
  }
