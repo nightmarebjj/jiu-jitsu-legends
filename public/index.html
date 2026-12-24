@@ -998,7 +998,7 @@ function gymWalk(){
  function down(e){const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault();}if((k==='e'||k==='enter')&&near){e.preventDefault();visit(near);}}
  function up(e){keys.delete(e.key.toLowerCase());}
  window.addEventListener('keydown',down);window.addEventListener('keyup',up);
- function lookDown(e){if(e.pointerType==='touch')return;drag=e.clientX;}
+ function lookDown(e){drag=e.clientX;}
  function look(e){if(drag===null)return;player.yaw-=(e.clientX-drag)*.006;drag=e.clientX;}
  function lookEnd(){drag=null;}
  canvas.addEventListener('pointerdown',lookDown);window.addEventListener('pointermove',look);window.addEventListener('pointerup',lookEnd);
