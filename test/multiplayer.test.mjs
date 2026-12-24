@@ -640,3 +640,31 @@ test('players in the same online room can see live gym positions and safe colors
   assert.equal(safe.skin,'#b77b54');
   assert.equal(safe.hair,0);
 });
+
+
+test('world expedition obstacles unlock in order and the final launch course unlocks space',()=>{
+  const saved=[];
+  const f=fixture(['Explorer'],{store:data=>saved.push(data)});
+  const [player]=f.members;
+  assert.throws(()=>f.send(player,'world-obstacle',{id:'forest-course'}),/next obstacle/i);
+  for(const id of ['creek-crossing','forest-course','mountain-climb','wilderness-gauntlet','launch-site-course']){
+    const result=f.send(player,'world-obstacle',{id});
+    assert(result.me.world.obstacles.includes(id));
+  }
+  assert.equal(f.poll(player).me.world.spaceUnlocked,true);
+  assert.deepEqual(saved.at(-1).accounts[0].world.obstacles,
+    ['creek-crossing','forest-course','mountain-climb','wilderness-gauntlet','launch-site-course']);
+});
+
+test('each gym challenge can only be attempted once and harder wins award more rating',()=>{
+  const f=fixture(['Explorer']);
+  const [player]=f.members;
+  f.send(player,'world-gym-start',{gymId:'neighborhood-dojo'});
+  assert.throws(()=>f.send(player,'world-gym-start',{gymId:'neighborhood-dojo'}),/one challenge/i);
+  assert.throws(()=>f.send(player,'world-gym-finish',{gymId:'neighborhood-dojo',result:'win'}),/not complete/i);
+  f.step(21);
+  const result=f.send(player,'world-gym-finish',{gymId:'neighborhood-dojo',result:'win'});
+  assert.equal(result.me.rating,1020);
+  assert.throws(()=>f.send(player,'world-gym-start',{gymId:'neighborhood-dojo'}),/one challenge/i);
+  assert.throws(()=>f.send(player,'world-gym-start',{gymId:'mountain-gym'}),/complete more obstacles/i);
+});
