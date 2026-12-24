@@ -4057,10 +4057,15 @@ window.jjThreeReady=(async()=>{
    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.62,5,10),cloth);torso.position.y=1.35;g.add(torso);
    const head=new THREE.Mesh(new THREE.SphereGeometry(.25,18,14),skinMat);head.position.y=2.12;g.add(head);
    const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.26,16,12,0,Math.PI*2,0,Math.PI*.56),dark);hairCap.position.y=2.17;g.add(hairCap);const eyeMat=new THREE.MeshStandardMaterial({color:0x282321,roughness:.8}),eyeWhite=new THREE.MeshStandardMaterial({color:0xf4eee2,roughness:.7});for(const ex of [-.085,.085]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),eyeWhite);eye.position.set(ex,2.13,-.226);g.add(eye);const pupil=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),eyeMat);pupil.position.set(ex,2.13,-.255);g.add(pupil);}const smile=new THREE.Mesh(new THREE.BoxGeometry(.09,.018,.018),new THREE.MeshStandardMaterial({color:0x70463b,roughness:1}));smile.position.set(0,2.015,-.245);g.add(smile);
+   // Small clothing details keep residents from looking like plain colored capsules.
+   const pocketMat=new THREE.MeshStandardMaterial({color:new THREE.Color(color).multiplyScalar(.78),roughness:1});
+   const chestPocket=new THREE.Mesh(new THREE.BoxGeometry(.2,.22,.035),pocketMat);chestPocket.position.set(-.18,1.48,-.365);g.add(chestPocket);
+   const pocketStitch=new THREE.Mesh(new THREE.BoxGeometry(.16,.018,.012),new THREE.MeshStandardMaterial({color:0xd8d1c3,roughness:1}));pocketStitch.position.set(-.18,1.57,-.388);g.add(pocketStitch);
+   const collar=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,.1),pocketMat);collar.position.set(0,1.72,-.31);g.add(collar);
    const limbs={legs:[],arms:[],lastX:0,lastZ:0,phase:Math.random()*Math.PI*2};
    for(const side of [-1,1]){
     const legPivot=new THREE.Group();legPivot.position.set(side*.19,.78,0);g.add(legPivot);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,4,8),pantsMat);leg.position.y=-.3;legPivot.add(leg);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.29,.16,.43),shoeMat);shoe.position.set(0,-.62,-.09);legPivot.add(shoe);limbs.legs.push(legPivot);
-    const armPivot=new THREE.Group();armPivot.position.set(side*.48,1.68,0);g.add(armPivot);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,8),cloth);arm.position.y=-.28;arm.rotation.z=side*-.18;armPivot.add(arm);limbs.arms.push(armPivot);
+    const armPivot=new THREE.Group();armPivot.position.set(side*.48,1.68,0);g.add(armPivot);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,8),cloth);arm.position.y=-.28;arm.rotation.z=side*-.18;armPivot.add(arm);const hand=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),skinMat);hand.position.set(0,-.57,-.015);armPivot.add(hand);limbs.arms.push(armPivot);
    }
    g.userData.limbs=limbs;addContactShadow(g,1.65,1.9,.018);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);return g;}
   const movingCars=[];
