@@ -2631,6 +2631,44 @@ function arena(){
  const cacheKey=profile.gym+'|'+ready;
  if(!arenaCache||ready!==arenaCrowdReady||cacheKey!==arenaCacheTheme){arenaCrowdReady=ready;arenaCacheTheme=cacheKey;arenaCache=document.createElement('canvas');arenaCache.width=1400;arenaCache.height=788;let prev=g;g=arenaCache.getContext('2d');
  g.fillStyle=grad(0,0,0,788,'#040811','#24334a');g.fillRect(0,0,1400,788);
+ // Build a deeper championship venue: tiered stands, side galleries, trusses and hanging banners.
+ // All pieces are drawn in perspective toward the far end of the mat.
+ path([[0,120],[1400,120],[1400,292],[0,292]],grad(0,120,0,292,'#17283f','#0a1426'));
+ for(let row=0;row<5;row++){
+   const y=142+row*27, inset=row*28, h=17-row*1.2;
+   path([[inset,y],[1400-inset,y],[1400-inset+4,y+h],[inset-4,y+h]],row%2?'#1c304a':'#223a56','#415a76');
+   for(let seat=0;seat<28;seat++){
+     const x=18+seat*50+row*4;
+     const tone=(seat+row)%4;
+     const colors=['#6386a8','#a66b63','#b79a62','#527c83'];
+     box(x,y+3,25,h-4,3,colors[tone]);
+     ell(x+12,y+1,5,5,['#d5b99b','#c9a88b','#e0c5a5','#b99078'][tone]);
+   }
+ }
+ // Receding side galleries and their support columns create a visible room volume.
+ for(let side=0;side<2;side++){
+   const edge=side?1400:0,dir=side?-1:1;
+   path(side?[[1400,90],[1260,180],[1260,292],[1400,292]]:[[0,90],[140,180],[140,292],[0,292]],grad(edge,100,edge+dir*140,290,side?'#101e32':'#20334b',side?'#263b55':'#0c1729'));
+   for(let k=0;k<5;k++){
+     const x=side?1280+k*24:120-k*24;
+     path([[x,175+k*8],[x+dir*12,180+k*8],[x+dir*12,290],[x,290]],'#354c65','#607b94');
+     path([[x,175+k*8],[x+dir*12,180+k*8],[x+dir*28,171+k*8],[x+dir*16,166+k*8]],'#71879b');
+   }
+ }
+ // Roof trusses converge above the far end, with suspended arena lights.
+ for(let beam=0;beam<7;beam++){
+   const x=80+beam*207;
+   path([[x-7,0],[x+7,0],[700+(x-700)*.28+5,185],[700+(x-700)*.28-5,185]],'#253b55','#6c849a');
+   path([[x-7,0],[x+7,0],[x+22,15],[x-22,15]],'#405a73');
+   box(700+(x-700)*.28-13,178,26,7,3,'#d7efff');
+ }
+ // Championship banners hang in front of the upper galleries.
+ for(let i=0;i<4;i++){
+   const x=245+i*305;
+   path([[x,118],[x+74,118],[x+68,228],[x+37,246],[x+6,228]],i%2?'#244c70':'#6d293e','#d6b878');
+   g.textAlign='center';g.fillStyle='#f6dfaa';g.font='900 17px system-ui';g.fillText(i%2?'OPEN MAT':'LEGENDS',x+37,166);
+   g.fillStyle='#e8c979';g.font='1000 25px system-ui';g.fillText('★',x+37,205);
+ }
  if(ready){g.globalAlpha=.65;g.drawImage(crowd,0,0,1400,285);g.globalAlpha=1;}g.fillStyle=grad(0,0,0,300,'#030812b0','#07132122');g.fillRect(0,0,1400,300);
  for(let i=0;i<7;i++){let x=70+i*210;g.fillStyle='#101b2d';g.fillRect(x-40,0,80,22);let beam=g.createLinearGradient(x,12,700,500);beam.addColorStop(0,'#cce8ff25');beam.addColorStop(1,'#cce8ff00');path([[x-22,17],[x+22,17],[x+210,500],[x-210,500]],beam);box(x-29,8,58,5,2,'#dcf6ff');}
  box(475,38,450,78,7,'#080f1ce8');g.textAlign='center';g.fillStyle='#d3e6fa';g.font='800 13px system-ui';g.fillText('WORLD GRAPPLING CHAMPIONSHIP',700,63);g.fillStyle='#f8d27c';g.font='italic 1000 32px system-ui';g.fillText('JIU-JITSU LEGENDS',700,99);
