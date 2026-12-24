@@ -4094,8 +4094,8 @@ window.jjThreeReady=(async()=>{
     }
    }
    // Fine concentric ripples and a small stone fountain give the pond a focal point.
-   const rippleMat=new THREE.MeshBasicMaterial({color:0xb8e5e8,transparent:true,opacity:.34,side:THREE.DoubleSide});
-   for(let i=0;i<4;i++){const ripple=new THREE.Mesh(new THREE.TorusGeometry(1.05+i*.62,.025,5,48),rippleMat);ripple.rotation.x=Math.PI/2;ripple.position.set(-40,.105+i*.001,111);ripple.scale.set(1.35,.78,1);scene.add(ripple);}
+   const rippleMat=new THREE.MeshBasicMaterial({color:0xb8e5e8,transparent:true,opacity:.34,side:THREE.DoubleSide}),pondRipples=[];
+   for(let i=0;i<4;i++){const ripple=new THREE.Mesh(new THREE.TorusGeometry(1.05+i*.62,.025,5,48),rippleMat);ripple.rotation.x=Math.PI/2;ripple.position.set(-40,.105+i*.001,111);ripple.scale.set(1.35,.78,1);scene.add(ripple);pondRipples.push(ripple);}
    const fountainBase=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,.28,16),sandMat);fountainBase.position.set(-35,.22,115);scene.add(fountainBase);
    const fountainStem=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,1.25,12),woodMat);fountainStem.position.set(-35,.92,115);scene.add(fountainStem);
    const fountainBowl=new THREE.Mesh(new THREE.CylinderGeometry(.68,.32,.18,16),waterMat);fountainBowl.position.set(-35,1.58,115);scene.add(fountainBowl);
@@ -4223,7 +4223,7 @@ window.jjThreeReady=(async()=>{
     });
     residentModels.slice((state.people||[]).length).forEach(m=>m.visible=false);
     (state.cars||[]).forEach((car,i)=>{const model=cars[i];if(model){model.visible=true;model.position.set(car.x,.015,car.z);model.rotation.y=car.yaw||0;model.updateMatrixWorld(true);}});
-   }renderer.render(scene,camera);}
+   }const waterPulse=1+Math.sin(performance.now()*.0017)*.035;pondRipples.forEach(r=>r.scale.set(1.35*waterPulse,.78*waterPulse,1));renderer.render(scene,camera);}
   return update;
  }
  return init;
