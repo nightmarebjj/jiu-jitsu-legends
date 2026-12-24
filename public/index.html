@@ -4040,6 +4040,14 @@ window.jjThreeReady=(async()=>{
    const pondWalk=new THREE.Mesh(new THREE.RingGeometry(9.1,10.15,64),parkPathMat);pondWalk.rotation.x=-Math.PI/2;pondWalk.scale.set(1.45,.86,1);pondWalk.position.set(-38,.105,113);scene.add(pondWalk);
    const pathEdgeMat=new THREE.MeshStandardMaterial({color:0x8e948b,roughness:1});
    for(const radius of [9.08,10.17]){const edge=new THREE.Mesh(new THREE.TorusGeometry(radius,.055,5,64),pathEdgeMat);edge.rotation.x=Math.PI/2;edge.scale.set(1.45,.86,1);edge.position.set(-38,.12,113);scene.add(edge);}
+   const bollardMat=new THREE.MeshStandardMaterial({color:0x3e4b4e,metalness:.55,roughness:.48}),bollardGlow=new THREE.MeshStandardMaterial({color:0xffe8b2,emissive:0xffd27b,emissiveIntensity:.8,roughness:.32});
+   for(const [lx,lz] of [[-48,105],[-28,105],[-48,121],[-28,121]]){
+    const post=new THREE.Group();post.position.set(lx,0,lz);
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(.19,.23,.14,10),pathEdgeMat);base.position.y=.07;post.add(base);
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.72,10),bollardMat);stem.position.y=.48;post.add(stem);
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,.12,10),bollardMat);cap.position.y=.9;post.add(cap);
+    const glow=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),bollardGlow);glow.position.y=.88;post.add(glow);scene.add(post);
+   }
    // Fine concentric ripples and a small stone fountain give the pond a focal point.
    const rippleMat=new THREE.MeshBasicMaterial({color:0xb8e5e8,transparent:true,opacity:.34,side:THREE.DoubleSide});
    for(let i=0;i<4;i++){const ripple=new THREE.Mesh(new THREE.TorusGeometry(1.05+i*.62,.025,5,48),rippleMat);ripple.rotation.x=Math.PI/2;ripple.position.set(-40,.105+i*.001,111);ripple.scale.set(1.35,.78,1);scene.add(ripple);}
