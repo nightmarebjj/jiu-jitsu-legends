@@ -117,3 +117,13 @@ test('neighborhood residents have walking routes and talk interactions',()=>{
   assert.match(html,/TALK AGAIN/);
   assert.match(html,/person\.x\+=dx\/len/);
 });
+
+test('neighborhood cars accelerate, steer smoothly, collide safely, and exit beside the vehicle',()=>{
+  assert.match(html,/speed:0,color:/);
+  assert.match(html,/const throttle=/);
+  assert.match(html,/driving\.speed\+=\(target-driving\.speed\)/);
+  assert.match(html,/steer\*dt\*1\.85\*steeringScale/);
+  assert.match(html,/houses\.some\(h=>Math\.abs\(nx-h\.x\)<7/);
+  assert.match(html,/cars\.some\(c=>c!==driving&&Math\.hypot\(nx-c\.x,nz-c\.z\)<3\.1\)/);
+  assert.match(html,/driving\.x\+Math\.cos\(driving\.yaw\)\*2\.6/);
+});
