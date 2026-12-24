@@ -1329,7 +1329,24 @@ function gymWalk(startAt=null){
    scene.add(post);
   }
   trafficSignal(-11,20,0);trafficSignal(1,34,Math.PI);
-  houses.forEach(drawHouse);box(0,0,4,43,8,2,['#24364b','#1c2b3b','#30465a','#344b60']);label('JJ LEGENDS ACADEMY',0,9,3,'#fff0ad');
+  houses.forEach(drawHouse);box(0,0,4,43,8,2,['#24364b','#1c2b3b','#30465a','#344b60']);
+  // The academy gets a recognizable entrance, glazed windows and stone steps.
+  for(const wx of [-15,-8,8,15]){
+   box(wx,4.45,2.86,3.25,2.75,.18,['#8bb5c5','#426c82','#b4d7df','#d8edf0']);
+   box(wx,4.45,2.73,3.52,3.02,.12,['#d8d0bf','#9d907b','#f0e8d8','#f8f2e6']);
+   box(wx,4.45,2.65,.11,2.65,.12,['#354d5c','#253b49','#4e6978','#637e8c']);
+   box(wx,4.45,2.65,3.2,.1,.12,['#354d5c','#253b49','#4e6978','#637e8c']);
+   box(wx,4.45,2.61,.09,2.55,.1,['#dbe7e7','#b7c8c7','#f3f5ed','#fff']);
+  }
+  box(0,2.35,2.78,3.6,4.6,.24,['#a8b9b8','#6b7f82','#c7d5d0','#e2e8df']);
+  box(0,2.35,2.61,3.15,4.25,.12,['#24495e','#152f43','#3d7188','#8cb9c6']);
+  box(-.82,2.35,2.53,.08,4.05,.1,['#d7d0bf','#9c927f','#eee6d8','#fff7e8']);
+  box(.82,2.35,2.53,.08,4.05,.1,['#d7d0bf','#9c927f','#eee6d8','#fff7e8']);
+  box(.98,2.25,2.45,.09,.18,.08,['#d8b86b','#9c7838','#f1d58d','#fff0b5']);
+  for(const px of [-20.8,20.8])box(px,4,2.8,.42,7.4,.48,['#c4b89f','#8c806c','#ded3bd','#eee6d6']);
+  box(0,.16,1.55,7.4,.28,2.4,['#b9b4a6','#8c8e87','#d1ccbc','#e2ddce']);
+  box(0,.34,.78,6.4,.16,1.1,['#d2cbbb','#9a9b91','#e4dfd0','#f3eddf']);
+  label('JJ LEGENDS ACADEMY',0,9,3,'#fff0ad');
   // A proper town center, playground and picnic area.
   // JiuJitsu Village town square and its community academy market.
   box(0,.05,47,24,.12,13,['#b7a88b','#9c8d72','#c8b99b','#d6c6a8']);box(0,.2,47,9,1.5,5,['#a45d43','#774331','#bd7854','#d39168']);box(0,1.75,47,10,.45,5,['#78523a','#62402e','#946344','#b27b50']);label('JIUJITSU VILLAGE MARKET',0,3,47,'#fff0bc');
