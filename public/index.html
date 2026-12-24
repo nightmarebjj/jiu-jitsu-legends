@@ -1036,7 +1036,7 @@ function gymWalk(){
  updateGymRoomCode();
  const player={x:0,z:5,yaw:0,walk:0},camera={x:0,z:15};
  const stations=[
-  {name:'Main Mat',description:'Practice against AI and sharpen your skills.',x:-7,z:-5,action:'START SPARRING',run:()=>{mode='spar';startLocal();}},
+  {name:'Main Mat',description:'Training Mats: practice against AI and sharpen your skills.',x:-7,z:-5,action:'START SPARRING',run:()=>{mode='spar';startLocal();}},
   {name:'Open Mat',description:'Join online players for live matches and open mat sessions.',x:3,z:-5,action:'PLAY ONLINE',run:()=>openNetworkLobby()},
   {name:'Locker Room',description:'Change your moves and prepare your loadout.',x:6,z:7,action:'OPEN MOVE LOCKER',run:()=>page('locker')},
   {name:'Championship Board',description:'Check your career, rivals, and championship progress.',x:12,z:-10,action:'VIEW CAREER & RIVALS',run:()=>campaign()},
