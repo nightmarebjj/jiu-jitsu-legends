@@ -3897,7 +3897,9 @@ window.jjThreeReady=(async()=>{
   const roadMat=new THREE.MeshStandardMaterial({color:0x424c50,roughness:.96}),walkMat=new THREE.MeshStandardMaterial({color:0xb9b5a5,roughness:1});
   // Procedural, locally generated ground and roof textures: no paid asset/CDN dependency.
   function makeTexture(base,spots,count=900){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);for(let i=0;i<count;i++){const col=spots[i%spots.length];x.globalAlpha=.12+(i%5)*.035;x.fillStyle=col;const r=1+(i%7);x.beginPath();x.arc((i*73)%256,(i*137)%256,r,0,Math.PI*2);x.fill();}x.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t;}
-  const grassTexture=makeTexture('#78985b',['#456e43','#a4b879','#d2c68a','#355e3c'],1800);grassTexture.repeat.set(22,22);
+  const grassTexture=makeTexture('#78985b',['#456e43','#a4b879','#d2c68a','#355e3c'],2600);grassTexture.repeat.set(22,22);
+  const asphaltTexture=makeTexture('#41484a',['#626866','#252c2e','#555b58','#343b3d'],2400);asphaltTexture.repeat.set(7,2);roadMat.map=asphaltTexture;roadMat.color.set(0xffffff);roadMat.needsUpdate=true;
+  const concreteTexture=makeTexture('#b9b6aa',['#e0ddd1','#898b83','#a7a499'],1200);concreteTexture.repeat.set(4,3);walkMat.map=concreteTexture;walkMat.color.set(0xffffff);walkMat.needsUpdate=true;
   ground.material.map=grassTexture;ground.material.color.set(0xffffff);ground.material.needsUpdate=true;
   function slab(x,y,z,w,h,d,mat){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;scene.add(o);return o;}
   slab(0,-.015,27,220,.12,11,roadMat);slab(0,.005,60,220,.12,9.5,roadMat);slab(-5,.005,45,9.5,.12,95,roadMat);
