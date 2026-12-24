@@ -736,6 +736,11 @@ function botMovePriority(s,p,m){
     if(q&&Math.hypot(q.x-p.x,q.y-p.y)<68)value+=1.3;
     if(q?.style==='Wrestler'&&s.position==='standing'&&Math.hypot(q.x-p.x,q.y-p.y)<120)value+=1.4;
   }
+  // If this fighter just defended an opponent, prefer an immediate counter
+  // while the short reversal window is still open.
+  const counterReady=(p.counterUntil||0)>s.time&&p.counterAgainst===q?.id;
+  if(counterReady&&['throw','position','sub'].includes(m.kind))value+=2.8;
+  if(p.style==='Counter fighter'&&counterReady&&m.kind!=='block')value+=.8;
   if(p.style==='Guard specialist'&&(m.name==='Sweep'||m.kind==='sub'))value+=1.8;
   if(p.style==='Pressure passer'&&['Pass Guard','Knee Slice','Knee on Belly','Mount'].includes(m.name))value+=2;
   if(p.style==='Counter fighter'&&m.kind==='block')value+=1.2;
