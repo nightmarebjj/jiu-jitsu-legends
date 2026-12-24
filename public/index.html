@@ -3923,7 +3923,7 @@ window.jjThreeReady=(async()=>{
   for(const x of [-.28,.28]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.32,.85,.36),gi);leg.position.set(x,.48,0);player.add(leg);const arm=new THREE.Mesh(new THREE.BoxGeometry(.28,1.05,.32),gi);arm.position.set(x*2,1.52,0);player.add(arm);}
   player.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(player);
   function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}new ResizeObserver(resize).observe(stage);resize();
-  function update(state){if(!state)return;const p=state.player;player.position.set(p.x,p.y||0,p.z);player.rotation.y=p.yaw;const dist=state.outside?10:9;camera.position.set(p.x-Math.sin(p.yaw)*dist,p.y+5.2,p.z+Math.cos(p.yaw)*dist);camera.lookAt(p.x,p.y+1.25,p.z);renderer.render(scene,camera);}
+  function update(state){if(!state)return;const p=state.player;baseCanvas.style.opacity=state.outside?'0':'1';canvas.style.opacity=state.outside?'1':'0';if(state.outside){player.position.set(p.x,p.y||0,p.z);player.rotation.y=p.yaw;camera.position.set(p.x-Math.sin(p.yaw)*10,p.y+5.2,p.z+Math.cos(p.yaw)*10);camera.lookAt(p.x,p.y+1.25,p.z);}renderer.render(scene,camera);}
   return update;
  }
  return init;
