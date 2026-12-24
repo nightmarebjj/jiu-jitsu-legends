@@ -1131,13 +1131,54 @@ function gymWalk(startAt=null){
   part(.48,-.02,.23+bob,.17,.25,.18,[skinTone,skinTone,skinTone,skinTone],faceYaw+swing*.5);
   const head=project(x,1.16+bob+yOffset,z);
   if(head.visible){const r=Math.max(3,head.scale*.22);const g=ctx.createRadialGradient(head.x-r*.32,head.y-r*.38,1,head.x,head.y,r*1.2);g.addColorStop(0,'#ffe7ce');g.addColorStop(.72,skinTone);g.addColorStop(1,'#8d5b43');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(head.x,head.y,r*.79,r,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=skinTone;for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(head.x+side*r*.76,head.y+r*.02,r*.16,r*.24,0,0,Math.PI*2);ctx.fill();}if(hairStyle!==3){ctx.fillStyle='#34251f';ctx.beginPath();ctx.ellipse(head.x,head.y-r*.63,r*.82,r*.43,0,Math.PI,Math.PI*2);ctx.fill();}}
-  const eyeA=project(x+sa*.19-ca*.065,1.19+bob+yOffset,z-ca*.19-sa*.065),eyeB=project(x+sa*.19+ca*.065,1.19+bob+yOffset,z-ca*.19+sa*.065);
-  for(const eye of [eyeA,eyeB])if(eye.visible){ctx.fillStyle='#30251f';ctx.beginPath();ctx.ellipse(eye.x,eye.y,Math.max(.8,eye.scale*.011),Math.max(1,eye.scale*.014),0,0,Math.PI*2);ctx.fill();}
+  if(!me){const eyeA=project(x+sa*.19-ca*.065,1.19+bob+yOffset,z-ca*.19-sa*.065),eyeB=project(x+sa*.19+ca*.065,1.19+bob+yOffset,z-ca*.19+sa*.065);for(const eye of [eyeA,eyeB])if(eye.visible){ctx.fillStyle='#30251f';ctx.beginPath();ctx.ellipse(eye.x,eye.y,Math.max(.8,eye.scale*.011),Math.max(1,eye.scale*.014),0,0,Math.PI*2);ctx.fill();}}
   label(name,x,1.65+yOffset,z,me?'#ffe58a':'#d9edff');
  }
  function outside(){return player.z>18||Math.abs(player.x)>20;}
  function tree(x,z,size=1){box(x,0,z,.34*size,1.35*size,.34*size,['#62432e','#493323','#7a5536','#8e6947']);const p=project(x,2*size,z);if(p.visible){ctx.beginPath();ctx.arc(p.x,p.y,p.scale*.72*size,0,Math.PI*2);ctx.fillStyle='#376b49';ctx.fill();ctx.beginPath();ctx.arc(p.x-p.scale*.28*size,p.y+p.scale*.08*size,p.scale*.43*size,0,Math.PI*2);ctx.fillStyle='#4d8654';ctx.fill();}}
- function drawHouse(h){const x=h.x,z=h.z;box(x,0,z,11,4.5,8,[h.color,'#8c745d',h.color,h.color]);box(x,4.45,z,12,1.25,9,[h.roof,h.roof,h.roof,h.roof]);box(x,4.25,z-4.52,11.6,.22,.22,['#e8d5b1','#aa9271','#f6e7c8','#fff0d0']);box(x,4.25,z+4.52,11.6,.22,.22,['#e8d5b1','#aa9271','#f6e7c8','#fff0d0']);box(x-2.8,1.9,z-4.08,2.1,1.65,.12,['#34566a','#233c51','#4d7185','#8ed4e7']);box(x+2.8,1.9,z-4.08,2.1,1.65,.12,['#34566a','#233c51','#4d7185','#8ed4e7']);for(const wx of [-2.8,2.8]){box(x+wx,1.9,z-4.17,.12,1.8,.12,['#f0e2c7','#bca989','#fff4dd','#fff4dd']);box(x+wx,1.9,z-4.18,2.2,.1,.12,['#f0e2c7','#bca989','#fff4dd','#fff4dd']);box(x+wx,1.9,z-4.16,.08,1.55,.1,['#f0e2c7','#bca989','#fff4dd','#fff4dd']);}box(x,1.2,z-4.12,1.45,2.4,.18,['#674632','#432f24','#7d583b','#9c7651']);box(x,2.45,z-4.24,1.6,.16,.16,['#e2c99d','#aa8a5f','#f2dfbd','#fff0d1']);box(x+.42,1.1,z-4.25,.09,.09,.08,['#e9c86d','#b58b38','#f8e5a2','#fff1c5']);box(x,2.65,z-4.25,.22,.22,.1,['#f3d27c','#d9a94b','#fff0b4','#fff0b4']);box(x,0,z-7,3.3,.08,5,['#9b9a8c','#777d79','#b6b1a0','#c7c0ad']);box(x-4.1,.5,z-4.8,.22,1,.22,['#d9e1dd','#a7b6ad','#eef4ed','#f5f5e9']);box(x+4.1,.5,z-4.8,.22,1,.22,['#d9e1dd','#a7b6ad','#eef4ed','#f5f5e9']);box(x-5.9,.04,z-8.5,2.1,.08,3.2,['#5a8b51','#477645','#6a9c5a','#76a965']);box(x+5.9,.04,z-8.5,2.1,.08,3.2,['#5a8b51','#477645','#6a9c5a','#76a965']);box(x+6,.03,z-4,.55,.7,.45,['#79583d','#5b402e','#8e6c4b','#b38c5c']);box(x-6,.03,z-4,.55,.7,.45,['#79583d','#5b402e','#8e6c4b','#b38c5c']);box(x+1.3,.03,z-9,.65,.7,.45,['#6b4931','#4d3426','#8c6645','#a77b4f']);tree(x-7,z-3,.9);tree(x+7,z+1,1.05);label(h.name,x,6.3,z-2,'#fff0b6');}
+ function drawHouse(h){
+  const x=h.x,z=h.z;
+  // Four complete exterior walls and a pitched roof, not a flat lid.
+  box(x,0,z,11,4.5,8,[h.color,'#8c745d',h.color,h.color]);
+  // Front and rear gable ends.
+  poly([[x-5.7,4.35,z-4.2],[x+5.7,4.35,z-4.2],[x,6.35,z-4.2]],h.roof);
+  poly([[x-5.7,4.35,z+4.2],[x+5.7,4.35,z+4.2],[x,6.35,z+4.2]],h.roof);
+  // Two sloping roof planes, with visible fascia and ridge.
+  poly([[x-6,4.45,z-4.55],[x,6.45,z-4.55],[x,6.45,z+4.55],[x-6,4.45,z+4.55]],h.roof);
+  poly([[x,6.45,z-4.55],[x+6,4.45,z-4.55],[x+6,4.45,z+4.55],[x,6.45,z+4.55]],h.roof);
+  box(x,6.42,z, .22,.18,9.25,['#e8d5b1','#aa9271','#f6e7c8','#fff0d0']);
+  // Front windows with frames and crossbars.
+  for(const wx of [-2.8,2.8]){
+   box(x+wx,1.95,z-4.12,2.1,1.65,.14,['#34566a','#233c51','#4d7185','#8ed4e7']);
+   box(x+wx,1.95,z-4.22,.13,1.82,.14,['#f0e2c7','#bca989','#fff4dd','#fff4dd']);
+   box(x+wx,1.95,z-4.22,2.22,.13,.14,['#f0e2c7','#bca989','#fff4dd','#fff4dd']);
+   box(x+wx,1.95,z-4.24,.09,1.5,.12,['#f0e2c7','#bca989','#fff4dd','#fff4dd']);
+  }
+  // Front door, lintel, knob and porch.
+  box(x,1.2,z-4.18,1.45,2.4,.2,['#674632','#432f24','#7d583b','#9c7651']);
+  box(x,2.45,z-4.3,1.65,.16,.16,['#e2c99d','#aa8a5f','#f2dfbd','#fff0d1']);
+  box(x+.43,1.1,z-4.31,.09,.09,.08,['#e9c86d','#b58b38','#f8e5a2','#fff1c5']);
+  box(x,0,z-7,3.3,.08,5,['#9b9a8c','#777d79','#b6b1a0','#c7c0ad']);
+  // Side-wall windows: these were missing, leaving the houses looking unfinished as you walked around them.
+  for(const side of [-1,1])for(const wz of [-1.8,2.0]){
+   box(x+side*5.58,2,z+wz, .14,1.55,1.9,['#34566a','#233c51','#4d7185','#8ed4e7'],Math.PI/2);
+   box(x+side*5.68,2,z+wz,.14,1.72,.12,['#f0e2c7','#bca989','#fff4dd','#fff4dd'],Math.PI/2);
+   box(x+side*5.68,2,z+wz,.14,.12,2.02,['#f0e2c7','#bca989','#fff4dd','#fff4dd'],Math.PI/2);
+  }
+  // Foundation trim, corner posts, garden beds and chimney.
+  box(x-5.56,.12,z,.16,.24,8.15,['#e2d2b6','#a99477','#f0e3ca','#f0e3ca']);
+  box(x+5.56,.12,z,.16,.24,8.15,['#e2d2b6','#a99477','#f0e3ca','#f0e3ca']);
+  box(x-5.35,.5,z-4.12,.2,1,.2,['#d9e1dd','#a7b6ad','#eef4ed','#f5f5e9']);
+  box(x+5.35,.5,z-4.12,.2,1,.2,['#d9e1dd','#a7b6ad','#eef4ed','#f5f5e9']);
+  box(x+4.6,4.95,z+2.2,.75,2,.8,['#875c48','#684535','#9a7058','#b48669']);
+  box(x-5.9,.04,z-8.5,2.1,.08,3.2,['#5a8b51','#477645','#6a9c5a','#76a965']);
+  box(x+5.9,.04,z-8.5,2.1,.08,3.2,['#5a8b51','#477645','#6a9c5a','#76a965']);
+  box(x+6,.03,z-4,.55,.7,.45,['#79583d','#5b402e','#8e6c4b','#b38c5c']);
+  box(x-6,.03,z-4,.55,.7,.45,['#79583d','#5b402e','#8e6c4b','#b38c5c']);
+  box(x+1.3,.03,z-9,.65,.7,.45,['#6b4931','#4d3426','#8c6645','#a77b4f']);
+  tree(x-7,z-3,.9);tree(x+7,z+1,1.05);
+  label(h.name,x,6.9,z-2,'#fff0b6');
+ }
  function drawCar(c){const x=c.x,z=c.z,a=c.yaw;box(x,.35,z,2.15,.62,4.1,[c.color,'#26323b','#34424b',c.color],a);box(x,.82,z-.15,1.72,.72,2.05,['#253e50','#1b2e3d','#36566a','#52778a'],a);box(x,1.02,z-1.15,1.35,.3,.1,['#8ac5d6','#426a7b','#9ad9e5','#b9e8ed'],a);box(x,1.02,z+.85,1.35,.3,.1,['#8ac5d6','#426a7b','#9ad9e5','#b9e8ed'],a);for(const side of [-1,1])for(const end of [-1,1]){const wx=x+Math.cos(a)*side*1.05+Math.sin(a)*end*1.25,wz=z+Math.sin(a)*side*1.05-Math.cos(a)*end*1.25;box(wx,.28,wz,.22,.55,.65,['#101820','#080d12','#17212a','#222b31'],a);}box(x,.38,z-2.08,1.4,.18,.12,['#fff2bb','#fff2bb','#fff2bb','#fff2bb'],a);label(c.name,x,1.8,z,'#fff5c4');}
  function drawOutdoor(){
   const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#4c9bd6');sky.addColorStop(.38,'#9bcde7');sky.addColorStop(.7,'#d8e8e5');sky.addColorStop(1,'#6d9b62');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);const sun=ctx.createRadialGradient(W*.78,H*.14,4,W*.78,H*.14,190);sun.addColorStop(0,'#fff6d9aa');sun.addColorStop(.3,'#fff0c044');sun.addColorStop(1,'#fff0c000');ctx.fillStyle=sun;ctx.fillRect(0,0,W,H);
