@@ -248,6 +248,13 @@ body.match-active.device-mobile #match.second-touch-active #secondPlayerTouch{di
   body.device-mobile #match #moveDock #combatSlots button{max-width:48px;min-height:44px}
 }
 
+
+.gym3d-shell{max-width:1450px;margin:0 auto;padding:12px;background:linear-gradient(145deg,#172b48,#0b152b);border:1px solid #6487b7;border-radius:16px;box-shadow:0 16px 40px #0008}
+.gym3d-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px}.gym3d-head h1{margin:3px 0;color:#ffdf83;font-size:clamp(20px,3vw,34px)}.gym3d-head p{margin:3px 0;color:#c8d9ed}.gym3d-presence{padding:9px 12px;border:1px solid #7194c0;border-radius:8px;background:#0c1b32;color:#cce5ff;font-size:12px}
+.gym3d-stage{position:relative;overflow:hidden;border:2px solid #7b9dbd;border-radius:12px;background:#15283d;box-shadow:inset 0 0 40px #0008}.gym3d-stage canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none}
+.gym3d-location{position:absolute;top:12px;left:12px;padding:7px 11px;border-radius:7px;background:#071427d9;border:1px solid #8eb8d8;color:#ffdf83;font-size:12px;letter-spacing:.08em}.gym3d-crosshair{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:20px;color:#fff9;pointer-events:none}.gym3d-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:90%;text-align:center;padding:8px 14px;border-radius:8px;background:#071427d9;color:#f1f6ff;font-size:clamp(10px,1.2vw,14px);white-space:nowrap}
+.gym3d-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px}.gym3d-pad{position:relative;flex:none;width:clamp(100px,13vw,150px);aspect-ratio:1;border:2px solid #a9c9e8;border-radius:50%;background:radial-gradient(circle,#2b4c70,#101d35);touch-action:none;box-shadow:inset 0 0 22px #0009}.gym3d-stick{position:absolute;left:50%;top:50%;width:38%;height:38%;border:2px solid #e6f2ff;border-radius:50%;background:linear-gradient(#d8e7f6,#637e9b);transform:translate(-50%,-50%);pointer-events:none}.gym3d-actions{display:flex;flex:1;flex-direction:column;align-items:center;gap:6px}.gym3d-actions button{min-width:min(100%,270px);padding:13px}.gym3d-actions small{color:#c4d5e9;text-align:center}.gym3d-stations{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-top:1px solid #ffffff20;color:#d7e9fa;font-size:12px}
+@media(max-width:650px){.gym3d-shell{padding:5px}.gym3d-head{align-items:flex-start;flex-direction:column}.gym3d-controls{gap:7px}.gym3d-pad{width:100px}.gym3d-actions button{padding:10px;font-size:11px}.gym3d-actions small{font-size:9px}.gym3d-hint{bottom:5px;padding:5px 7px;font-size:9px}.gym3d-stations{font-size:10px;gap:6px}}
 </style><style>
 #combatSlots button.readyMove,#topMoves button.readyMove{border-color:#62e6ac!important;box-shadow:inset 0 -3px 0 #249e76,0 0 10px #2aeab42b!important}#combatSlots button.unavailable,#topMoves button.unavailable{opacity:.46!important;filter:saturate(.5)}#combatSlots button.defenseReady,#topMoves button.defenseReady{border-color:#ffdc79!important;animation:jjPulse .5s alternate infinite}@keyframes jjPulse{to{box-shadow:0 0 18px #f8ce65!important}}@media(prefers-reduced-motion:reduce){#combatSlots button.defenseReady,#topMoves button.defenseReady{animation:none}} 
 </style><style>.teachPanel{max-width:850px!important;text-align:center}.teachRow{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.teachButton{min-width:65px;min-height:48px;font-size:12px;border-radius:3px}.teachButton small{display:block;font-size:10px}.teachActive{outline:3px solid #ffd760!important;background:#80601e!important;box-shadow:0 0 14px #ffd760!important}.teachMat{margin:10px 0;border:2px solid #8cb7ed;border-radius:8px;overflow:hidden}.teachMat svg{display:block;max-height:290px}.teachDock{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}.teachQuick{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.teachJoy button{border-radius:50%;min-height:76px;min-width:76px}#teachFeedback{color:#ffe195;font-weight:bold}</style><style id="championshipPolish">:root{--jj-gold:#f4cd80}body{background:#080e19}header{background:#0b1422;border-bottom:1px solid #31465d}.panel{background:linear-gradient(145deg,#17273bfa,#0a1424fa);border-color:#3c5067;box-shadow:0 12px 28px #0005}.gold{background:linear-gradient(180deg,#ffe4a2,#d6a249)!important;color:#17202b!important;text-shadow:none!important}button:focus-visible{outline:3px solid #f4cd80;outline-offset:2px}#pauseShade{position:absolute;inset:0;z-index:80;display:grid;place-items:center;background:#050b17d9;backdrop-filter:blur(6px)}#pauseShade[hidden]{display:none}#pauseShade>div{text-align:center;padding:32px;background:#132439;border:1px solid #56728d;border-radius:16px;box-shadow:0 20px 80px #0008}#pauseShade h1{color:#f4cd80}#pauseShade small{letter-spacing:.16em}#pauseShade button{padding:14px 28px}#combatSlots button.readyMove,#topMoves button.readyMove{box-shadow:inset 0 0 0 2px #67dcb5,0 0 12px #45d9a333}#combatSlots button.unavailable,#topMoves button.unavailable{opacity:.52}#clock{font-variant-numeric:tabular-nums}#hud .meter.green i{background:linear-gradient(90deg,#d9a644,#ffe4a2)}#hud .meter.blue i{background:linear-gradient(90deg,#2d82b4,#74e9f4)}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style><style>
@@ -966,90 +973,71 @@ const worlds=Array.from({length:100},(_,i)=>['Fundamentals','Guard Academy','Mat
 const gymDirectory=[{"name":"Northern Tribe Brazilian Jiu-Jitsu","location":"Plano, Texas","website":"https://www.northerntribebjj.com"},{"name":"Gracie Barra Little Elm","location":"Aubrey, Texas"},{"name":"Combate Academy","location":"Cross Roads, Texas"},{"name":"Daisy Fresh Jiu-Jitsu North Texas","location":"Denton, Texas"},{"name":"Samurai Brazilian Jiu-Jitsu","location":"Prosper, Texas"},{"name":"Caveirinha Jiu-Jitsu Family Academy – West Frisco","location":"Frisco, Texas"},{"name":"Gracie Barra Frisco","location":"Frisco, Texas"},{"name":"Neutral Grounds","location":"Frisco, Texas"},{"name":"Caveirinha Jiu-Jitsu Family Academy – Prosper","location":"Prosper, Texas"},{"name":"Carlos Machado Jiu Jitsu Denton","location":"Denton, Texas"},{"name":"Progresso Jiu Jitsu Frisco","location":"Frisco, Texas"},{"name":"Gracie Barra Argyle","location":"Argyle, Texas"},{"name":"Schembri Method Jiu Jitsu","location":"Argyle, Texas"},{"name":"Eclipse BJJ and Grappling Academy","location":"Krum, Texas"},{"name":"Diamondback Jiu-Jitsu","location":"Frisco, Texas"},{"name":"Rampage Jiu-Jitsu Academy","location":"Argyle, Texas"},{"name":"Jesse Palmer Brazilian Jiu Jitsu","location":"Plano, Texas"},{"name":"Carlson Gracie DFW","location":"Lewisville, Texas"},{"name":"Phat's Fight Club","location":"Aubrey, Texas"},{"name":"Alliance Jiu-Jitsu","location":"São Paulo, Brazil"},{"name":"Atos Jiu-Jitsu","location":"San Diego, California"},{"name":"Checkmat","location":"Long Beach, California"},{"name":"Gracie Barra","location":"Worldwide network"},{"name":"Renzo Gracie Academy","location":"New York, New York"},{"name":"Marcelo Garcia Jiu-Jitsu","location":"New York, New York"},{"name":"Unity Jiu Jitsu","location":"New York, New York"},{"name":"Art of Jiu Jitsu","location":"Costa Mesa, California"},{"name":"AOJ+","location":"Costa Mesa, California"},{"name":"New Wave Jiu Jitsu","location":"Austin, Texas"},{"name":"B-Team Jiu-Jitsu","location":"Austin, Texas"},{"name":"10th Planet Jiu Jitsu","location":"Los Angeles, California"},{"name":"Legion American Jiu Jitsu","location":"San Diego, California"},{"name":"Ribeiro Jiu-Jitsu","location":"San Diego, California"},{"name":"Carlson Gracie Jiu-Jitsu","location":"Chicago, Illinois"},{"name":"Gracie Humaitá","location":"Rio de Janeiro, Brazil"},{"name":"GF Team","location":"Rio de Janeiro, Brazil"},{"name":"Nova União","location":"Rio de Janeiro, Brazil"},{"name":"Fight Sports","location":"Miami, Florida"},{"name":"Pedigo Submission Fighting","location":"Mount Vernon, Illinois"},{"name":"Six Blades Jiu-Jitsu","location":"Austin, Texas"},{"name":"Gracie Elite","location":"Worldwide network"},{"name":"Cicero Costha Jiu-Jitsu","location":"São Paulo, Brazil"},{"name":"Mendes Bros Jiu-Jitsu","location":"Costa Mesa, California"},{"name":"Māximo Jiu-Jitsu","location":"United States"},{"name":"Moya Brand Jiu-Jitsu","location":"United States"},{"name":"Studio 540","location":"Solana Beach, California"},{"name":"RGA Texas","location":"Texas"},{"name":"Gracie University","location":"Torrance, California"},{"name":"Paragon Jiu-Jitsu","location":"Santa Barbara, California"},{"name":"Syndicate MMA","location":"Las Vegas, Nevada"},{"name":"MMA Lab","location":"Glendale, Arizona"},{"name":"Serra BJJ","location":"Huntington, New York"},{"name":"Brasa Jiu-Jitsu","location":"Worldwide network"},{"name":"Checkmat HQ","location":"Long Beach, California"},{"name":"AOJ","location":"Costa Mesa, California"},{"name":"Tristar Gym","location":"Montreal, Canada"},{"name":"Gracie Barra Plano","location":"Plano, Texas"},{"name":"Progresso Jiu Jitsu Plano","location":"Plano, Texas"},{"name":"McKinney Jiu-Jitsu","location":"McKinney, Texas"},{"name":"Rockstar Martial Arts","location":"North Texas"},{"name":"Zilla Brazilian Jiu-Jitsu","location":"North Texas"},{"name":"Genesis Jiu Jitsu","location":"North Texas"},{"name":"Neanderthal Fight Company","location":"North Texas"}];
 let gymWalkCleanup=null;
 function gymWalk(){
- gymWalkCleanup?.();
- show('detail');
+ gymWalkCleanup?.();show('detail');
  const d=$('#detail');
- d.innerHTML=`<div class="panel gym-walk">
-  <h1>YOUR ACADEMY · EXPLORE</h1>
-  <p>Walk around your gym. Visit the mats, locker room, coach, fighter studio, and championship board.</p>
-  <canvas id="gymWalkCanvas" width="900" height="540" aria-label="Top-down view of your walkable jiu-jitsu academy"></canvas>
-  <div class="gym-walk-controls">
-   <div class="gym-pad" aria-label="Movement controls">
-    <button data-dir="up" aria-label="Move up">▲</button><button data-dir="left" aria-label="Move left">◀</button><button data-dir="down" aria-label="Move down">▼</button><button data-dir="right" aria-label="Move right">▶</button>
-   </div>
-   <div class="gym-action"><strong id="gymPrompt">Use WASD, arrow keys, or the directional pad to explore.</strong><p class="gym-hint">Walk close to a station to interact. Press Enter or tap the action button.</p><button id="gymInteract" class="gold" disabled>NO STATION NEARBY</button></div>
-   <button id="gymExit">BACK TO LOBBY</button>
-  </div>
- </div>`;
- const canvas=$('#gymWalkCanvas'),ctx=canvas.getContext('2d');
- const held=new Set();
+ d.innerHTML=\`<section class="gym3d-shell"><header class="gym3d-head"><div><small>JIU-JITSU LEGENDS · FREE ROAM</small><h1>EXPLORE THE GYM</h1><p>Walk the academy, meet players, and visit each station.</p></div><div class="gym3d-presence" id="gymPresence">SOLO EXPLORATION</div></header><div class="gym3d-stage"><canvas id="gymWalkCanvas" width="1280" height="720" aria-label="Three-dimensional walkable jiu-jitsu academy"></canvas><div class="gym3d-location" id="gymLocation">MAIN FLOOR</div><div class="gym3d-crosshair">＋</div><div class="gym3d-hint" id="gymPrompt">WASD / arrows to move · drag to look · approach a station to interact</div></div><div class="gym3d-controls"><div class="gym3d-pad" id="gymPad" aria-label="Movement joystick"><div class="gym3d-stick" id="gymStick"></div></div><div class="gym3d-actions"><button id="gymInteract" class="gold" disabled>NO STATION NEARBY</button><small>PC: WASD / arrows · drag to look · E: interact</small></div><button id="gymExit">EXIT TO LOBBY</button></div><div class="gym3d-stations"><span>🥋 Main mats</span><span>🏋️ Strength area</span><span>🧑‍🏫 Coach corner</span><span>👕 Locker room</span><span>🏆 Championship wall</span><span>🎨 Fighter studio</span></div></section>\`;
+ const canvas=$('#gymWalkCanvas'),ctx=canvas.getContext('2d'),W=1280,H=720,keys=new Set();
+ const player={x:0,z:5,yaw:0,walk:0},camera={x:0,z:15};
  const stations=[
-  {name:'Training Mats',x:245,y:190,action:'START SPARRING',run:()=>{mode='spar';startLocal();}},
-  {name:'Locker Room',x:395,y:478,action:'OPEN MOVE LOCKER',run:()=>page('locker')},
-  {name:'Championship Board',x:735,y:115,action:'VIEW CAREER & RIVALS',run:()=>campaign()},
-  {name:'Fighter Studio',x:735,y:475,action:'CUSTOMIZE FIGHTER',run:()=>page('fighters')},
-  {name:'Coach Corner',x:125,y:425,action:'START GUIDED TRAINING',run:()=>startLocal(true,'fundamentals')}
+  {name:'Training Mats',x:-7,z:-5,action:'START SPARRING',run:()=>{mode='spar';startLocal();}},
+  {name:'Locker Room',x:8,z:8,action:'OPEN MOVE LOCKER',run:()=>page('locker')},
+  {name:'Championship Board',x:15,z:-12,action:'VIEW CAREER & RIVALS',run:()=>campaign()},
+  {name:'Fighter Studio',x:15,z:5,action:'CUSTOMIZE FIGHTER',run:()=>page('fighters')},
+  {name:'Coach Corner',x:-12,z:9,action:'START GUIDED TRAINING',run:()=>startLocal(true,'fundamentals')},
+  {name:'Strength Area',x:-12,z:-10,action:'START TRAINING',run:()=>startLocal(true,'ground')}
  ];
- const obstacles=[{x:45,y:355,w:155,h:68},{x:310,y:380,w:170,h:76},{x:620,y:355,w:190,h:75}];
- const player={x:450,y:300};
- let active=true,raf=0,last=performance.now(),near=null;
- function cleanup(){active=false;cancelAnimationFrame(raf);window.removeEventListener('keydown',onKeyDown);window.removeEventListener('keyup',onKeyUp);gymWalkCleanup=null;}
+ const obstacles=[{x:-7,z:-5,w:8,d:7},{x:3,z:-5,w:8,d:7},{x:8,z:8,w:6,d:2},{x:15,z:5,w:5,d:3},{x:15,z:-12,w:6,d:2},{x:-12,z:9,w:4,d:3}];
+ let active=true,raf=0,last=performance.now(),near=null,drag=null,joyX=0,joyY=0,stickPointer=null;
+ const gi=giOptions[validChoice(profile.giChoice,giOptions.length)]?.[1]||'#e8e8e8';
+ const skin=skinOptions[validChoice(profile.skinChoice,skinOptions.length)]?.[1]||'#b77b54';
+ function cleanup(){active=false;cancelAnimationFrame(raf);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('pointermove',look);window.removeEventListener('pointerup',lookEnd);gymWalkCleanup=null;}
  gymWalkCleanup=cleanup;
- function onKeyDown(e){const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){held.add(k);e.preventDefault();}if(k==='enter'&&near){e.preventDefault();visit(near);}}
- function onKeyUp(e){held.delete(e.key.toLowerCase());}
- window.addEventListener('keydown',onKeyDown);window.addEventListener('keyup',onKeyUp);
- document.querySelectorAll('.gym-pad [data-dir]').forEach(button=>{
-  const dir=button.dataset.dir;
-  const down=e=>{e.preventDefault();held.add(dir);};
-  const up=e=>{e.preventDefault();held.delete(dir);};
-  button.addEventListener('pointerdown',down);button.addEventListener('pointerup',up);
-  button.addEventListener('pointerleave',up);button.addEventListener('pointercancel',up);
- });
- function visit(station){if(!station||!active)return;cleanup();station.run();}
- $('#gymInteract').onclick=()=>visit(near);
- $('#gymExit').onclick=()=>{cleanup();page('home');};
- function rounded(x,y,w,h,r,color,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke();}}
+ function down(e){const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault();}if((k==='e'||k==='enter')&&near){e.preventDefault();visit(near);}}
+ function up(e){keys.delete(e.key.toLowerCase());}
+ window.addEventListener('keydown',down);window.addEventListener('keyup',up);
+ function lookDown(e){if(e.pointerType==='touch')return;drag=e.clientX;}
+ function look(e){if(drag===null)return;player.yaw-=(e.clientX-drag)*.006;drag=e.clientX;}
+ function lookEnd(){drag=null;}
+ canvas.addEventListener('pointerdown',lookDown);window.addEventListener('pointermove',look);window.addEventListener('pointerup',lookEnd);
+ const pad=$('#gymPad'),stick=$('#gymStick');
+ function stickMove(e){const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),lim=r.width*.32,len=Math.hypot(dx,dy)||1;joyX=dx/len*Math.min(1,len/lim);joyY=dy/len*Math.min(1,len/lim);stick.style.transform='translate(calc(-50% + '+joyX*lim+'px),calc(-50% + '+joyY*lim+'px))';}
+ pad.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;pad.setPointerCapture(e.pointerId);stickMove(e);});
+ pad.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)stickMove(e);});
+ function stickEnd(e){if(e.pointerId!==stickPointer)return;stickPointer=null;joyX=joyY=0;stick.style.transform='translate(-50%,-50%)';}
+ pad.addEventListener('pointerup',stickEnd);pad.addEventListener('pointercancel',stickEnd);
+ function visit(s){if(!s||!active)return;cleanup();s.run();}
+ $('#gymInteract').onclick=()=>visit(near);$('#gymExit').onclick=()=>{cleanup();page('home');};
+ function project(x,y,z){const dx=x-camera.x,dz=z-camera.z,c=Math.cos(player.yaw),s=Math.sin(player.yaw),rx=dx*c-dz*s,rz=dx*s+dz*c,dep=rz+18,scale=560/Math.max(2,dep);return{x:W/2+rx*scale,y:H*.48+(1.6-y)*scale,scale,dep};}
+ function poly(points,color){ctx.beginPath();points.forEach((v,i)=>{const p=project(...v);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});ctx.closePath();ctx.fillStyle=color;ctx.fill();}
+ function box(x,y,z,w,h,dep,col){const p=[[x-w/2,y,z-dep/2],[x+w/2,y,z-dep/2],[x+w/2,y,z+dep/2],[x-w/2,y,z+dep/2]],t=p.map(v=>[v[0],v[1]+h,v[2]]);poly([p[0],p[1],t[1],t[0]],col[0]);poly([p[1],p[2],t[2],t[1]],col[1]);poly([p[2],p[3],t[3],t[2]],col[2]);poly(t,col[3]);}
+ function label(txt,x,y,z,color='#fff'){const p=project(x,y,z);ctx.textAlign='center';ctx.font='900 '+Math.max(10,p.scale*.23)+'px system-ui';ctx.fillStyle='#081321';ctx.fillText(txt,p.x+2,p.y+2);ctx.fillStyle=color;ctx.fillText(txt,p.x,p.y);}
+ function avatar(x,z,color,name,phase,me){const bob=Math.sin(phase)*.04;box(x,.1+bob,z,.64,.76,.42,['#26394d','#1d2c40','#30465c',color]);box(x-.43,.34,z,.17,.58,.18,[color,color,color,color]);box(x+.43,.34,z,.17,.58,.18,[color,color,color,color]);box(x-.18,-.02,z,.2,.43,.22,['#17243a','#17243a','#101b2c','#17243a']);box(x+.18,-.02,z,.2,.43,.22,['#17243a','#17243a','#101b2c','#17243a']);const p=project(x,1.05+bob,z);ctx.beginPath();ctx.arc(p.x,p.y,p.scale*.22,0,Math.PI*2);ctx.fillStyle=skin;ctx.fill();label(name,x,1.55,z,me?'#ffe58a':'#d9edff');}
  function draw(){
-  ctx.clearRect(0,0,900,540);
-  ctx.fillStyle='#17253a';ctx.fillRect(0,0,900,540);
-  ctx.fillStyle='#26374a';for(let y=18;y<540;y+=42){ctx.fillRect(18,y,864,2);}
-  rounded(28,28,844,484,18,'#26364a','#8ba6c5');
-  rounded(55,55,375,270,15,'#1b3d4c','#72c6b5');
-  rounded(475,55,350,270,15,'#1b3d4c','#72c6b5');
-  ctx.fillStyle='#d5e4f0';ctx.font='bold 23px system-ui';ctx.textAlign='center';
-  ctx.fillText('MAIN MAT',242,82);ctx.fillText('OPEN MAT',650,82);
-  rounded(75,105,335,198,12,'#286c70','#a4e0cf');
-  rounded(495,105,310,198,12,'#286c70','#a4e0cf');
-  for(const x of [155,245,335,575,655,735]){ctx.strokeStyle='#9ce1d0';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,205,28,0,Math.PI*2);ctx.stroke();}
-  rounded(45,355,155,68,8,'#6b4b37','#c99b6d');ctx.fillStyle='#fff0d0';ctx.font='bold 16px system-ui';ctx.fillText('RECEPTION',122,396);
-  rounded(310,380,170,76,8,'#43516a','#9db2d0');ctx.fillStyle='#fff';ctx.fillText('LOCKERS',395,425);
-  rounded(620,355,190,75,8,'#574b42','#c5a27e');ctx.fillStyle='#fff';ctx.fillText('FIGHTER STUDIO',715,397);
-  rounded(675,82,120,68,8,'#493d2d','#e0bd70');ctx.fillStyle='#ffe3a1';ctx.font='bold 14px system-ui';ctx.fillText('CHAMPIONSHIP',735,110);ctx.fillText('BOARD',735,130);
-  rounded(70,455,110,40,7,'#5a4639','#c99b6d');ctx.fillStyle='#fff0d0';ctx.font='bold 13px system-ui';ctx.fillText('COACH',125,480);
-  const nearest=stations.map(s=>({...s,distance:Math.hypot(player.x-s.x,player.y-s.y)})).sort((a,b)=>a.distance-b.distance)[0];
-  near=nearest&&nearest.distance<62?stations.find(s=>s.name===nearest.name):null;
-  const prompt=$('#gymPrompt'),button=$('#gymInteract');
-  if(near){prompt.textContent='YOU ARE AT: '+near.name;button.disabled=false;button.textContent=near.action;}
-  else{prompt.textContent='Use WASD, arrow keys, or the directional pad to explore.';button.disabled=true;button.textContent='NO STATION NEARBY';}
-  ctx.fillStyle='#ffdc7c';ctx.beginPath();ctx.arc(player.x,player.y,17,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff4cf';ctx.lineWidth=4;ctx.stroke();
-  ctx.fillStyle='#101b2e';ctx.beginPath();ctx.arc(player.x,player.y-4,6,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText('YOU',player.x,player.y+34);
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#152c4b');sky.addColorStop(.5,'#688394');sky.addColorStop(1,'#172432');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  poly([[-22,0,-22],[22,0,-22],[22,0,22],[-22,0,22]],'#263746');
+  for(let i=-20;i<=20;i+=2){poly([[i,0,-20],[i+.025,0,-20],[i+.025,0,20],[i,0,20]],'#354b59');poly([[-20,0,i],[20,0,i],[20,0,i+.025],[-20,0,i+.025]],'#354b59');}
+  box(0,0,-20,42,7,.7,['#24364b','#1c2b3b','#30465a','#344b60']);box(-21,0,0,.7,7,40,['#24364b','#1c2b3b','#30465a','#344b60']);box(21,0,0,.7,7,40,['#24364b','#1c2b3b','#30465a','#344b60']);
+  for(let x=-16;x<=16;x+=8){box(x,3.2,-19.5,5,2,.08,['#152a43','#13243a','#1d3952','#78a9c2']);box(x,6.3,0,.28,.35,39,['#192b3e','#101d2e','#243c52','#3d5c70']);}
+  box(-7,.02,-5,9,.12,8,['#12616b','#0c4a57','#1a7780','#258c91']);box(3,.02,-5,9,.12,8,['#185c8d','#10436e','#246da2','#2b86ba']);box(-7,.09,-5,7.8,.04,6.8,['#31a4a0','#23888b','#3ab6ae','#49c6b8']);box(3,.09,-5,7.8,.04,6.8,['#398fc1','#246c9d','#4ba8d4','#62bce4']);
+  box(-15,0,9,5,1.2,1.4,['#684b39','#483322','#806047','#9d7652']);label('RECEPTION',-15,1.55,9,'#ffe0a3');
+  for(let i=0;i<5;i++){box(8+i*1.25,0,10,.95,2.2,.8,['#52677b','#33475b','#71869a','#91a4b4']);label('LOCKER',8+i*1.25,2.35,10);}
+  box(10,0,13,6,.55,1.2,['#795a43','#5b402e','#8b684e','#b18a67']);
+  box(-12,0,-10,3,.7,1,['#333f50','#202b3b','#455a6e','#5c738a']);label('STRENGTH',-12,1.1,-10,'#e1efff');
+  box(15,0,-12,5,3,.7,['#493b2b','#382c22','#6a5437','#96733e']);label('CHAMPIONS',15,3.3,-12,'#ffe39a');
+  for(let i=0;i<3;i++)box(13+i*1.5,.2,-11,.55,.8,.45,['#97752e','#684e20','#b28c3b','#e0bb61']);
+  box(15,0,5,4,1.1,2,['#4c3e34','#332b28','#6a5747','#9a8068']);label('FIGHTER STUDIO',15,1.5,5,'#ffe1b1');
+  box(-12,0,9,3,1.3,2,['#6b4d36','#4d3526','#8b6848','#b78c5f']);label('COACH',-12,1.7,9,'#ffe1b1');
+  label('MAIN MAT',-7,.35,-9);label('OPEN MAT',3,.35,-9);
+  for(let x=-18;x<=18;x+=6)box(x,0,-18,.35,5,.35,['#344a5d','#24384b','#496175','#657e91']);
+  avatar(player.x,player.z,gi,profile.name||'YOU',player.walk,true);
+  for(const s of stations){const p=project(s.x,.4,s.z);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(5,p.scale*.3),0,Math.PI*2);ctx.strokeStyle='#ffd66b99';ctx.lineWidth=3;ctx.stroke();}
+  const nearest=stations.map(s=>({...s,distance:Math.hypot(player.x-s.x,player.z-s.z)})).sort((a,b)=>a.distance-b.distance)[0];near=nearest&&nearest.distance<2.7?stations.find(s=>s.name===nearest.name):null;
+  const b=$('#gymInteract');if(near){$('#gymPrompt').textContent='NEARBY: '+near.name+' · PRESS E OR INTERACT';b.disabled=false;b.textContent=near.action;}else{$('#gymPrompt').textContent='WASD / arrows to move · drag to look · approach a station to interact';b.disabled=true;b.textContent='NO STATION NEARBY';}
+  $('#gymLocation').textContent=player.z<-1?'MAT FLOOR':player.x>7&&player.z>1?'LOCKER & STUDIO':player.x<-8&&player.z>3?'COACH CORNER':'MAIN FLOOR';
  }
- function frame(now){
-  if(!active)return;
-  const dt=Math.min(.05,(now-last)/1000);last=now;
-  let x=(held.has('d')||held.has('arrowright')||held.has('right')?1:0)-(held.has('a')||held.has('arrowleft')||held.has('left')?1:0);
-  let y=(held.has('s')||held.has('arrowdown')||held.has('down')?1:0)-(held.has('w')||held.has('arrowup')||held.has('up')?1:0);
-  const length=Math.hypot(x,y)||1;x=x/length*190*dt;y=y/length*190*dt;
-  const nx=Math.max(45,Math.min(855,player.x+x)),ny=Math.max(45,Math.min(495,player.y+y));
-  const blocked=obstacles.some(o=>nx>o.x-20&&nx<o.x+o.w+20&&ny>o.y-20&&ny<o.y+o.h+20);
-  if(!blocked){player.x=nx;player.y=ny;}
-  draw();raf=requestAnimationFrame(frame);
- }
- $('#gymInteract').disabled=true;
+ function frame(now){if(!active)return;const dt=Math.min(.05,(now-last)/1000);last=now;let f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0)-joyY,s=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joyX,l=Math.hypot(f,s)||1;f/=l;s/=l;const speed=5.5*dt,fx=Math.sin(player.yaw),fz=-Math.cos(player.yaw),nx=player.x+(fx*f+Math.cos(player.yaw)*s)*speed,nz=player.z+(fz*f-Math.sin(player.yaw)*s)*speed,blocked=obstacles.some(o=>Math.abs(nx-o.x)<o.w/2+.45&&Math.abs(nz-o.z)<o.d/2+.45);if(!blocked){player.x=Math.max(-18,Math.min(18,nx));player.z=Math.max(-17,Math.min(17,nz));}if(Math.abs(f)+Math.abs(s)>.05)player.walk+=dt*9;camera.x+=(player.x-camera.x)*Math.min(1,dt*5);camera.z+=(player.z+10-camera.z)*Math.min(1,dt*5);draw();raf=requestAnimationFrame(frame);}
  draw();raf=requestAnimationFrame(frame);
-}
-function campaign(){
+}function campaign(){
  show('detail');
  const d=$('#detail');
  const rivals=Object.entries(profile.rivalries||{}).sort((a,b)=>(b[1].wins-b[1].losses)-(a[1].wins-a[1].losses));
