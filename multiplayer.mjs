@@ -19,6 +19,9 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   const gymKey=name=>String(name||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase().slice(0,80);
   const gymName=name=>String(name||'Northern Tribe Brazilian Jiu-Jitsu').normalize('NFKC').trim().replace(/\s+/g,' ').slice(0,80)||'Northern Tribe Brazilian Jiu-Jitsu';
   const defaultGym='Northern Tribe Brazilian Jiu-Jitsu';
+  const worldObstacles=['creek-crossing','forest-course','mountain-climb','wilderness-gauntlet','launch-site-course'];
+  const worldGyms=[{id:'neighborhood-dojo',name:'Neighborhood Dojo',difficulty:1,rating:20,required:0},{id:'countryside-gym',name:'Countryside Grappling Club',difficulty:2,rating:40,required:1},{id:'mountain-gym',name:'Mountain Summit BJJ',difficulty:3,rating:70,required:2},{id:'wilderness-gym',name:'Wilderness Fight Camp',difficulty:4,rating:110,required:3},{id:'orbital-gym',name:'Orbital Jiu-Jitsu Station',difficulty:5,rating:180,required:5}];
+  const normalizeWorld=value=>{const source=value&&typeof value==='object'?value:{};return {obstacles:worldObstacles.filter(id=>Array.isArray(source.obstacles)&&source.obstacles.includes(id)),gymAttempts:worldGyms.map(g=>g.id).filter(id=>Array.isArray(source.gymAttempts)&&source.gymAttempts.includes(id)),completedGyms:worldGyms.map(g=>g.id).filter(id=>Array.isArray(source.completedGyms)&&source.completedGyms.includes(id)),spaceUnlocked:source.spaceUnlocked===true&&Array.isArray(source.obstacles)&&source.obstacles.includes('launch-site-course')}};
   const rooms=new Map();
   const redirects=new Map();
   const saved=Array.isArray(initial)?{accounts:initial}:initial;
@@ -35,7 +38,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       draws:Number.isSafeInteger(row.draws)&&row.draws>=0?row.draws:0,
       matches:Number.isSafeInteger(row.matches)&&row.matches>=0?row.matches:0,
       submissions:Number.isSafeInteger(row.submissions)&&row.submissions>=0?row.submissions:0,
-      gym:gymName(row.gym||defaultGym),gymAwards:Array.isArray(row.gymAwards)?row.gymAwards.filter(id=>typeof id==='string').slice(-500):[],
+      gym:gymName(row.gym||defaultGym),gymAwards:Array.isArray(row.gymAwards)?row.gymAwards.filter(id=>typeof id==='string').slice(-500):[],world:normalizeWorld(row.world),
       friends:new Set(row.friends),requests:new Set(row.requests),
       invites:(row.invites||[]).filter(invite=>invite.expires>now()),presence:new Map(),
       lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false,gymPosition:null};
@@ -53,8 +56,8 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     if(!store)return;
     store({
       accounts:[...accounts.values()].map(({id,token,name,friends,requests,invites,rating,wins,losses,draws,matches,submissions,gym,gymAwards})=>
-        ({id,token,name,rating,wins,losses,draws,matches,submissions,gym,gymAwards,
-          friends:[...friends],requests:[...requests],invites:invites.filter(entry=>entry.expires>now())})),
+        ({id,token,name,rating,wins,losses,draws,matches,submissions,gym,gymAwards,world,
+          friends:[...friends],requests:[...requests],invites:invites.filter(entry=>entry.expires>now()),world})),
       gyms:[...gyms.values()].map(gym=>({...gym})),
       waitingRooms:[...rooms.values()].filter(room=>room.phase==='waiting')
         .map(({code,host,mode,inputMode,discoverable,audience,minimum,players})=>
@@ -66,7 +69,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     do{id=randomBytes(4).toString('hex').toUpperCase();}while(accounts.has(id));
     const token=randomBytes(32).toString('base64url');
     const account={id,token,name:clean(name,'Fighter'),rating:1000,wins:0,losses:0,draws:0,matches:0,submissions:0,
-      gym:defaultGym,gymAwards:[],friends:new Set(),requests:new Set(),invites:[],presence:new Map(),
+      gym:defaultGym,gymAwards:[],world:normalizeWorld(null),friends:new Set(),requests:new Set(),invites:[],presence:new Map(),
       lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false,gymPosition:null};
     accounts.set(id,account);
     credentials.set(token,account);
@@ -709,7 +712,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       rooms.delete(room.code);
     }
   }
-  const storedActions=new Set(['host','join','enter-room','find-quick','leave','options','ready','invite','invite-answer',
+  const storedActions=new Set(['host','join','enter-room','find-quick','leave','options','ready','invite','invite-answer','world-obstacle','world-gym-start','world-gym-finish',
     'friend-request','friend-answer','display-name','rematch']);
   function dispatch(token,data,{includeView=true}={}){
     const account=requirePlayer(token);
@@ -724,6 +727,32 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
           color:/^#[0-9a-f]{6}$/i.test(data.color||'')?data.color:'#e8e8e8',
           skin:/^#[0-9a-f]{6}$/i.test(data.skin||'')?data.skin:'#b77b54',
           hair:Number.isInteger(data.hair)?clamp(data.hair,0,3):0,updatedAt:now()};
+        break;
+      }
+      case 'world-obstacle':{
+        const id=String(data.id||''),next=worldObstacles[account.world.obstacles.length];
+        if(!next||id!==next)throw problem('Complete the next obstacle in the world route first.');
+        account.world.obstacles.push(id);
+        if(id==='launch-site-course')account.world.spaceUnlocked=true;
+        break;
+      }
+      case 'world-gym-start':{
+        const gym=worldGyms.find(item=>item.id===data.gymId);
+        if(!gym)throw problem('That gym does not exist.');
+        if(account.world.gymAttempts.includes(gym.id))throw problem('You only get one challenge at this gym.');
+        if(account.world.obstacles.length<gym.required)throw problem('Explore farther and complete more obstacles to unlock this gym.');
+        account.world.gymAttempts.push(gym.id);
+        account.world.activeGymChallenge={gymId:gym.id,startedAt:now()};
+        break;
+      }
+      case 'world-gym-finish':{
+        const active=account.world.activeGymChallenge;
+        if(!active||active.gymId!==data.gymId)throw problem('Start this gym challenge before finishing it.');
+        if(now()-active.startedAt<20_000)throw problem('The gym challenge is not complete yet.');
+        const gym=worldGyms.find(item=>item.id===active.gymId);
+        if(data.result==='win'){account.world.completedGyms.push(gym.id);account.rating=clamp(account.rating+gym.rating,100,3000);}
+        else if(data.result!=='loss'&&data.result!=='draw')throw problem('Invalid gym challenge result.');
+        delete account.world.activeGymChallenge;
         break;
       }
       case 'gym-select':{
@@ -809,7 +838,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       Number(b.matches>0)-Number(a.matches>0)||b.rating-a.rating||b.wins-a.wins||
       b.matches-a.matches||a.name.localeCompare(b.name));
     const playerRow=(player,index)=>({
-      rank:index+1,name:player.name,rating:player.matches>0?player.rating:0,wins:player.wins,
+      rank:index+1,name:player.name,rating:player.rating,wins:player.wins,
       losses:player.losses,draws:player.draws,matches:player.matches,submissions:player.submissions
     });
     const allPlayers=sortedAccounts.map(playerRow);
@@ -824,7 +853,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       state:{...selected.state,rules:{mode:selected.state.rules.mode,duration:selected.state.rules.duration}}
     };
     return {
-      me:{id:account.id,name:account.name,rank:memberRank,rating:account.matches>0?account.rating:0,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
+      me:{id:account.id,name:account.name,rank:memberRank,rating:account.rating,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
         losses:account.losses,draws:account.draws,matches:account.matches,submissions:account.submissions},
       leaderboard,
       allPlayers,
