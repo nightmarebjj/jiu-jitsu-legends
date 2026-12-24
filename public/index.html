@@ -980,13 +980,13 @@ function gymWalk(){
  const player={x:0,z:5,yaw:0,walk:0},camera={x:0,z:15};
  const stations=[
   {name:'Training Mats',x:-7,z:-5,action:'START SPARRING',run:()=>{mode='spar';startLocal();}},
-  {name:'Locker Room',x:8,z:8,action:'OPEN MOVE LOCKER',run:()=>page('locker')},
-  {name:'Championship Board',x:15,z:-12,action:'VIEW CAREER & RIVALS',run:()=>campaign()},
-  {name:'Fighter Studio',x:15,z:5,action:'CUSTOMIZE FIGHTER',run:()=>page('fighters')},
-  {name:'Coach Corner',x:-12,z:9,action:'START GUIDED TRAINING',run:()=>startLocal(true,'fundamentals')},
-  {name:'Strength Area',x:-12,z:-10,action:'START TRAINING',run:()=>startLocal(true,'ground')}
+  {name:'Locker Room',x:6,z:7,action:'OPEN MOVE LOCKER',run:()=>page('locker')},
+  {name:'Championship Board',x:12,z:-10,action:'VIEW CAREER & RIVALS',run:()=>campaign()},
+  {name:'Fighter Studio',x:12,z:5,action:'CUSTOMIZE FIGHTER',run:()=>page('fighters')},
+  {name:'Coach Corner',x:-9,z:11,action:'START GUIDED TRAINING',run:()=>startLocal(true,'fundamentals')},
+  {name:'Strength Area',x:-9,z:-10,action:'START TRAINING',run:()=>startLocal(true,'ground')}
  ];
- const obstacles=[{x:-7,z:-5,w:8,d:7},{x:3,z:-5,w:8,d:7},{x:8,z:8,w:6,d:2},{x:15,z:5,w:5,d:3},{x:15,z:-12,w:6,d:2},{x:-12,z:9,w:4,d:3}];
+ const obstacles=[{x:-15,z:9,w:5,d:1.4},{x:10,z:13,w:6,d:1.2},{x:16,z:5,w:3,d:2},{x:-12,z:-10,w:3,d:1}];
  let active=true,raf=0,last=performance.now(),near=null,drag=null,joyX=0,joyY=0,stickPointer=null;let remotePlayers=[];
  const gi=giOptions[validChoice(profile.giChoice,giOptions.length)]?.[1]||'#e8e8e8';
  const skin=skinOptions[validChoice(profile.skinChoice,skinOptions.length)]?.[1]||'#b77b54';
