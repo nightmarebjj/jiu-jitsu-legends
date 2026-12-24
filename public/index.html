@@ -4038,6 +4038,10 @@ window.jjThreeReady=(async()=>{
    // Separate windshield panes, side windows, pillars, mirrors and door hardware make the cabin read as a car rather than a single box.
    const windshield=new THREE.Mesh(new THREE.BoxGeometry(1.52,.48,.055),glassMat);windshield.position.set(0,1.22,-1.12);windshield.rotation.x=-.16;g.add(windshield);
    const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(1.48,.43,.055),glassMat);rearGlass.position.set(0,1.2,.98);rearGlass.rotation.x=.18;g.add(rearGlass);
+   // Subtle roof antenna and rear defroster lines add scale to the cabin.
+   const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.012,.022,.42,6),windowTrim);antenna.position.set(.48,1.63,.62);antenna.rotation.z=-.18;g.add(antenna);
+   const defrostMat=new THREE.MeshStandardMaterial({color:0x78909a,metalness:.25,roughness:.5});
+   for(let line=0;line<5;line++){const wire=new THREE.Mesh(new THREE.BoxGeometry(1.22,.012,.012),defrostMat);wire.position.set(0,1.08+line*.055,1.012);g.add(wire);}
    const windowTrim=new THREE.MeshStandardMaterial({color:0x263238,roughness:.65});
    for(const side of [-1,1]){for(const zz of [-.72,.55]){const pane=new THREE.Mesh(new THREE.BoxGeometry(.045,.48,.96),glassMat);pane.position.set(side*.85,1.23,zz);g.add(pane);}const pillar=new THREE.Mesh(new THREE.BoxGeometry(.07,.68,.09),windowTrim);pillar.position.set(side*.87,1.2,-.05);g.add(pillar);const mirror=new THREE.Mesh(new THREE.BoxGeometry(.2,.13,.25),paint);mirror.position.set(side*.98,1.03,-.82);g.add(mirror);const handle=new THREE.Mesh(new THREE.BoxGeometry(.16,.055,.045),chrome);handle.position.set(side*1.01,.78,.28);g.add(handle);}
    for(const side of [-1,1]){const sill=new THREE.Mesh(new THREE.BoxGeometry(.08,.22,2.65),chrome);sill.position.set(side*1.02,.39,0);g.add(sill);}
