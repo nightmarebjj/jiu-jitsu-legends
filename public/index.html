@@ -4002,7 +4002,7 @@ window.jjThreeReady=(async()=>{
    // Flared surface roots blend the trunk into the surrounding ground.
    for(let root=0;root<4;root++){const a=root*Math.PI/2,flare=new THREE.Mesh(new THREE.CylinderGeometry(.035*scale,.19*scale,.72*scale,7),barkMat);flare.position.set(Math.cos(a)*.22*scale,.25*scale,Math.sin(a)*.22*scale);flare.rotation.z=Math.cos(a)*.42;flare.rotation.x=Math.sin(a)*.42;g.add(flare);}
    for(let b=0;b<3;b++){const branch=new THREE.Mesh(new THREE.CylinderGeometry(.07*scale,.12*scale,1.25*scale,7),barkMat);branch.position.set((b-1)*.38*scale,2.25*scale,0);branch.rotation.z=(b-1)*-.55;g.add(branch);}
-   for(let i=0;i<7;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((.72+(i%3)*.12)*scale,2),leafMats[i%leafMats.length]);crown.position.set(Math.sin(i*2.4)*.62*scale,3.15*scale+(i%3)*.52*scale,Math.cos(i*2.4)*.52*scale);crown.castShadow=false;g.add(crown);}
+   for(let i=0;i<7;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((.72+(i%3)*.12)*scale,2),leafMats[(i+Math.floor(Math.abs(x+z)))%leafMats.length]);crown.position.set(Math.sin(i*2.4)*.62*scale,3.15*scale+(i%3)*.52*scale,Math.cos(i*2.4)*.52*scale);crown.scale.set(.88+(i%3)*.12,.82+(i%4)*.1,.9+(i%2)*.16);crown.rotation.y=i*1.17;crown.castShadow=false;g.add(crown);}
    // Smaller outer leaf clusters break the single-ball silhouette into a layered canopy.
    for(let i=0;i<5;i++){const cluster=new THREE.Mesh(new THREE.IcosahedronGeometry(.48*scale,1),leafMats[(i+1)%leafMats.length]);const a=i*Math.PI*2/5;cluster.position.set(Math.cos(a)*1.02*scale,3.05*scale+(i%2)*.42*scale,Math.sin(a)*.86*scale);cluster.castShadow=false;g.add(cluster);}
    // Low, irregular groundcover makes tree bases feel planted rather than stuck into the lawn.
