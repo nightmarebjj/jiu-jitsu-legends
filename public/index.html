@@ -987,7 +987,7 @@ function gymWalk(){
   {name:'Strength Area',x:-12,z:-10,action:'START TRAINING',run:()=>startLocal(true,'ground')}
  ];
  const obstacles=[{x:-7,z:-5,w:8,d:7},{x:3,z:-5,w:8,d:7},{x:8,z:8,w:6,d:2},{x:15,z:5,w:5,d:3},{x:15,z:-12,w:6,d:2},{x:-12,z:9,w:4,d:3}];
- let active=true,raf=0,last=performance.now(),near=null,drag=null,joyX=0,joyY=0,stickPointer=null;
+ let active=true,raf=0,last=performance.now(),near=null,drag=null,joyX=0,joyY=0,stickPointer=null;let remotePlayers=[];
  const gi=giOptions[validChoice(profile.giChoice,giOptions.length)]?.[1]||'#e8e8e8';
  const skin=skinOptions[validChoice(profile.skinChoice,skinOptions.length)]?.[1]||'#b77b54';
  let gymPresenceTimer=null;
@@ -1031,6 +1031,7 @@ function gymWalk(){
   label('MAIN MAT',-7,.35,-9);label('OPEN MAT',3,.35,-9);
   for(let x=-18;x<=18;x+=6)box(x,0,-18,.35,5,.35,['#344a5d','#24384b','#496175','#657e91']);
   avatar(player.x,player.z,gi,profile.name||'YOU',player.walk,true);
+  for(const remote of remotePlayers)avatar(remote.x,remote.z,remote.color||'#dce6ee',remote.name,performance.now()/600,false);
   for(const s of stations){const p=project(s.x,.4,s.z);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(5,p.scale*.3),0,Math.PI*2);ctx.strokeStyle='#ffd66b99';ctx.lineWidth=3;ctx.stroke();}
   const nearest=stations.map(s=>({...s,distance:Math.hypot(player.x-s.x,player.z-s.z)})).sort((a,b)=>a.distance-b.distance)[0];near=nearest&&nearest.distance<2.7?stations.find(s=>s.name===nearest.name):null;
   const b=$('#gymInteract');if(near){$('#gymPrompt').textContent='NEARBY: '+near.name+' · PRESS E OR INTERACT';b.disabled=false;b.textContent=near.action;}else{$('#gymPrompt').textContent='WASD / arrows to move · drag to look · approach a station to interact';b.disabled=true;b.textContent='NO STATION NEARBY';}
