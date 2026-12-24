@@ -984,6 +984,7 @@ function campaign(){
   </section>
   <section class="career-card"><h2>⚔️ RIVALRIES</h2>
    ${rivalryRows}
+   ${rivals.length?'<button id="rematchRival" class="gold">REMATCH '+safeOnlineText(rivals[0][0])+'</button>':''}
   </section>
  </div>
  <h2>10,000 LEVELS — CAMPAIGN</h2>
@@ -1014,6 +1015,15 @@ function campaign(){
  $('#jumpPlay').onclick=()=>play(Number($('#jumpLevel').value));
  $('#jumpWorld').onclick=()=>$('#world-'+$('#worldPick').value).scrollIntoView({block:'start'});
  $('#allLevels').onclick=e=>{let button=e.target.closest('[data-stage]');if(button)play(Number(button.dataset.stage))};
+ if(rivals.length){
+  $('#rematchRival').onclick=()=>{
+    mode='campaign';
+    campaignStage=profile.stage;
+    startLocal();
+    const opponent=state?.players.find(fighter=>fighter.id!=='me');
+    if(opponent)opponent.name=rivals[0][0];
+  };
+ }
  $('#back').onclick=()=>page('home');
 }
 function fighterSelect(d){let draft={...profile};d.innerHTML=`<div class="panel fighter-select"><h2>CHOOSE YOUR FIGHTER</h2><p>Choose your look. All fighters have the same starting combat abilities.</p><div id="fighterChoices"></div><div class="fighter-custom"><canvas id="fighterPreview" width="260" height="280"></canvas><div><h3 id="fighterTitle"></h3><label>Display name<input id="fighterName" maxlength="24"></label><label>Gi color<select id="giChoice"></select></label><label>Skin tone<select id="skinChoice"></select></label><label>Hair style<select id="hairChoice"></select></label></div></div><button class="gold" id="equipFighter">SELECT FIGHTER</button><button id="back">BACK</button></div>`;$('#fighterName').value=profile.name;for(const [key,opts] of [['giChoice',giOptions.map(x=>x[0])],['skinChoice',skinOptions.map(x=>x[0])],['hairChoice',['Default','Short','Spiky','Buzz cut']]]){let el=$('#'+key);el.innerHTML=opts.map((v,i)=>`<option value="${i}">${v}</option>`).join('');el.value=validChoice(draft[key],opts.length);el.onchange=()=>{draft[key]=Number(el.value);preview()}}function preview(){let a=appearance(draft);$('#fighterTitle').textContent=a.name;drawPreview($('#fighterPreview'),a);$('#fighterChoices').querySelectorAll('button').forEach(b=>b.classList.toggle('selected',Number(b.dataset.char)===draft.character))}$('#fighterChoices').innerHTML=roster.map((r,i)=>`<button data-char="${i}" ${r.wins>profile.wins?'disabled':''}><canvas width="120" height="130"></canvas><b>${r.name}</b><small>${r.wins>profile.wins?'Unlock: '+r.wins+' wins':'Available'}</small></button>`).join('');$('#fighterChoices').querySelectorAll('button').forEach(b=>{let i=Number(b.dataset.char);drawPreview(b.querySelector('canvas'),roster[i]);b.onclick=()=>{draft.character=i;draft.giChoice=draft.skinChoice=draft.hairChoice=0;for(const k of ['giChoice','skinChoice','hairChoice'])$('#'+k).value=0;$('#fighterName').value=roster[i].name;preview()}});$('#equipFighter').onclick=()=>{if(roster[draft.character].wins>profile.wins)return;for(const k of ['character','giChoice','skinChoice','hairChoice'])profile[k]=draft[k]||0;profile.name=$('#fighterName').value.trim()||roster[profile.character].name;save();page('home')};$('#back').onclick=()=>page('home');preview()}
