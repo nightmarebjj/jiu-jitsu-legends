@@ -568,3 +568,48 @@ test('changing an online display name persists after a server restart',()=>{
   const view=restored.dispatch(player.token,{action:'poll'});
   assert.equal(view.me.name,'Updated Fighter');
 });
+
+
+test('the four room entry choices keep solo, public, and friend rooms separate',()=>{
+  const f=fixture(['Alex','Jo','Sam','Lee','Solo','Private']);
+  const [alex,jo,sam,lee,solo,privatePlayer]=f.members;
+  f.send(alex,'friend-request',{friendCode:jo.id});
+  f.send(jo,'friend-answer',{friendCode:alex.id,accept:true});
+  const friendRoom=f.send(alex,'enter-room',{kind:'friends'}).room;
+  assert.equal(friendRoom.audience,'friends');
+  assert.equal(f.send(jo,'enter-room',{kind:'friends'}).room.code,friendRoom.code);
+  const publicRoom=f.send(sam,'enter-room',{kind:'everyone'}).room;
+  assert.equal(publicRoom.audience,'public');
+  assert.equal(publicRoom.discoverable,true);
+  assert.equal(f.send(lee,'enter-room',{kind:'everyone'}).room.code,publicRoom.code);
+  const soloRoom=f.send(solo,'enter-room',{kind:'solo'}).room;
+  assert.equal(soloRoom.audience,'private');
+  assert.equal(soloRoom.players.length,1);
+  const privateRoom=f.send(privatePlayer,'enter-room',{kind:'private'}).room;
+  assert.equal(privateRoom.audience,'private');
+  assert.notEqual(privateRoom.code,soloRoom.code);
+  assert.equal(f.send(solo,'join',{code:privateRoom.code}).room.players.length,2);
+});
+
+test('players can join during a match or after it ends and join the next event',()=>{
+  const f=fixture(['A','B','C','D']);
+  const [a,b,c,d]=f.members;
+  const code=f.open('quick');
+  f.ready(a);
+  const active=f.ready(b).room;
+  assert.equal(active.phase,'playing');
+  const late=f.send(c,'join',{code}).room;
+  assert.equal(late.phase,'playing');
+  assert.equal(late.players.find(player=>player.id===c.id).inMatch,false);
+  assert.equal(late.liveMatch,null);
+  f.step(64);
+  assert.equal(f.poll(a).room.phase,'results');
+  const after=f.send(d,'join',{code}).room;
+  assert.equal(after.phase,'results');
+  assert.equal(after.players.length,4);
+  for(const player of [a,b,c,d])f.ready(player);
+  const next=f.poll(a).room;
+  assert.equal(next.phase,'playing');
+  assert.equal(next.players.length,4);
+  assert.equal(next.matches.length,2);
+});
