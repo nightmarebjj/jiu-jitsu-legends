@@ -3990,7 +3990,7 @@ window.jjThreeReady=(async()=>{
   for(let x=-10;x<=10;x+=2)slab(x,.12,33.5,.9,.025,1.2,stripeMat);
   for(let x=-10;x<=10;x+=2)slab(x,.12,20.5,.9,.025,1.2,stripeMat);
   const barkMat=new THREE.MeshStandardMaterial({color:0x6f4931,roughness:1}),leafMats=[0x315e39,0x3e7844,0x568b4c,0x739c59].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
-  function tree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);
+  const swayingTrees=[];function tree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,0,z);
    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2*scale,.34*scale,3.25*scale,10),barkMat);trunk.position.y=1.62*scale;trunk.castShadow=false;g.add(trunk);
    // Flared surface roots blend the trunk into the surrounding ground.
    for(let root=0;root<4;root++){const a=root*Math.PI/2,flare=new THREE.Mesh(new THREE.CylinderGeometry(.035*scale,.19*scale,.72*scale,7),barkMat);flare.position.set(Math.cos(a)*.22*scale,.25*scale,Math.sin(a)*.22*scale);flare.rotation.z=Math.cos(a)*.42;flare.rotation.x=Math.sin(a)*.42;g.add(flare);}
@@ -4010,7 +4010,7 @@ window.jjThreeReady=(async()=>{
      const stem=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.11*scale,5),stemMat);stem.position.copy(fruit.position);stem.position.y+=.12*scale;g.add(stem);
     }
    }
-   scene.add(g);}
+   scene.add(g);swayingTrees.push(g);}
   function architecturalTexture(base,line,mode){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,512,512);if(mode==='siding'){for(let y=0;y<512;y+=24){x.fillStyle='rgba(40,35,28,.16)';x.fillRect(0,y,512,2);x.fillStyle='rgba(255,255,255,.22)';x.fillRect(0,y+3,512,2);for(let xx=0;xx<512;xx+=128){x.fillStyle='rgba(70,60,48,.12)';x.fillRect(xx,y,1,24);}}}else{for(let y=0;y<512;y+=32){for(let xx=(Math.floor(y/32)%2)*42;xx<512;xx+=84){x.fillStyle='rgba(35,30,27,.2)';x.fillRect(xx,y,80,2);x.fillStyle='rgba(255,255,255,.12)';x.fillRect(xx+2,y+3,76,2);x.strokeStyle='rgba(35,30,27,.13)';x.strokeRect(xx,y,80,30);}}}for(let i=0;i<1800;i++){x.globalAlpha=.045;x.fillStyle=i%2?'#fff':'#28231f';x.fillRect((i*73)%512,(i*137)%512,1+(i%3),1+(i%2));}x.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;}const sidingTexture=architecturalTexture('#d7d0c2','#fff','siding');sidingTexture.repeat.set(2.5,2);const roofTexture=architecturalTexture('#77716a','#aaa','roof');roofTexture.repeat.set(4,4);
   function house(h){const g=new THREE.Group();g.position.set(h.x,0,h.z);const wall=new THREE.MeshStandardMaterial({color:h.color||0xc5a47c,map:sidingTexture,roughness:.96}),roof=new THREE.MeshStandardMaterial({color:h.roof||0x884e3d,map:roofTexture,roughness:.94}),trim=new THREE.MeshStandardMaterial({color:0xf1e4cb,roughness:.8}),glass=new THREE.MeshStandardMaterial({color:0x79b6cf,metalness:.18,roughness:.22});
    const body=new THREE.Mesh(new THREE.BoxGeometry(11,4.2,8),wall);body.position.y=2.1;body.castShadow=true;body.receiveShadow=true;g.add(body);
@@ -4225,7 +4225,7 @@ window.jjThreeReady=(async()=>{
     });
     residentModels.slice((state.people||[]).length).forEach(m=>m.visible=false);
     (state.cars||[]).forEach((car,i)=>{const model=cars[i];if(model){model.visible=true;model.position.set(car.x,.015,car.z);model.rotation.y=car.yaw||0;model.updateMatrixWorld(true);}});
-   }const now=performance.now(),waterPulse=1+Math.sin(now*.0017)*.035;pondRipples.forEach(r=>r.scale.set(1.35*waterPulse,.78*waterPulse,1));fountainJet.scale.y=.9+Math.sin(now*.003)*.1;skyClouds.forEach(cloud=>{cloud.position.x+=.006;if(cloud.position.x>150)cloud.position.x=-150;});renderer.render(scene,camera);}
+   }const now=performance.now(),waterPulse=1+Math.sin(now*.0017)*.035;pondRipples.forEach(r=>r.scale.set(1.35*waterPulse,.78*waterPulse,1));fountainJet.scale.y=.9+Math.sin(now*.003)*.1;skyClouds.forEach(cloud=>{cloud.position.x+=.006;if(cloud.position.x>150)cloud.position.x=-150;});swayingTrees.forEach((tree,i)=>{tree.rotation.z=Math.sin(now*.0007+i*1.9)*.006;});renderer.render(scene,camera);}
   return update;
  }
  return init;
