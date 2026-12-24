@@ -854,7 +854,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     };
     return {
       me:{id:account.id,name:account.name,rank:memberRank,rating:account.matches>0||account.world.completedGyms.length?account.rating:0,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
-        losses:account.losses,draws:account.draws,matches:account.matches,submissions:account.submissions},
+        losses:account.losses,draws:account.draws,matches:account.matches,submissions:account.submissions,world:account.world},
       leaderboard,
       allPlayers,
       gymLeaderboard:[...gyms.values()].sort((a,b)=>b.reputation-a.reputation||a.name.localeCompare(b.name)).slice(0,10).map((gym,index)=>({rank:index+1,name:gym.name,reputation:gym.reputation})),
