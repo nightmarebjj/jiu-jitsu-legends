@@ -4058,6 +4058,16 @@ window.jjThreeReady=(async()=>{
     const cap=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,.12,10),bollardMat);cap.position.y=.9;post.add(cap);
     const glow=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),bollardGlow);glow.position.y=.88;post.add(glow);scene.add(post);
    }
+   // Flower beds soften the park edges and add color around the paths.
+   const flowerStemMat=new THREE.MeshStandardMaterial({color:0x47784a,roughness:1}),flowerColors=[0xe8b65c,0xd77d8c,0xf0e8d8,0xbda0d8].map(color=>new THREE.MeshStandardMaterial({color,roughness:.78}));
+   for(const [bx,bz] of [[-53,101],[-23,101],[-53,125],[-23,125],[12,101],[40,125]]){
+    const bed=new THREE.Mesh(new THREE.BoxGeometry(4.2,.18,1.35),sandMat);bed.position.set(bx,.1,bz);scene.add(bed);
+    for(let n=0;n<7;n++){
+     const fx=bx-1.65+n*.55,fz=bz+(n%2?.22:-.22);
+     const stalk=new THREE.Mesh(new THREE.CylinderGeometry(.018,.026,.48,5),flowerStemMat);stalk.position.set(fx,.42,fz);scene.add(stalk);
+     const bloom=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),flowerColors[(n+Math.floor(bx))%flowerColors.length]);bloom.position.set(fx,.69,fz);scene.add(bloom);
+    }
+   }
    // Fine concentric ripples and a small stone fountain give the pond a focal point.
    const rippleMat=new THREE.MeshBasicMaterial({color:0xb8e5e8,transparent:true,opacity:.34,side:THREE.DoubleSide});
    for(let i=0;i<4;i++){const ripple=new THREE.Mesh(new THREE.TorusGeometry(1.05+i*.62,.025,5,48),rippleMat);ripple.rotation.x=Math.PI/2;ripple.position.set(-40,.105+i*.001,111);ripple.scale.set(1.35,.78,1);scene.add(ripple);}
