@@ -7,9 +7,13 @@ const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 test('lobby opens a walkable academy with keyboard and touch movement',()=>{
   assert.match(html,/id="exploreGym"[^>]*>Explore the Gym/);
   assert.match(html,/function gymWalk\(\)/);
-  assert.match(html,/aria-label="Movement controls"/);
-  assert.match(html,/held\.add\(k\)/);
+  assert.match(html,/aria-label="Movement joystick"/);
+  assert.match(html,/gym3d-shell/);
+  assert.match(html,/function project\(x,y,z\)/);
+  assert.match(html,/function avatar\(/);
+  assert.match(html,/keys\.add\(k\)/);
   assert.match(html,/pointerdown/);
+  assert.match(html,/gym-position/);
 });
 
 test('gym stations connect to the existing game modes and customization screens',()=>{
