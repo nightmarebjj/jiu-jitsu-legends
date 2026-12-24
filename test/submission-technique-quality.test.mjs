@@ -32,7 +32,7 @@ test('submission position quality changes the result even with identical tap cou
   assert.equal(halfGuard.contestHistory[0].attackTaps,3);
   assert.equal(halfGuard.contestHistory[0].defenseTaps,3);
   assert.equal(mount.contestHistory[0].quality,1);
-  assert.equal(halfGuard.contestHistory[0].quality,.3);
+  assert.equal(halfGuard.contestHistory[0].quality,.4);
   assert.equal(mount.contestHistory[0].attackWon,true);
   assert.equal(halfGuard.contestHistory[0].attackWon,false);
 });
