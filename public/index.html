@@ -4139,6 +4139,18 @@ window.jjThreeReady=(async()=>{
    const defrostMat=new THREE.MeshStandardMaterial({color:0x78909a,metalness:.25,roughness:.5});
    for(let line=0;line<5;line++){const wire=new THREE.Mesh(new THREE.BoxGeometry(1.22,.012,.012),defrostMat);wire.position.set(0,1.08+line*.055,1.012);g.add(wire);}
    const windowTrim=new THREE.MeshStandardMaterial({color:0x263238,roughness:.65});
+   // Visible cabin details make the glass roof and windows feel occupied, not hollow.
+   const seatMat=new THREE.MeshStandardMaterial({color:0x343b40,roughness:.88}),seatAccent=new THREE.MeshStandardMaterial({color:0x58646a,roughness:.82}),dashMat=new THREE.MeshStandardMaterial({color:0x252d31,roughness:.82});
+   const dashboard=new THREE.Mesh(new THREE.BoxGeometry(1.52,.2,.42),dashMat);dashboard.position.set(0,.99,-.86);g.add(dashboard);
+   for(const side of [-1,1]){
+    const cushion=new THREE.Mesh(new THREE.BoxGeometry(.62,.17,.68),seatMat);cushion.position.set(side*.46,.86,-.25);g.add(cushion);
+    const backrest=new THREE.Mesh(new THREE.BoxGeometry(.62,.67,.17),seatMat);backrest.position.set(side*.46,1.2,.12);g.add(backrest);
+    const headrest=new THREE.Mesh(new THREE.BoxGeometry(.34,.22,.16),seatAccent);headrest.position.set(side*.46,1.64,.13);g.add(headrest);
+    const seatStripe=new THREE.Mesh(new THREE.BoxGeometry(.045,.48,.018),seatAccent);seatStripe.position.set(side*.46,1.2,.027);g.add(seatStripe);
+   }
+   const steering=new THREE.Mesh(new THREE.TorusGeometry(.22,.028,8,20),chrome);steering.position.set(-.48,1.18,-.82);g.add(steering);
+   const steeringColumn=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.34,8),dashMat);steeringColumn.rotation.x=Math.PI/2;steeringColumn.position.set(-.48,1.08,-.69);g.add(steeringColumn);
+   const centerConsole=new THREE.Mesh(new THREE.BoxGeometry(.28,.17,.72),dashMat);centerConsole.position.set(0,.92,-.12);g.add(centerConsole);
    for(const side of [-1,1]){for(const zz of [-.72,.55]){const pane=new THREE.Mesh(new THREE.BoxGeometry(.045,.48,.96),glassMat);pane.position.set(side*.85,1.23,zz);g.add(pane);}const pillar=new THREE.Mesh(new THREE.BoxGeometry(.07,.68,.09),windowTrim);pillar.position.set(side*.87,1.2,-.05);g.add(pillar);const mirror=new THREE.Mesh(new THREE.BoxGeometry(.2,.13,.25),paint);mirror.position.set(side*.98,1.03,-.82);g.add(mirror);const handle=new THREE.Mesh(new THREE.BoxGeometry(.16,.055,.045),chrome);handle.position.set(side*1.01,.78,.28);g.add(handle);}
    for(const side of [-1,1]){const sill=new THREE.Mesh(new THREE.BoxGeometry(.08,.22,2.65),chrome);sill.position.set(side*1.02,.39,0);g.add(sill);}
    const wheelModels=[];for(const sx of [-1,1])for(const sz of [-1,1]){const wheel=new THREE.Group();const tire=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.22,20),rubber);tire.rotation.z=Math.PI/2;wheel.add(tire);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.235,16),chrome);hub.rotation.z=Math.PI/2;wheel.add(hub);const spokeMat=new THREE.MeshStandardMaterial({color:0xe0e2df,metalness:.82,roughness:.26});for(let k=0;k<6;k++){const angle=k*Math.PI/3,spoke=new THREE.Mesh(new THREE.BoxGeometry(.055,.27,.035),spokeMat);spoke.position.set(Math.sin(angle)*.1,0,Math.cos(angle)*.1);spoke.rotation.y=angle;wheel.add(spoke);}const centerCap=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.25,12),windowTrim);centerCap.rotation.z=Math.PI/2;wheel.add(centerCap);wheel.position.set(sx*1.06,.35,sz*1.3);g.add(wheel);wheelModels.push(wheel);}g.userData.wheels=wheelModels;
