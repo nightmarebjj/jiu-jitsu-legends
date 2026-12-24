@@ -19,7 +19,10 @@ test('guided match uses the real takedown and tap rules with the regular clock a
     R,state,practice,$:()=>null,setPracticeTip:tip=>tips.push(tip),
     coach:tip=>tips.push(tip),document:{querySelector:()=>null,querySelectorAll:()=>[]}
   };
-  runInNewContext(html.slice(html.indexOf('function guidePractice('),html.indexOf('function frame(now){')),context);
+  const guideStart=html.indexOf('function guidePractice(');
+  const guideEnd=html.indexOf('function ',guideStart+20);
+  assert.ok(guideStart>=0&&guideEnd>guideStart,'guide practice helper is present');
+  runInNewContext(html.slice(guideStart,guideEnd),context);
   function step(count){
     for(let i=0;i<count;i++){
       context.guidePractice(player,rival);
