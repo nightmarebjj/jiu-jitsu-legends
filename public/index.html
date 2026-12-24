@@ -4035,6 +4035,11 @@ window.jjThreeReady=(async()=>{
    slab(-38,-.035,113,34,.12,28,parkGrass);slab(25,-.035,113,34,.12,28,parkGrass);
    const shore=new THREE.Mesh(new THREE.CircleGeometry(8.4,48),sandMat);shore.rotation.x=-Math.PI/2;shore.scale.set(1.45,1,.86);shore.position.set(-38,.045,113);scene.add(shore);
    const pond=new THREE.Mesh(new THREE.CircleGeometry(7.8,48),waterMat);pond.rotation.x=-Math.PI/2;pond.scale.set(1.45,1,.86);pond.position.set(-38,.09,113);scene.add(pond);
+   // A continuous paved loop lets visitors walk around the water instead of crossing the grass.
+   const parkPathMat=new THREE.MeshStandardMaterial({color:0xb9b5a7,roughness:1});
+   const pondWalk=new THREE.Mesh(new THREE.RingGeometry(9.1,10.15,64),parkPathMat);pondWalk.rotation.x=-Math.PI/2;pondWalk.scale.set(1.45,.86,1);pondWalk.position.set(-38,.105,113);scene.add(pondWalk);
+   const pathEdgeMat=new THREE.MeshStandardMaterial({color:0x8e948b,roughness:1});
+   for(const radius of [9.08,10.17]){const edge=new THREE.Mesh(new THREE.TorusGeometry(radius,.055,5,64),pathEdgeMat);edge.rotation.x=Math.PI/2;edge.scale.set(1.45,.86,1);edge.position.set(-38,.12,113);scene.add(edge);}
    // Fine concentric ripples and a small stone fountain give the pond a focal point.
    const rippleMat=new THREE.MeshBasicMaterial({color:0xb8e5e8,transparent:true,opacity:.34,side:THREE.DoubleSide});
    for(let i=0;i<4;i++){const ripple=new THREE.Mesh(new THREE.TorusGeometry(1.05+i*.62,.025,5,48),rippleMat);ripple.rotation.x=Math.PI/2;ripple.position.set(-40,.105+i*.001,111);ripple.scale.set(1.35,.78,1);scene.add(ripple);}
