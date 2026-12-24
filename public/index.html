@@ -981,12 +981,13 @@ function gymWalk(){
  const canvas=$('#gymWalkCanvas'),ctx=canvas.getContext('2d'),W=1280,H=720,keys=new Set();
  const player={x:0,z:5,yaw:0,walk:0},camera={x:0,z:15};
  const stations=[
-  {name:'Training Mats',x:-7,z:-5,action:'START SPARRING',run:()=>{mode='spar';startLocal();}},
-  {name:'Locker Room',x:6,z:7,action:'OPEN MOVE LOCKER',run:()=>page('locker')},
-  {name:'Championship Board',x:12,z:-10,action:'VIEW CAREER & RIVALS',run:()=>campaign()},
-  {name:'Fighter Studio',x:12,z:5,action:'CUSTOMIZE FIGHTER',run:()=>page('fighters')},
-  {name:'Coach Corner',x:-9,z:11,action:'START GUIDED TRAINING',run:()=>startLocal(true,'fundamentals')},
-  {name:'Strength Area',x:-9,z:-10,action:'START TRAINING',run:()=>startLocal(true,'ground')}
+  {name:'Main Mat',description:'Practice against AI and sharpen your skills.',x:-7,z:-5,action:'START SPARRING',run:()=>{mode='spar';startLocal();}},
+  {name:'Open Mat',description:'Join online players for live matches and open mat sessions.',x:3,z:-5,action:'PLAY ONLINE',run:()=>openNetworkLobby()},
+  {name:'Locker Room',description:'Change your moves and prepare your loadout.',x:6,z:7,action:'OPEN MOVE LOCKER',run:()=>page('locker')},
+  {name:'Championship Board',description:'Check your career, rivals, and championship progress.',x:12,z:-10,action:'VIEW CAREER & RIVALS',run:()=>campaign()},
+  {name:'Fighter Studio',description:'Customize your fighter and appearance.',x:12,z:5,action:'CUSTOMIZE FIGHTER',run:()=>page('fighters')},
+  {name:'Coach Corner',description:'Get coaching and learn the fundamentals.',x:-9,z:11,action:'START GUIDED TRAINING',run:()=>startLocal(true,'fundamentals')},
+  {name:'Strength Area',description:'Build your conditioning and ground-game skills.',x:-9,z:-10,action:'START TRAINING',run:()=>startLocal(true,'ground')}
  ];
  const obstacles=[{x:-15,z:9,w:5,d:1.4},{x:10.5,z:10,w:7,d:1.5},{x:10,z:13,w:6,d:1.2},{x:16,z:5,w:3,d:2},{x:15,z:-12,w:5,d:.8},{x:-12,z:-10,w:3,d:1}];
  let active=true,raf=0,last=performance.now(),near=null,drag=null,joyX=0,joyY=0,stickPointer=null;let remotePlayers=[];
@@ -1032,7 +1033,7 @@ function gymWalk(){
   for(let i=0;i<3;i++)box(13+i*1.5,.2,-11,.55,.8,.45,['#97752e','#684e20','#b28c3b','#e0bb61']);
   box(15,0,5,4,1.1,2,['#4c3e34','#332b28','#6a5747','#9a8068']);label('FIGHTER STUDIO',15,1.5,5,'#ffe1b1');
   box(-12,0,9,3,1.3,2,['#6b4d36','#4d3526','#8b6848','#b78c5f']);label('COACH',-12,1.7,9,'#ffe1b1');
-  label('MAIN MAT',-7,.35,-9);label('OPEN MAT',3,.35,-9);
+  label('MAIN MAT · AI SPARRING',-7,.35,-9,'#aaf4df');label('OPEN MAT · ONLINE PLAY',3,.35,-9,'#8ceeff');
   for(let x=-18;x<=18;x+=6)box(x,0,-18,.35,5,.35,['#344a5d','#24384b','#496175','#657e91']);
   // Ceiling beams, lit panels, and structural columns add scale and stronger depth cues.
   box(0,6.8,0,42,.35,40,['#17283b','#101d30','#263d54','#344d65']);
@@ -1040,7 +1041,10 @@ function gymWalk(){
   for(let x=-12;x<=12;x+=8){box(x,6.2,-2,3,.12,1.4,['#a8d9ef','#6c9bb5','#d2f2ff','#f2fbff']);box(x,6.2,11,3,.12,1.4,['#a8d9ef','#6c9bb5','#d2f2ff','#f2fbff']);}
   avatar(player.x,player.z,gi,profile.name||'YOU',player.walk,true,skin,validChoice(profile.hairChoice,4));
   for(const remote of remotePlayers)avatar(remote.x,remote.z,remote.color||'#dce6ee',remote.name,performance.now()/600,false,remote.skin||'#b77b54',remote.hair||0);
-  for(const s of stations){const p=project(s.x,.4,s.z);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(5,p.scale*.3),0,Math.PI*2);ctx.strokeStyle='#ffd66b99';ctx.lineWidth=3;ctx.stroke();}
+  for(const s of stations){const p=project(s.x,.4,s.z);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(5,p.scale*.3),0,Math.PI*2);ctx.strokeStyle=s.name==='Open Mat'?'#65e6ffdd':'#ffd66b99';ctx.lineWidth=3;ctx.stroke();
+   // Floating 3D-style wayfinding plaques explain each glowing station marker.
+   if(p.dep>2&&p.dep<42){const title=s.name.toUpperCase(),desc=s.description||s.action;const width=Math.min(230,Math.max(112,p.scale*2.2));const height=38;const left=Math.max(8,Math.min(W-width-8,p.x-width/2));const top=Math.max(8,p.y-p.scale*1.15-height);ctx.save();ctx.globalAlpha=Math.max(.45,Math.min(1,1-p.dep/55));ctx.fillStyle=s.name==='Open Mat'?'#06354beF':'#07182ceF';ctx.strokeStyle=s.name==='Open Mat'?'#68e7ff':'#f5d27a';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(left,top,width,height,7);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.font='900 11px system-ui';ctx.fillStyle=s.name==='Open Mat'?'#8ceeff':'#ffe39a';ctx.fillText(title,left+width/2,top+14);ctx.font='10px system-ui';ctx.fillStyle='#e4efff';ctx.fillText(desc.slice(0,Math.floor(width/5)),left+width/2,top+28);ctx.restore();}
+  }
   const nearest=stations.map(s=>({...s,distance:Math.hypot(player.x-s.x,player.z-s.z)})).sort((a,b)=>a.distance-b.distance)[0];near=nearest&&nearest.distance<2.7?stations.find(s=>s.name===nearest.name):null;
   const b=$('#gymInteract'),popup=$('#gymStationPopup');if(near){$('#gymPrompt').textContent='STATION AVAILABLE · PRESS E OR TAP GO TO STATION';b.disabled=false;b.textContent=near.action;$('#gymStationTitle').textContent=near.name.toUpperCase();$('#gymStationDescription').textContent='You found '+near.name+'. Open this station to '+near.action.toLowerCase()+'.';popup.hidden=false;}else{$('#gymPrompt').textContent='WASD / arrows to move · drag to look · approach a station to interact';b.disabled=true;b.textContent='NO STATION NEARBY';popup.hidden=true;}
   $('#gymLocation').textContent=player.z<-1?'MAT FLOOR':player.x>7&&player.z>1?'LOCKER & STUDIO':player.x<-8&&player.z>3?'COACH CORNER':'MAIN FLOOR';
