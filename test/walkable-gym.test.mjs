@@ -99,6 +99,15 @@ test('free-roam graphics render at high DPI with improved lighting and detailed 
   assert.match(html,/const lamp=ctx\.createRadialGradient/);
 });
 
+test('home furniture blocks walking through it and supports usable interactions',()=>{
+  assert.match(html,/const interiorBlocks=\[/);
+  assert.match(html,/interiorBlocks\.some\(o=>Math\.abs\(nx-o\.x\)/);
+  for(const action of ['SIT DOWN','WATCH TV','OPEN FRIDGE','REST','VIEW TROPHIES']){
+    assert.ok(html.includes("action:'"+action+"'"),action+' interaction is missing');
+  }
+  assert.match(html,/homeActivity=/);
+});
+
 test('neighborhood residents have walking routes and talk interactions',()=>{
   for(const person of ['MAYA','COACH RIVERA','LEO','SAM','JORDAN','MR. PARK']){
     assert.ok(html.includes("name:'"+person+"'"),person+' is missing');
