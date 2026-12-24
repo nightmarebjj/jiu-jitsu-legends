@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+const source=html.match(/<script>\(function\(root\)\{[\s\S]*?<\/script>/)[0].slice(8,-9);
+const context={};
+runInNewContext(source,context);
+const R=context.Roll;
+
+function match(){
+  const player=R.fighter('player','Player',400,250,10,false);
+  const opponent=R.fighter('opponent','Opponent',450,250,10,false);
+  const state=R.create(player,opponent,{mode:'quick',duration:90});
+  state.phase='fight';state.time=10;
+  const move=R.moves.findIndex(item=>item.name==='Double Leg');
+  return {player,opponent,state,move};
+}
+
+test('a defended attack gives the defender a five-second reversal window',()=>{
+  const {player,opponent,state,move}=match();
+  player.counterUntil=15;
+  player.counterAgainst=opponent.id;
+  assert.equal(R.quick(state,player,move),true);
+  assert.equal(state.contest.attackBonus,1.75);
+  assert.equal(player.counterUntil,0);
+  assert.ok(state.events.some(event=>event.text.includes('REVERSAL')));
+});
+
+test('reversal bonus cannot be used after expiry or against another opponent',()=>{
+  {
+    const {player,state,move}=match();
+    player.counterUntil=9;
+    player.counterAgainst='opponent';
+    assert.equal(R.quick(state,player,move),true);
+    assert.equal(state.contest.attackBonus,0);
+  }
+  {
+    const {player,state,move}=match();
+    player.counterUntil=20;
+    player.counterAgainst='someone-else';
+    assert.equal(R.quick(state,player,move),true);
+    assert.equal(state.contest.attackBonus,0);
+  }
+});
