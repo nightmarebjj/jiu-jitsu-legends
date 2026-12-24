@@ -3973,6 +3973,16 @@ window.jjThreeReady=(async()=>{
    for(let i=0;i<5;i++){const cluster=new THREE.Mesh(new THREE.IcosahedronGeometry(.48*scale,1),leafMats[(i+1)%leafMats.length]);const a=i*Math.PI*2/5;cluster.position.set(Math.cos(a)*1.02*scale,3.05*scale+(i%2)*.42*scale,Math.sin(a)*.86*scale);cluster.castShadow=false;g.add(cluster);}
    // Low, irregular groundcover makes tree bases feel planted rather than stuck into the lawn.
    const shrubMat=leafMats[1];for(let i=0;i<3;i++){const shrub=new THREE.Mesh(new THREE.DodecahedronGeometry(.34*scale,1),shrubMat);const a=i*Math.PI*2/3;shrub.position.set(Math.cos(a)*.72*scale,.3*scale,Math.sin(a)*.72*scale);shrub.scale.set(1,.72,1);shrub.castShadow=false;g.add(shrub);}
+   // A few trees carry small fruit clusters, giving the village canopy more natural variety.
+   if(Math.abs(Math.floor(x*3+z))%4===0){
+    const fruitMat=new THREE.MeshStandardMaterial({color:0xc94f37,roughness:.58});
+    const stemMat=new THREE.MeshStandardMaterial({color:0x5d4930,roughness:1});
+    for(let f=0;f<5;f++){
+     const a=f*2.37,fruit=new THREE.Mesh(new THREE.SphereGeometry(.13*scale,9,7),fruitMat);
+     fruit.position.set(Math.cos(a)*.95*scale,3.15*scale+(f%3)*.43*scale,Math.sin(a)*.8*scale);g.add(fruit);
+     const stem=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.11*scale,5),stemMat);stem.position.copy(fruit.position);stem.position.y+=.12*scale;g.add(stem);
+    }
+   }
    scene.add(g);}
   function architecturalTexture(base,line,mode){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,512,512);if(mode==='siding'){for(let y=0;y<512;y+=24){x.fillStyle='rgba(40,35,28,.16)';x.fillRect(0,y,512,2);x.fillStyle='rgba(255,255,255,.22)';x.fillRect(0,y+3,512,2);for(let xx=0;xx<512;xx+=128){x.fillStyle='rgba(70,60,48,.12)';x.fillRect(xx,y,1,24);}}}else{for(let y=0;y<512;y+=32){for(let xx=(Math.floor(y/32)%2)*42;xx<512;xx+=84){x.fillStyle='rgba(35,30,27,.2)';x.fillRect(xx,y,80,2);x.fillStyle='rgba(255,255,255,.12)';x.fillRect(xx+2,y+3,76,2);x.strokeStyle='rgba(35,30,27,.13)';x.strokeRect(xx,y,80,30);}}}for(let i=0;i<1800;i++){x.globalAlpha=.045;x.fillStyle=i%2?'#fff':'#28231f';x.fillRect((i*73)%512,(i*137)%512,1+(i%3),1+(i%2));}x.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;}const sidingTexture=architecturalTexture('#d7d0c2','#fff','siding');sidingTexture.repeat.set(2.5,2);const roofTexture=architecturalTexture('#77716a','#aaa','roof');roofTexture.repeat.set(4,4);
   function house(h){const g=new THREE.Group();g.position.set(h.x,0,h.z);const wall=new THREE.MeshStandardMaterial({color:h.color||0xc5a47c,map:sidingTexture,roughness:.96}),roof=new THREE.MeshStandardMaterial({color:h.roof||0x884e3d,map:roofTexture,roughness:.94}),trim=new THREE.MeshStandardMaterial({color:0xf1e4cb,roughness:.8}),glass=new THREE.MeshStandardMaterial({color:0x79b6cf,metalness:.18,roughness:.22});
