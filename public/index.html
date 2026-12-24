@@ -1304,6 +1304,11 @@ function gymWalk(startAt=null){
   box(0,.015,60,220,.16,11.2,['#aaa99b','#8d9189','#b8b6a8','#c6c2b1']);box(0,.04,60,220,.13,9.5,['#4b5559','#3d474b','#626c6e','#737b7b']);
   box(-5,.015,45,11.5,.16,95,['#aaa99b','#8d9189','#b8b6a8','#c6c2b1']);box(-5,.04,45,9.8,.13,95,['#4b5559','#3d474b','#626c6e','#737b7b']);
   for(let z=-3;z<120;z+=10)box(-5,.115,z, .14,.025,4.2,['#e8dba9','#e8dba9','#e8dba9','#e8dba9']);
+  // Zebra crossings and stop bars make the main academy intersection readable.
+  for(const crossingZ of [18.5,35.5]){
+   for(let stripe=0;stripe<7;stripe++)box(-5,.125,crossingZ+(stripe-3)*.82,8.35,.035,.43,['#eee9d9','#d5d3c7','#f7f3e8','#fffdf4']);
+   box(-5,.125,crossingZ-3.25,9.1,.035,.12,['#e7e3d7','#d5d3c7','#f7f3e8','#fffdf4']);
+  }
   for(let x=-100;x<=100;x+=14){box(x,.08,19,11,.16,2,['#a6a99c','#92998d','#c2c0ad','#d0cbb8']);box(x,.08,35,11,.16,2,['#a6a99c','#92998d','#c2c0ad','#d0cbb8']);}
   box(-34,.03,91,42,.12,36,['#477b4e','#3f7048','#598b51','#6c9c5c']);box(-34,.1,91,18,.16,11,['#4a9ab0','#317b98','#63b6c2','#83c9d0']);box(-34,.2,78,3,.45,1.2,['#795b3b','#5c432e','#94704a','#b18a5a']);box(-22,.2,96,3,.45,1.2,['#795b3b','#5c432e','#94704a','#b18a5a']);
   for(let i=0;i<10;i++){tree(-67+(i%5)*31,8+Math.floor(i/5)*112,.8+(i%3)*.12);tree(-78+(i%5)*37,52+Math.floor(i/5)*72,.9);}
