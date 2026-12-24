@@ -38,7 +38,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       gym:gymName(row.gym||defaultGym),gymAwards:Array.isArray(row.gymAwards)?row.gymAwards.filter(id=>typeof id==='string').slice(-500):[],
       friends:new Set(row.friends),requests:new Set(row.requests),
       invites:(row.invites||[]).filter(invite=>invite.expires>now()),presence:new Map(),
-      lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false};
+      lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false,gymPosition:null};
     accounts.set(account.id,account);
     credentials.set(account.token,account);
   }
@@ -67,7 +67,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     const token=randomBytes(32).toString('base64url');
     const account={id,token,name:clean(name,'Fighter'),rating:1000,wins:0,losses:0,draws:0,matches:0,submissions:0,
       gym:defaultGym,gymAwards:[],friends:new Set(),requests:new Set(),invites:[],presence:new Map(),
-      lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false};
+      lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false,gymPosition:null};
     accounts.set(id,account);
     credentials.set(token,account);
     persist();
@@ -718,6 +718,12 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     switch(action){
       case 'poll':
       case 'offline':break;
+      case 'gym-position':{
+        if(![data.x,data.z,data.yaw].every(Number.isFinite))throw problem('Invalid gym position.');
+        account.gymPosition={x:clamp(data.x,-18,18),z:clamp(data.z,-17,17),yaw:((data.yaw%6.28318530718)+6.28318530718)%6.28318530718,
+          color:/^#[0-9a-f]{6}$/i.test(data.color||'')?data.color:'#e8e8e8',updatedAt:now()};
+        break;
+      }
       case 'gym-select':{
         const name=gymName(data.name);
         const key=gymKey(name);
@@ -833,7 +839,10 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
         players:[...room.players].map(([id,player])=>({id,name:memberName(id),ready:player.ready,opponent:player.opponent,
           inMatch:!!matchFor(room,id)&&!matchFor(room,id).state.winner,
           vote:accounts.get(id).vote,online:now()-accounts.get(id).lastSeen<=liveFor,
-          friendRequestSent:room.phase==='waiting'&&id!==account.id&&accounts.get(id).requests.has(account.id)})),
+          friendRequestSent:room.phase==='waiting'&&id!==account.id&&accounts.get(id).requests.has(account.id),
+          gymPosition:accounts.get(id).gymPosition&&now()-accounts.get(id).gymPosition.updatedAt<5000?accounts.get(id).gymPosition:null})),
+        gymPlayers:[...room.players.keys()].filter(id=>id!==account.id&&accounts.get(id).gymPosition&&
+          now()-accounts.get(id).gymPosition.updatedAt<5000&&now()-accounts.get(id).lastSeen<=liveFor).map(id=>({id,name:memberName(id),...accounts.get(id).gymPosition})),
         matches:room.matches.map(match=>({id:match.id,names:match.state.players.map(player=>player.name),
           complete:!!match.state.winner,winner:match.state.winner==='draw'?'Draw':
             match.state.winner?memberName(match.state.winner):null})),
