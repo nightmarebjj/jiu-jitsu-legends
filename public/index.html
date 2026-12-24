@@ -604,6 +604,11 @@ function advanceContest(s){
     // The window works for either fighter, so the AI can counter too.
     defender.counterUntil=s.time+5;
     defender.counterAgainst=attacker.id;
+    const defendedExchange=s.contestHistory.at(-1);
+    if(defendedExchange){
+      defendedExchange.counterGranted=true;
+      defendedExchange.counterEndsAt=defender.counterUntil;
+    }
     if(contest.kind==='sub'){
       attacker.fx=0;
       defender.fx=0;
@@ -3062,7 +3067,7 @@ function contestOutcome(entry){
   const attack=entry.attackScore??entry.attackTaps+(entry.attackBonus||0);
   const defense=entry.defenseScore??entry.defenseTaps+(entry.defenseBonus||0);
   if(Math.abs(attack-defense)<.000001)return 'Defended · Tie';
-  if(!entry.attackWon)return 'Defended';
+  if(!entry.attackWon)return entry.counterGranted?'Defended · Reversal opportunity':'Defended';
   if(entry.kind==='sub')return 'Tap-out';
   if(entry.move==='Guard Pull')return 'Closed guard established';
   if(entry.kind==='throw')return 'Takedown landed';
