@@ -527,7 +527,13 @@ function actMove(s,p,m){
     attackTaps:0,defenseTaps:0
   };
   // Every timed contest uses the same positional setup advantage, in every mode.
-  s.contest.attackBonus=(setup.quality>=.85?1:0)+setup.combo*.75;
+  const counterReady=(p.counterUntil||0)>=s.time&&s.time<(p.counterUntil||0)&&
+    p.counterAgainst===q.id&&['throw','position','sub'].includes(m.kind);
+  s.contest.attackBonus=(setup.quality>=.85?1:0)+setup.combo*.75+(counterReady?1.75:0);
+  if(counterReady){
+    s.events.push({text:'REVERSAL · '+p.name+' capitalizes on the opening!'});
+    p.counterUntil=0;p.counterAgainst=null;
+  }
   if(setup.combo)s.events.push({text:'COMBO x'+(setup.combo+1)+' · FOLLOW-UP MOMENTUM'});
   s.contest.defenseBonus=setup.quality<.65?1:0;
   // Sprawl checks takedowns; a timed dodge can disrupt an incoming attack.
@@ -594,11 +600,15 @@ function advanceContest(s){
   });
   if(!attackWon){
     attacker.cd=.65;
+    // A clean defense creates a short reversal window for the defender.
+    // The window works for either fighter, so the AI can counter too.
+    defender.counterUntil=s.time+5;
+    defender.counterAgainst=attacker.id;
     if(contest.kind==='sub'){
       attacker.fx=0;
       defender.fx=0;
-      s.events.push({text:defender.name+' escaped the submission!'});
-    }else s.events.push({text:'DEFENDED · '+contest.move});
+      s.events.push({text:defender.name+' escaped the submission! · COUNTER WINDOW'});
+    }else s.events.push({text:'DEFENDED · '+contest.move+' · COUNTER WINDOW'});
     return;
   }
   if(contest.kind==='sub'){
