@@ -1221,6 +1221,12 @@ function gymWalk(startAt=null){
   box(x+.76,1.18,z-4.25,.12,2.48,.15,['#f0e2c9','#a58c6b','#fff4dd','#fff4dd']);
   box(x,2.38,z-4.27,1.62,.14,.15,['#f0e2c9','#a58c6b','#fff4dd','#fff4dd']);
   box(x+.42,1.12,z-4.31,.09,.09,.08,['#e9c86d','#b58b38','#f8e5a2','#fff1c5']);
+  // Warm porch lanterns flank the entry and make the doorway easy to recognize.
+  for(const side of [-1,1]){
+   box(x+side*1.18,2.18,z-4.38,.24,.46,.2,['#35434a','#202b31','#56646a','#69777a']);
+   box(x+side*1.18,2.2,z-4.5,.14,.27,.045,['#ffe5a1','#e9b85e','#fff0c4','#fff7dc']);
+   box(x+side*1.18,2.48,z-4.39,.32,.07,.26,['#35434a','#202b31','#56646a','#69777a']);
+  }
   box(x,0,z-6.15,3.9,.2,3.35,['#b8b4a6','#8b8d84','#d1cbb9','#e0d9c7']);
   for(const px of [-1.7,1.7])box(x+px,1.35,z-6.35,.16,2.7,.16,['#f0e2c9','#aa9275','#fff5e2','#fff5e2']);
   box(x,2.72,z-6.35,3.65,.16,.18,['#eadcc2','#a38b6b','#fff0d6','#fff0d6']);
