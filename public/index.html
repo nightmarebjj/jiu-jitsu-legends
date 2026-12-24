@@ -1159,7 +1159,7 @@ function gymWalk(startAt=null){
  function outside(){return player.z>18||Math.abs(player.x)>20;}
  function tree(x,z,size=1){
   const ground=project(x,.08,z);
-  if(ground.visible){ctx.save();ctx.globalAlpha=.18;ctx.fillStyle='#14251b';ctx.beginPath();ctx.ellipse(ground.x,ground.y,ground.scale*.62*size,ground.scale*.16*size,-.12,0,Math.PI*2);ctx.fill();ctx.restore();}
+  /* no fake flat tree shadow */
   box(x,0,z,.38*size,1.55*size,.38*size,['#765035','#4e3526','#8d6240','#a87950']);
   const p=project(x,2.15*size,z);if(p.visible){const r=p.scale*.68*size;
    ctx.fillStyle='#285b3d';ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();
@@ -1169,10 +1169,7 @@ function gymWalk(startAt=null){
    ctx.fillStyle='#8ab978';ctx.globalAlpha=.42;ctx.beginPath();ctx.arc(p.x-r*.22,p.y-r*.48,r*.18,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   }
  }
- function groundShadow(x,z,rx,rz,alpha=.2){
-  const p=project(x,.025,z);if(!p.visible)return;
-  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#18251d';ctx.beginPath();ctx.ellipse(p.x,p.y,Math.max(2,p.scale*rx),Math.max(1,p.scale*rz),-.08,0,Math.PI*2);ctx.fill();ctx.restore();
- }
+ function groundShadow(x,z,rx,rz,alpha=.2){ /* disabled: the old 2D renderer's projected ellipses caused giant flat dark discs */ }
  function drawHouse(h){
   const x=h.x,z=h.z;
   groundShadow(x,z,8.4,5.8,.25);
@@ -3940,7 +3937,7 @@ window.jjThreeReady=(async()=>{
    const porch=new THREE.Mesh(new THREE.BoxGeometry(4,.2,2.5),walkMat);porch.position.set(0,.1,5.1);g.add(porch);
    for(const x of [-1.7,1.7]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,2.6,8),trim);p.position.set(x,1.4,6.05);g.add(p);}
    for(const x of [-5.4,5.4]){const c=new THREE.Mesh(new THREE.BoxGeometry(.18,4.1,.18),trim);c.position.set(x,2.05,4.04);g.add(c);}
-   g.scale.setScalar(.76);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);
+   g.scale.setScalar(.58);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);
   }
   const houses=[[-31,35,0xc5a47c,0x934e3d],[31,35,0xd3c19b,0x6c5140],[-52,67,0x83a8ba,0x425b73],[50,67,0xb66f4f,0x4b3b36],[-30,99,0xc3a16d,0x76513a],[31,99,0xb4c4c0,0x454f55],[-80,35,0xd5c39d,0x805a49],[80,35,0xa7bca7,0x6c5140],[-80,67,0xe0c17e,0x9b6b43],[80,67,0xc5b4a3,0x62545a],[-80,99,0xb8a17a,0x76523a],[80,99,0xb7c7c8,0x566d78]];
   houses.forEach(([x,z,color,roof])=>house({x,z,color,roof}));
@@ -3980,7 +3977,7 @@ window.jjThreeReady=(async()=>{
   function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(w&&h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}new ResizeObserver(resize).observe(stage);resize();
   function update(state){if(!state)return;const p=state.player;baseCanvas.style.opacity=state.outside?'0':'1';canvas.style.opacity=state.outside?'1':'0';if(state.outside){
     player.position.set(p.x,p.y||0,p.z);player.rotation.y=p.yaw;
-    camera.position.set(p.x-Math.sin(p.yaw)*17,p.y+5.7,p.z+Math.cos(p.yaw)*17);camera.lookAt(p.x,p.y+1.65,p.z);
+    camera.position.set(p.x-Math.sin(p.yaw)*21,p.y+6.2,p.z+Math.cos(p.yaw)*21);camera.lookAt(p.x,p.y+1.7,p.z);
     (state.people||[]).forEach((person,i)=>{let model=residentModels[i];if(!model){model=makeResident(person.color,person.skin);residentModels[i]=model;}model.visible=true;model.position.set(person.x,0,person.z);model.rotation.y=person.yaw||0;});
     residentModels.slice((state.people||[]).length).forEach(m=>m.visible=false);
     (state.cars||[]).forEach((car,i)=>{const model=cars[i];if(model){model.position.set(car.x,0,car.z);model.rotation.y=car.yaw||0;}});
