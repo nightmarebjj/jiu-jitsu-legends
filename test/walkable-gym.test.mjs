@@ -83,7 +83,7 @@ test('the neighborhood includes walkable furnished house interiors and a usable 
   assert.match(html,/function openHouse\(h\)/);
   assert.match(html,/function leaveHouse\(\)/);
   assert.match(html,/function drawInterior\(\)/);
-  assert.match(html,/interiorHouse\?\{name:'Front Door'/);
+  assert.match(html,/interiorHouse\\?\\[\\{name:'Front Door'/);
   assert.match(html,/EXIT HOUSE/);
   assert.match(html,/LIVING ROOM/);
   assert.match(html,/TROPHY SPACE/);
