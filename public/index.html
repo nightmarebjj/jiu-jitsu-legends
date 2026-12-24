@@ -2416,7 +2416,7 @@ function renderNetworkLobby(){
           }
         }
         return '<li><span>'+e(player.name)+(player.id===room.host?' · Host':'')+
-          '</span><div class="room-player-actions"><span>'+(!player.online?'Disconnected':player.ready?'Ready':'Not ready')+'</span>'+
+          '</span><div class="room-player-actions"><span>'+(!player.online?'Disconnected':player.inMatch?'In Match':player.ready?'Ready':'Waiting')+'</span>'+
           friendAction+'</div></li>';
       }).join('')+'</ul>';
     if(room.phase==='waiting'){
@@ -2464,7 +2464,7 @@ function renderNetworkLobby(){
     content+='<button id="onlineLeaveRoom">Leave Room</button></section>';
   }else{
     content+='<div class="online-grid room-choice-grid">'+
-      '<button type="button" class="online-card room-choice" data-enter-room="solo"><h2>Only You</h2><p>Enter your own room. You will not be matched with strangers or friends.</p><strong>ENTER SOLO</strong></button>'+
+      '<button type="button" class="online-card room-choice" data-enter-room="solo"><h2>Only You</h2><p>Enter your own room. No one joins automatically. You stay alone unless you share the room code.</p><strong>ENTER SOLO</strong></button>'+
       '<button type="button" class="online-card room-choice" data-enter-room="everyone"><h2>Everyone Online</h2><p>Join an open public room. Players can enter while matches are happening.</p><strong>FIND PUBLIC ROOM</strong></button>'+
       '<button type="button" class="online-card room-choice" data-enter-room="friends"><h2>Friends Who Are Online</h2><p>Join a room where one or more of your online friends are already playing or waiting.</p><strong>JOIN FRIENDS</strong></button>'+
       '<button type="button" class="online-card room-choice" data-enter-room="private"><h2>Start a Private Room</h2><p>Create a room just for people you invite or share your room code with.</p><strong>CREATE PRIVATE ROOM</strong></button></div>'+
