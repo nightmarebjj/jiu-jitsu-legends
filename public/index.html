@@ -3283,12 +3283,6 @@ function setPracticeTip(text,target){
 }
 function guidePractice(player,rival){
   if(!practice||state.winner||state.phase!=='fight')return;
-  if(practice.focus==='defense'&&state.position==='standing'&&!state.contest){
-    const sprawl=[...document.querySelectorAll('#combatSlots [data-slot],#topMoves [data-slot]')]
-      .find(button=>R.moves[player.loadout[Number(button.dataset.slot)]]?.name==='Sprawl'&&R.eligible(state,player,R.moves[player.loadout[Number(button.dataset.slot)]]));
-    setPracticeTip('DEFENSE DRILL · Let Atlas approach. Use Sprawl to stop a takedown, then reverse!',sprawl);
-    return;
-  }
   if((player.counterUntil||0)>state.time&&player.counterAgainst===rival.id){
     const counter=[...document.querySelectorAll('#combatSlots [data-slot],#topMoves [data-slot]')]
       .find(button=>{
@@ -3296,6 +3290,12 @@ function guidePractice(player,rival){
         return move&&['throw','position','sub'].includes(move.kind)&&R.eligible(state,player,move);
       });
     setPracticeTip('REVERSAL WINDOW · Counter now with a takedown, position, or submission!',counter);
+    return;
+  }
+  if(practice.focus==='defense'&&state.position==='standing'&&!state.contest){
+    const sprawl=[...document.querySelectorAll('#combatSlots [data-slot],#topMoves [data-slot]')]
+      .find(button=>R.moves[player.loadout[Number(button.dataset.slot)]]?.name==='Sprawl'&&R.eligible(state,player,R.moves[player.loadout[Number(button.dataset.slot)]]));
+    setPracticeTip('DEFENSE DRILL · Let Atlas approach. Use Sprawl to stop a takedown, then reverse!',sprawl);
     return;
   }
   if(state.contest){
