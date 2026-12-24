@@ -4156,6 +4156,18 @@ window.jjThreeReady=(async()=>{
    const chestPocket=new THREE.Mesh(new THREE.BoxGeometry(.2,.22,.035),pocketMat);chestPocket.position.set(-.18,1.48,-.365);g.add(chestPocket);
    const pocketStitch=new THREE.Mesh(new THREE.BoxGeometry(.16,.018,.012),new THREE.MeshStandardMaterial({color:0xd8d1c3,roughness:1}));pocketStitch.position.set(-.18,1.57,-.388);g.add(pocketStitch);
    const collar=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,.1),pocketMat);collar.position.set(0,1.72,-.31);g.add(collar);
+   // A few residents carry backpacks or wear caps so the crowd has distinct silhouettes.
+   const styleSeed=new THREE.Color(color).getHex();
+   if(styleSeed%3===0){
+    const packMat=new THREE.MeshStandardMaterial({color:[0x465b70,0x78553c,0x435f4b][Math.floor(styleSeed/3)%3],roughness:.92});
+    const pack=new THREE.Mesh(new THREE.BoxGeometry(.55,.68,.25),packMat);pack.position.set(0,1.32,.37);g.add(pack);
+    for(const side of [-1,1]){const strap=new THREE.Mesh(new THREE.BoxGeometry(.09,.62,.08),packMat);strap.position.set(side*.27,1.37,.22);g.add(strap);}
+    const packPocket=new THREE.Mesh(new THREE.BoxGeometry(.36,.23,.04),pocketMat);packPocket.position.set(0,1.17,.51);g.add(packPocket);
+   }else if(styleSeed%4===0){
+    const capMat=new THREE.MeshStandardMaterial({color:[0x3d5368,0x8a563e,0x526744][Math.floor(styleSeed/4)%3],roughness:.88});
+    const cap=new THREE.Mesh(new THREE.SphereGeometry(.28,14,8,0,Math.PI*2,0,Math.PI/2),capMat);cap.position.set(0,2.25,0);g.add(cap);
+    const brim=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.045,16),capMat);brim.scale.set(1,.4,.75);brim.position.set(0,2.22,-.12);g.add(brim);
+   }
    const limbs={legs:[],arms:[],lastX:0,lastZ:0,phase:Math.random()*Math.PI*2};
    for(const side of [-1,1]){
     const legPivot=new THREE.Group();legPivot.position.set(side*.19,.78,0);g.add(legPivot);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,4,8),pantsMat);leg.position.y=-.3;legPivot.add(leg);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.29,.16,.43),shoeMat);shoe.position.set(0,-.62,-.09);legPivot.add(shoe);limbs.legs.push(legPivot);
