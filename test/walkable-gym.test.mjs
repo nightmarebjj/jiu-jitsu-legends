@@ -76,14 +76,27 @@ test('free roam expands from the academy into a walkable outdoor neighborhood',(
   assert.match(html,/NEIGHBORHOOD PARK/);
 });
 
-test('the neighborhood includes individual homes with enter and return interactions',()=>{
+test('the neighborhood includes walkable furnished house interiors and a usable exit door',()=>{
   for(const home of ['YOUR HOUSE','OAK HOUSE','BLUE HOUSE','BRICK HOUSE','RANCH HOUSE','MODERN HOUSE']){
     assert.ok(html.includes("name:'"+home+"'"),home+' is missing');
   }
   assert.match(html,/function openHouse\(h\)/);
-  assert.match(html,/GO BACK OUTSIDE/);
+  assert.match(html,/function leaveHouse\(\)/);
+  assert.match(html,/function drawInterior\(\)/);
+  assert.match(html,/interiorHouse\?\{name:'Front Door'/);
+  assert.match(html,/EXIT HOUSE/);
   assert.match(html,/LIVING ROOM/);
   assert.match(html,/TROPHY SPACE/);
+  assert.match(html,/if\(interiorHouse\)\{drawInterior\(\);return;\}/);
+  assert.match(html,/if\(interiorHouse\)\{const nx=/);
+});
+
+test('free-roam graphics render at high DPI with improved lighting and detailed characters',()=>{
+  assert.match(html,/renderScale=Math\.min\(2\.25/);
+  assert.match(html,/ctx\.setTransform\(renderScale,0,0,renderScale,0,0\)/);
+  assert.match(html,/function avatar\(/);
+  assert.match(html,/const sun=ctx\.createRadialGradient/);
+  assert.match(html,/const lamp=ctx\.createRadialGradient/);
 });
 
 test('neighborhood residents have walking routes and talk interactions',()=>{
