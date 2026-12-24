@@ -2403,7 +2403,7 @@ function renderNetworkLobby(){
   }else if(room){
     const member=room.players.find(player=>player.id===view.me.id);
     const hosts=room.host===view.me.id;
-    content+='<section class="online-card"><h2>Waiting room <span class="online-code">'+e(room.code)+'</span></h2>'+
+    content+='<section class="online-card"><h2>Online Room <span class="online-code">'+e(room.code)+'</span></h2>'+
       '<p>'+modeName(room.mode)+' · '+inputName(room.inputMode)+'</p>'+
       '<ul class="online-list">'+room.players.map(player=>{
         let friendAction='';
@@ -2445,14 +2445,17 @@ function renderNetworkLobby(){
         if(room.canAdvance)content+='<button id="lobbyNextMatch" class="gold" '+(room.nextReady?'disabled':'')+'>'+
           (room.nextReady?'Ready for '+next:room.nextStage==='bronze'?'Play for 3rd Place':'Next Match')+'</button>';
       }
+      if(!member?.inMatch)content+='<p class="online-waiting-note">You are in this room and waiting for your next match. You can watch an active match or stay here until the current event finishes.</p>';
       if(room.podium.length)content+=podiumMarkup(room,view.me.id);
       if(room.liveMatch&&!view.room.matches.find(match=>match.id===room.liveMatch.id)?.complete)content+='<button id="returnOnlineMatch">Return to Match</button>';
     }else{
       content+='<h3>'+e(room.championId===view.me.id?'1st Place · You won the tournament':
         room.champion?'1st Place · '+room.champion:room.roundRobin?'Round Robin complete':'Round complete')+'</h3>'+
         rankingsMarkup(room.ranking)+podiumMarkup(room,view.me.id);
-      if(room.players.length>=2)content+='<button id="onlineRematch" '+(member?.vote?'disabled':'')+'>'+
-        (member?.vote?'Waiting for their answer':'Battle Again')+'</button>';
+      if(room.players.length>=2)content+='<p>The room stays open. Players who joined during the event can now take part in the next one.</p>'+
+        '<button id="onlineReady" class="gold">'+(member?.ready?'Ready for next event':'Start Next Event')+'</button>'+
+        '<button id="onlineRematch" '+(member?.vote?'disabled':'')+'>'+
+        (member?.vote?'Waiting for their answer':'Create a fresh rematch room')+'</button>';
     }
     if(room.lastResult)content+='<p>Your '+tournamentStage(room.lastResult.stage,room.lastResult.round)+' result · '+
       (room.lastResult.winnerId===view.me.id?'Win':'Loss')+'</p>';
@@ -2460,12 +2463,13 @@ function renderNetworkLobby(){
       room.pastMatches.map(match=>'<li><span>'+tournamentStage(match.stage,match.round)+' · '+match.names.map(e).join(' vs ')+'</span><b>'+e(match.winner||'Draw')+'</b></li>').join('')+'</ul></details>';
     content+='<button id="onlineLeaveRoom">Leave Room</button></section>';
   }else{
-    content+='<div class="online-grid"><form class="online-card" id="hostOnline"><h2>Host a Game</h2><p>Pick Mixed if a phone and a computer will play together.</p>'+
-      modeControls('quick','mixed')+'<button type="submit" class="gold">Create Waiting Room</button></form>'+
-      '<form class="online-card" id="joinOnline"><h2>Join a Game</h2><p>Get the room code from the host, then press Ready in the waiting room.</p><label>Room code<input name="code" inputmode="numeric" autocomplete="off" pattern="[0-9]{5,6}" maxlength="6" required></label>'+
-      '<button type="submit">Join Room</button></form>'+
-      '<form class="online-card" id="findOnline"><h2>Find a Quick Match</h2><label>Input rules<select name="inputMode"><option value="mixed">Mixed</option><option value="touch">Touch Only</option><option value="keyboard">Keyboard &amp; Mouse</option></select></label>'+
-      '<button type="submit">Find a Waiting Room</button></form></div>';
+    content+='<div class="online-grid room-choice-grid">'+
+      '<button type="button" class="online-card room-choice" data-enter-room="solo"><h2>Only You</h2><p>Enter your own room. You will not be matched with strangers or friends.</p><strong>ENTER SOLO</strong></button>'+
+      '<button type="button" class="online-card room-choice" data-enter-room="everyone"><h2>Everyone Online</h2><p>Join an open public room. Players can enter while matches are happening.</p><strong>FIND PUBLIC ROOM</strong></button>'+
+      '<button type="button" class="online-card room-choice" data-enter-room="friends"><h2>Friends Who Are Online</h2><p>Join a room where one or more of your online friends are already playing or waiting.</p><strong>JOIN FRIENDS</strong></button>'+
+      '<button type="button" class="online-card room-choice" data-enter-room="private"><h2>Start a Private Room</h2><p>Create a room just for people you invite or share your room code with.</p><strong>CREATE PRIVATE ROOM</strong></button></div>'+
+      '<form class="online-card online-actions" id="joinOnline"><h2>Have a Room Code?</h2><label>Enter room code<input name="code" inputmode="numeric" autocomplete="off" pattern="[0-9]{5,6}" maxlength="6" required></label>'+
+      '<button type="submit">Join Private Room</button></form>';
   }
   if(view){
     content+='<section class="online-card"><h2>Global Rankings</h2><p>Your rank #'+e(view.me.rank)+' · '+e(view.me.rating)+' rating · '+e(onlineRatingTier(view.me.rating))+' · '+
@@ -2477,7 +2481,7 @@ function renderNetworkLobby(){
       '<form id="requestFriend" class="online-actions"><label>Friend code<input name="friendCode" maxlength="8" required autocapitalize="characters" autocomplete="off"></label>'+
       '<button type="submit">Add Friend</button></form><ul class="online-list">'+
       view.friends.map(friend=>'<li><span>'+e(friend.name)+' · '+(friend.online?'Online':'Offline')+'</span>'+
-        (room?.phase==='waiting'&&friend.online?'<button data-invite="'+e(friend.id)+'">Invite to Room</button>':'')+'</li>').join('')+'</ul>'+
+        (room&&friend.online?'<button data-invite="'+e(friend.id)+'">Invite to Room</button>':'')+'</li>').join('')+'</ul>'+
       (view.requests.length?'<h3>Friend requests</h3><ul class="online-list">'+view.requests.map(request=>
         '<li><span>'+e(request.name)+'</span><div><button data-answer="'+e(request.id)+'" data-accept="yes">Accept</button> <button data-answer="'+e(request.id)+'">Decline</button></div></li>').join('')+'</ul>':'')+
       (view.invites.length?'<h3>Room invites</h3><ul class="online-list">'+view.invites.map(invite=>
@@ -2509,6 +2513,10 @@ function renderNetworkLobby(){
     }
   });
   $('#networkBack').onclick=()=>{if(room)onlineAction('leave');page('home');};
+  for(const button of main.querySelectorAll('[data-enter-room]'))button.addEventListener('click',()=>{
+    button.disabled=true;
+    onlineAction('enter-room',{kind:button.dataset.enterRoom});
+  });
   $('#hostOnline')?.addEventListener('submit',event=>{event.preventDefault();onlineAction('host',{...Object.fromEntries(new FormData(event.currentTarget)),discoverable:event.currentTarget.elements.discoverable.checked});});
   $('#findOnline')?.addEventListener('submit',event=>{event.preventDefault();onlineAction('find-quick',Object.fromEntries(new FormData(event.currentTarget)));});
   $('#joinOnline')?.addEventListener('submit',event=>{event.preventDefault();onlineAction('join',Object.fromEntries(new FormData(event.currentTarget)));});
