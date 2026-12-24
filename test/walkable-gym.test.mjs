@@ -127,3 +127,14 @@ test('neighborhood cars accelerate, steer smoothly, collide safely, and exit bes
   assert.match(html,/cars\.some\(c=>c!==driving&&Math\.hypot\(nx-c\.x,nz-c\.z\)<3\.1\)/);
   assert.match(html,/driving\.x\+Math\.cos\(driving\.yaw\)\*2\.6/);
 });
+
+test('car interaction enters the active free-roam loop instead of cleaning it up',()=>{
+  assert.match(html,/function visit\(s\)\{if\(!s\|\|!active\)return;if\(s\.houseInterior\|\|s\.vehicle\)\{s\.run\(\);return;\}cleanup\(\);s\.run\(\);\}/);
+  assert.match(html,/action:'DRIVE',vehicle:true,run:\(\)=>\{driving=c;driving\.speed=0/);
+  assert.match(html,/closest\.distance<5\.8\?choices\.find/);
+});
+
+test('near-camera world geometry uses a safer clip distance and follow distance',()=>{
+  assert.match(html,/const NEAR_CLIP=4\.5/);
+  assert.match(html,/driving\?20:15\.5/);
+});
