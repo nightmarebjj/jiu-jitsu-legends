@@ -1036,7 +1036,7 @@ function worldExpedition(){
  refresh();
  void sync();
 }
-function gymWalk(){
+function gymWalk(startAt=null){
  gymWalkCleanup?.();show('detail');
  network.roomOpen=false;network.enterNext=false;
  const d=$('#detail');
@@ -1045,7 +1045,7 @@ function gymWalk(){
  const roomCodeBadge=$('#gymRoomCode');
  function updateGymRoomCode(){const code=network?.view?.room?.code;roomCodeBadge.textContent=code?'ROOM CODE · '+code:'ROOM · NOT CONNECTED';roomCodeBadge.classList.toggle('connected',!!code);}
  updateGymRoomCode();
- const player={x:0,z:5,yaw:0,walk:0},camera={x:0,z:15};
+ const player={x:Number.isFinite(startAt?.x)?startAt.x:0,z:Number.isFinite(startAt?.z)?startAt.z:5,yaw:Number.isFinite(startAt?.yaw)?startAt.yaw:0,walk:0},camera={x:0,z:(Number.isFinite(startAt?.z)?startAt.z:5)+10};
  const stations=[
   {name:'Main Mat',description:'Training Mats: practice against AI and sharpen your skills.',x:-7,z:-5,action:'START SPARRING',run:()=>{mode='spar';startLocal();}},
   {name:'Open Mat',description:'Join online players for live matches and open mat sessions.',x:3,z:-5,action:'PLAY ONLINE',run:()=>openNetworkLobby()},
@@ -1056,6 +1056,22 @@ function gymWalk(){
   {name:'Strength Area',description:'Build your conditioning and ground-game skills.',x:-9,z:-10,action:'START TRAINING',run:()=>startLocal(true,'ground')}
  ];
  const obstacles=[{x:-15,z:9,w:5,d:1.4},{x:10.5,z:10,w:7,d:1.5},{x:10,z:13,w:6,d:1.2},{x:16,z:5,w:3,d:2},{x:15,z:-12,w:5,d:.8},{x:-12,z:-10,w:3,d:1}];
+ const houses=[
+  {id:'home',name:'YOUR HOUSE',x:-31,z:35,color:'#d5a46f',roof:'#8d4939',desc:'Your own place in the neighborhood. This is your home base.',yours:true},
+  {id:'oak',name:'OAK HOUSE',x:31,z:35,color:'#d9d0ae',roof:'#526b83',desc:'A friendly neighbor lives here.'},
+  {id:'blue',name:'BLUE HOUSE',x:-52,z:67,color:'#8eb9cf',roof:'#3e5875',desc:'A quiet home near the park.'},
+  {id:'brick',name:'BRICK HOUSE',x:50,z:67,color:'#b8795f',roof:'#693d37',desc:'A busy family house.'},
+  {id:'ranch',name:'RANCH HOUSE',x:-30,z:99,color:'#d7c18c',roof:'#887148',desc:'A small ranch at the edge of town.'},
+  {id:'modern',name:'MODERN HOUSE',x:31,z:99,color:'#a8b8bd',roof:'#394e5b',desc:'A modern home with a big front window.'}
+ ];
+ const people=[
+  {id:'maya',name:'MAYA',x:-12,z:32,waypoints:[[-12,32],[-5,32],[-5,44],[-12,44]],target:1,color:'#bd7193',skin:'#9a6448',hair:1,lines:['Hey! Welcome to the neighborhood.','The park is just down the road.','I heard there are some tough gyms way beyond town.']},
+  {id:'coach',name:'COACH RIVERA',x:8,z:48,waypoints:[[8,48],[20,48],[20,58],[8,58]],target:1,color:'#e2e5e9',skin:'#c18c67',hair:0,lines:['Keep training. Good footwork gets you everywhere.','Some routes are hidden. Explore every path.','You can challenge each gym only once, so be ready.']},
+  {id:'leo',name:'LEO',x:38,z:48,waypoints:[[38,48],[45,48],[45,57],[38,57]],target:1,color:'#e4bd50',skin:'#e0b18b',hair:2,lines:['Want to race to the park?','I am saving up to decorate my house.','Have you found the mountain trail yet?']},
+  {id:'sam',name:'SAM',x:-42,z:83,waypoints:[[-42,83],[-34,83],[-34,91],[-42,91]],target:1,color:'#6ba9a0',skin:'#8c5b42',hair:3,lines:['The forest path gets tricky after the bridge.','I like living close to the trees.','Keep an eye out for the secret launch site.']},
+  {id:'jordan',name:'JORDAN',x:10,z:83,waypoints:[[10,83],[20,83],[20,91],[10,91]],target:1,color:'#a88ad0',skin:'#e0b18b',hair:1,lines:['I heard there is a gym in the mountains.','The harder the gym, the bigger the rating reward.','Maybe we can explore together sometime.']},
+  {id:'neighbor',name:'MR. PARK',x:53,z:83,waypoints:[[53,83],[60,83],[60,91],[53,91]],target:1,color:'#6684b7',skin:'#b77b54',hair:2,lines:['Nice day for a walk.','This neighborhood is only the beginning.','The wilderness is far beyond these houses.']}
+ ];
  let active=true,raf=0,last=performance.now(),near=null,drag=null,joyX=0,joyY=0,stickPointer=null;let remotePlayers=[];
  const fighterLook=appearance(profile);
  const gi=fighterLook.gi||'#e8e8e8';
@@ -1084,7 +1100,32 @@ function gymWalk(){
  function box(x,y,z,w,h,dep,col){const p=[[x-w/2,y,z-dep/2],[x+w/2,y,z-dep/2],[x+w/2,y,z+dep/2],[x-w/2,y,z+dep/2]],t=p.map(v=>[v[0],v[1]+h,v[2]]);poly([p[0],p[1],t[1],t[0]],col[0]);poly([p[1],p[2],t[2],t[1]],col[1]);poly([p[2],p[3],t[3],t[2]],col[2]);poly(t,col[3]);}
  function label(txt,x,y,z,color='#fff'){const p=project(x,y,z);ctx.textAlign='center';ctx.font='900 '+Math.max(10,p.scale*.23)+'px system-ui';ctx.fillStyle='#081321';ctx.fillText(txt,p.x+2,p.y+2);ctx.fillStyle=color;ctx.fillText(txt,p.x,p.y);}
  function avatar(x,z,color,name,phase,me,skinTone=skin,hairStyle=0){const bob=Math.sin(phase)*.04;const shadow=project(x,.015,z);ctx.beginPath();ctx.ellipse(shadow.x,shadow.y+shadow.scale*.07,shadow.scale*.34,shadow.scale*.12,0,0,Math.PI*2);ctx.fillStyle='#02091488';ctx.fill();box(x,.1+bob,z,.64,.76,.42,['#26394d','#1d2c40','#30465c',color]);box(x-.43,.34,z,.17,.58,.18,[color,color,color,color]);box(x+.43,.34,z,.17,.58,.18,[color,color,color,color]);box(x-.18,-.02,z,.2,.43,.22,['#17243a','#17243a','#101b2c','#17243a']);box(x+.18,-.02,z,.2,.43,.22,['#17243a','#17243a','#101b2c','#17243a']);const p=project(x,1.05+bob,z);ctx.beginPath();ctx.arc(p.x,p.y,p.scale*.22,0,Math.PI*2);ctx.fillStyle=skinTone;ctx.fill();if(hairStyle!==3)box(x,1.16+bob,z,.38,hairStyle===2?.16:.1,.34,['#34251f','#241a18','#453027','#513a2d']);label(name,x,1.55,z,me?'#ffe58a':'#d9edff');}
+ function outside(){return player.z>18||Math.abs(player.x)>20;}
+ function tree(x,z,size=1){box(x,0,z,.34*size,1.35*size,.34*size,['#62432e','#493323','#7a5536','#8e6947']);const p=project(x,2*size,z);ctx.beginPath();ctx.arc(p.x,p.y,p.scale*.72*size,0,Math.PI*2);ctx.fillStyle='#376b49';ctx.fill();ctx.beginPath();ctx.arc(p.x-p.scale*.28*size,p.y+p.scale*.08*size,p.scale*.43*size,0,Math.PI*2);ctx.fillStyle='#4d8654';ctx.fill();}
+ function drawHouse(h){const x=h.x,z=h.z;box(x,0,z,11,4.5,8,[h.color,'#8c745d',h.color,h.color]);box(x,4.45,z,12,1.25,9,[h.roof,h.roof,h.roof,h.roof]);box(x-2.8,1.9,z-4.08,2.1,1.65,.12,['#34566a','#233c51','#4d7185','#8ed4e7']);box(x+2.8,1.9,z-4.08,2.1,1.65,.12,['#34566a','#233c51','#4d7185','#8ed4e7']);box(x,1.2,z-4.12,1.45,2.4,.18,['#674632','#432f24','#7d583b','#9c7651']);box(x,2.65,z-4.25,.22,.22,.1,['#f3d27c','#d9a94b','#fff0b4','#fff0b4']);box(x,0,z-7,3.3,.08,5,['#9b9a8c','#777d79','#b6b1a0','#c7c0ad']);tree(x-7,z-3,.9);tree(x+7,z+1,1.05);label(h.name,x,6.3,z-2,'#fff0b6');}
+ function drawOutdoor(){
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#6bb6e7');sky.addColorStop(.62,'#b9d9e5');sky.addColorStop(1,'#6d9b62');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  poly([[-115,0,-110],[115,0,-110],[115,0,150],[-115,0,150]],'#60945c');
+  for(let x=-110;x<=110;x+=12)for(let z=-90;z<=145;z+=12)if((Math.floor((x+110)/12)+Math.floor((z+90)/12))%2===0)poly([[x,0,z],[x+12,0,z],[x+12,0,z+12],[x,0,z+12]],'#659b60');
+  box(0,.02,27,220,.12,12,['#555e62','#454e52','#6b7476','#777f80']);box(0,.09,27,220,.025,.18,['#e8dba9','#e8dba9','#e8dba9','#e8dba9']);
+  box(0,.02,60,220,.12,10,['#555e62','#454e52','#6b7476','#777f80']);box(-5,.04,45,10,.12,95,['#555e62','#454e52','#6b7476','#777f80']);
+  for(let x=-100;x<=100;x+=14){box(x,.08,19,11,.16,2,['#a6a99c','#92998d','#c2c0ad','#d0cbb8']);box(x,.08,35,11,.16,2,['#a6a99c','#92998d','#c2c0ad','#d0cbb8']);}
+  box(-34,.03,91,42,.12,36,['#477b4e','#3f7048','#598b51','#6c9c5c']);box(-34,.1,91,18,.16,11,['#4a9ab0','#317b98','#63b6c2','#83c9d0']);box(-34,.2,78,3,.45,1.2,['#795b3b','#5c432e','#94704a','#b18a5a']);box(-22,.2,96,3,.45,1.2,['#795b3b','#5c432e','#94704a','#b18a5a']);
+  for(let i=0;i<10;i++){tree(-67+(i%5)*31,8+Math.floor(i/5)*112,.8+(i%3)*.12);tree(-78+(i%5)*37,52+Math.floor(i/5)*72,.9);}
+  houses.forEach(drawHouse);box(0,0,4,43,8,2,['#24364b','#1c2b3b','#30465a','#344b60']);label('JJ LEGENDS ACADEMY',0,9,3,'#fff0ad');
+  for(const person of people)avatar(person.x,person.z,person.color,person.name,performance.now()/500,false,person.skin,person.hair);
+  avatar(player.x,player.z,gi,profile.name||'YOU',player.walk,true,skin,validChoice(profile.hairChoice,4));
+  for(let i=0;i<9;i++){const x=-110+i*28,p=project(x,12,-92-(i%3)*9);ctx.beginPath();ctx.arc(p.x,p.y,p.scale*(12+(i%4)*2),Math.PI,Math.PI*2);ctx.fillStyle=i%2?'#688b70':'#789c78';ctx.fill();}
+  label('PARK',-34,5,91,'#e7f5c9');label('TOWN ROAD',0,1,27,'#fff0c4');
+  const choices=[...houses.map(h=>({name:h.name,description:h.desc,x:h.x,z:h.z-7,action:h.yours?'ENTER YOUR HOUSE':'VISIT HOUSE',run:()=>openHouse(h)})),...people.map(p=>({name:p.name,description:'Talk to '+p.name+'.',x:p.x,z:p.z,action:'TALK',run:()=>talkTo(p)}))];
+  const closest=choices.map(o=>({...o,distance:Math.hypot(player.x-o.x,player.z-o.z)})).sort((a,b)=>a.distance-b.distance)[0];near=closest&&closest.distance<4?choices.find(o=>o.name===closest.name):null;
+  const b=$('#gymInteract'),popup=$('#gymStationPopup');if(near){$('#gymPrompt').textContent='NEARBY · PRESS E TO '+near.action;b.disabled=false;b.textContent=near.action;$('#gymStationTitle').textContent=near.name;$('#gymStationDescription').textContent=near.description;popup.hidden=false;}else{$('#gymPrompt').textContent='WASD / arrows to walk · drag to look · explore the neighborhood';b.disabled=true;b.textContent='NOTHING NEARBY';popup.hidden=true;}
+  $('#gymLocation').textContent=player.z>75?'NEIGHBORHOOD PARK':player.z>18?'RESIDENTIAL NEIGHBORHOOD':'OUTSIDE THE ACADEMY';
+ }
+ function openHouse(h){show('detail');const d=$('#detail');d.innerHTML='<section class="panel" style="max-width:900px;margin:auto;padding:24px;background:linear-gradient(145deg,#203c49,#263a3b)"><small>NEIGHBORHOOD · HOME INTERIOR</small><h1>'+h.name+'</h1><p>'+h.desc+'</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:22px 0"><div style="padding:28px 12px;background:#755b43;border-radius:12px;text-align:center">🛋️<h3>LIVING ROOM</h3></div><div style="padding:28px 12px;background:#526b70;border-radius:12px;text-align:center">🍽️<h3>KITCHEN</h3></div><div style="padding:28px 12px;background:#6a586e;border-radius:12px;text-align:center">🛏️<h3>BEDROOM</h3></div><div style="padding:28px 12px;background:#766b48;border-radius:12px;text-align:center">🏆<h3>TROPHY SPACE</h3></div></div><p>House decorating and furniture placement are planned for the next home-building pass.</p><button id="leaveHouse" class="gold">GO BACK OUTSIDE</button></section>';$('#leaveHouse').onclick=()=>gymWalk({x:h.x,z:h.z-11,yaw:0});}
+ function talkTo(person){show('detail');const d=$('#detail'),line=person.lines[Math.floor(Math.random()*person.lines.length)];d.innerHTML='<section class="panel" style="max-width:720px;margin:auto;padding:26px;text-align:center;background:linear-gradient(145deg,#193a4a,#26364b)"><div style="font-size:70px">🧍</div><small>NEIGHBORHOOD RESIDENT</small><h1>'+person.name+'</h1><p style="font-size:20px;min-height:60px">“'+line+'”</p><button id="talkAgain">TALK AGAIN</button> <button id="leaveTalk" class="gold">BACK TO THE NEIGHBORHOOD</button></section>';$('#talkAgain').onclick=()=>talkTo(person);$('#leaveTalk').onclick=()=>gymWalk({x:player.x,z:player.z,yaw:player.yaw});}
  function draw(){
+  if(outside()){drawOutdoor();return;}
   const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#152c4b');sky.addColorStop(.5,'#688394');sky.addColorStop(1,'#172432');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
   poly([[-22,0,-22],[22,0,-22],[22,0,22],[-22,0,22]],'#263746');
   for(let i=-20;i<=20;i+=2){poly([[i,0,-20],[i+.025,0,-20],[i+.025,0,20],[i,0,20]],'#354b59');poly([[-20,0,i],[20,0,i],[20,0,i+.025],[-20,0,i+.025]],'#354b59');}
@@ -1115,7 +1156,7 @@ function gymWalk(){
   const b=$('#gymInteract'),popup=$('#gymStationPopup');if(near){$('#gymPrompt').textContent='STATION AVAILABLE · PRESS E OR TAP GO TO STATION';b.disabled=false;b.textContent=near.action;$('#gymStationTitle').textContent=near.name.toUpperCase();$('#gymStationDescription').textContent='You found '+near.name+'. Open this station to '+near.action.toLowerCase()+'.';popup.hidden=false;}else{$('#gymPrompt').textContent='WASD / arrows to move · drag to look · approach a station to interact';b.disabled=true;b.textContent='NO STATION NEARBY';popup.hidden=true;}
   $('#gymLocation').textContent=player.z<-1?'MAT FLOOR':player.x>7&&player.z>1?'LOCKER & STUDIO':player.x<-8&&player.z>3?'COACH CORNER':'MAIN FLOOR';
  }
- function frame(now){if(!active)return;const dt=Math.min(.05,(now-last)/1000);last=now;let f=(keys.has('w')?1:0)-(keys.has('s')?1:0)+(keys.has('arrowdown')?1:0)-(keys.has('arrowup')?1:0)-joyY,s=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joyX,l=Math.hypot(f,s)||1;f/=l;s/=l;const speed=5.5*dt,fx=Math.sin(player.yaw),fz=-Math.cos(player.yaw),nx=player.x+(fx*f+Math.cos(player.yaw)*s)*speed,nz=player.z+(fz*f-Math.sin(player.yaw)*s)*speed,blocked=obstacles.some(o=>Math.abs(nx-o.x)<o.w/2+.45&&Math.abs(nz-o.z)<o.d/2+.45);if(!blocked){player.x=Math.max(-18,Math.min(18,nx));player.z=Math.max(-17,Math.min(17,nz));}if(Math.abs(f)+Math.abs(s)>.05)player.walk+=dt*9;camera.x+=(player.x-camera.x)*Math.min(1,dt*5);camera.z+=(player.z+10-camera.z)*Math.min(1,dt*5);draw();raf=requestAnimationFrame(frame);}
+ function frame(now){if(!active)return;const dt=Math.min(.05,(now-last)/1000);last=now;let f=(keys.has('w')?1:0)-(keys.has('s')?1:0)+(keys.has('arrowdown')?1:0)-(keys.has('arrowup')?1:0)-joyY,s=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joyX,l=Math.hypot(f,s)||1;f/=l;s/=l;const speed=5.5*dt,fx=Math.sin(player.yaw),fz=-Math.cos(player.yaw),nx=player.x+(fx*f+Math.cos(player.yaw)*s)*speed,nz=player.z+(fz*f-Math.sin(player.yaw)*s)*speed,blocked=player.z<=18&&Math.abs(player.x)<=20&&obstacles.some(o=>Math.abs(nx-o.x)<o.w/2+.45&&Math.abs(nz-o.z)<o.d/2+.45);if(!blocked){player.x=Math.max(-105,Math.min(105,nx));player.z=Math.max(-100,Math.min(135,nz));}if(Math.abs(f)+Math.abs(s)>.05)player.walk+=dt*9;if(outside()){for(const person of people){const target=person.waypoints[person.target],dx=target[0]-person.x,dz=target[1]-person.z,len=Math.hypot(dx,dz);if(len<.7)person.target=(person.target+1)%person.waypoints.length;else{person.x+=dx/len*Math.min(len,dt*1.05);person.z+=dz/len*Math.min(len,dt*1.05);}}}camera.x+=(player.x-camera.x)*Math.min(1,dt*5);camera.z+=(player.z+10-camera.z)*Math.min(1,dt*5);draw();raf=requestAnimationFrame(frame);}
  draw();raf=requestAnimationFrame(frame);
  async function syncGymPresence(){
   if(!active||!network?.enabled||!network?.token||!network?.view?.room){
