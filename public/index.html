@@ -448,7 +448,7 @@ function contestSetup(state,player,opponent,move){
   // or an opponent's action breaks the chain; only the last two exchanges count.
   let combo=0;
   for(const entry of (state.contestHistory||[]).slice(-2).reverse()){
-    if(entry.attacker!==player.id||!entry.attackWon||state.time-(entry.resolvedAt??-Infinity)>8)break;
+    if(entry.attacker!==player.id||!entry.attackWon||state.time-(entry.resolvedAt??-Infinity)>=8)break;
     combo++;
   }
   const position=state.position;
