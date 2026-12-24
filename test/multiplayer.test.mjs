@@ -621,7 +621,7 @@ test('players in the same online room can see live gym positions and safe colors
   const [a,b]=f.members;
   const room=f.send(a,'enter-room',{kind:'everyone'}).room;
   f.send(b,'enter-room',{kind:'everyone'});
-  const moved=f.send(a,'gym-position',{x:7.5,z:-4.25,yaw:1.2,color:'#22aaff'});
+  const moved=f.send(a,'gym-position',{x:7.5,z:-4.25,yaw:1.2,color:'#22aaff',skin:'#c98859',hair:2});
   assert.equal(moved.room.code,room.code);
   const guests=f.poll(b).room.gymPlayers;
   assert.equal(guests.length,1);
@@ -630,9 +630,13 @@ test('players in the same online room can see live gym positions and safe colors
   assert.equal(guests[0].x,7.5);
   assert.equal(guests[0].z,-4.25);
   assert.equal(guests[0].color,'#22aaff');
+  assert.equal(guests[0].skin,'#c98859');
+  assert.equal(guests[0].hair,2);
   f.send(a,'gym-position',{x:900,z:-900,yaw:99,color:'not-a-color'});
   const safe=f.poll(b).room.gymPlayers[0];
   assert.equal(safe.x,18);
   assert.equal(safe.z,-17);
   assert.equal(safe.color,'#e8e8e8');
+  assert.equal(safe.skin,'#b77b54');
+  assert.equal(safe.hair,0);
 });
