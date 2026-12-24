@@ -479,7 +479,7 @@ function contestSetup(state,player,opponent,move){
   }else if(move.kind==='position'){
     quality=top?.82:.58;
   }
-  quality=clamp(quality+combo*.035,.4,.98);
+  quality=clamp(quality+combo*.035,.4,1);
   return {
     quality,combo,
     position:position==='standing'?'Standing':(top?'Top ':'Bottom ')+position
