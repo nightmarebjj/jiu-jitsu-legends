@@ -1073,12 +1073,12 @@ function gymWalk(startAt=null){
   {id:'glass',name:'GLASS HOUSE',x:80,z:99,color:'#b1c9c9',roof:'#526a72',desc:'A glass-front home at the edge of town.'}
  ];
  const people=[
-  {id:'maya',name:'MAYA',x:-12,z:32,waypoints:[[-12,32],[-5,32],[-5,44],[-12,44]],target:1,color:'#bd7193',skin:'#9a6448',hair:1,lines:['Hey! Welcome to the neighborhood.','The park is just down the road.','I heard there are some tough gyms way beyond town.']},
-  {id:'coach',name:'COACH RIVERA',x:8,z:48,waypoints:[[8,48],[20,48],[20,58],[8,58]],target:1,color:'#e2e5e9',skin:'#c18c67',hair:0,lines:['Keep training. Good footwork gets you everywhere.','Some routes are hidden. Explore every path.','You can challenge each gym only once, so be ready.']},
-  {id:'leo',name:'LEO',x:38,z:48,waypoints:[[38,48],[45,48],[45,57],[38,57]],target:1,color:'#e4bd50',skin:'#e0b18b',hair:2,lines:['Want to race to the park?','I am saving up to decorate my house.','Have you found the mountain trail yet?']},
-  {id:'sam',name:'SAM',x:-42,z:83,waypoints:[[-42,83],[-34,83],[-34,91],[-42,91]],target:1,color:'#6ba9a0',skin:'#8c5b42',hair:3,lines:['The forest path gets tricky after the bridge.','I like living close to the trees.','Keep an eye out for the secret launch site.']},
-  {id:'jordan',name:'JORDAN',x:10,z:83,waypoints:[[10,83],[20,83],[20,91],[10,91]],target:1,color:'#a88ad0',skin:'#e0b18b',hair:1,lines:['I heard there is a gym in the mountains.','The harder the gym, the bigger the rating reward.','Maybe we can explore together sometime.']},
-  {id:'neighbor',name:'MR. PARK',x:53,z:83,waypoints:[[53,83],[60,83],[60,91],[53,91]],target:1,color:'#6684b7',skin:'#b77b54',hair:2,lines:['Nice day for a walk.','This neighborhood is only the beginning.','The wilderness is far beyond these houses.']}
+  {id:'maya',name:'MAYA',x:-12,z:32,waypoints:[[-12,32],[-5,32],[-5,44],[-12,44]],target:1,color:'#bd7193',skin:'#9a6448',hair:1,lines:['Welcome to JiuJitsu Village! We all train here.','Jiu-jitsu is the best part of village life!','Come roll with us at the community open mat.']},
+  {id:'coach',name:'COACH RIVERA',x:8,z:48,waypoints:[[8,48],[20,48],[20,58],[8,58]],target:1,color:'#e2e5e9',skin:'#c18c67',hair:0,lines:['In JiuJitsu Village, everybody learns jiu-jitsu.','Respect, patience, and good technique make great teammates.','You can challenge each gym only once, so be ready.']},
+  {id:'leo',name:'LEO',x:38,z:48,waypoints:[[38,48],[45,48],[45,57],[38,57]],target:1,color:'#e4bd50',skin:'#e0b18b',hair:2,lines:['Want to race to the park, then drill takedowns?','I got my first blue belt at the village academy!','Have you found the mountain trail yet?']},
+  {id:'sam',name:'SAM',x:-42,z:83,waypoints:[[-42,83],[-34,83],[-34,91],[-42,91]],target:1,color:'#6ba9a0',skin:'#8c5b42',hair:3,lines:['We do outdoor jiu-jitsu games in the park!','I like living close to the trees and the mats.','Keep an eye out for the secret launch site.']},
+  {id:'jordan',name:'JORDAN',x:10,z:83,waypoints:[[10,83],[20,83],[20,91],[10,91]],target:1,color:'#a88ad0',skin:'#e0b18b',hair:1,lines:['Everybody in this village has a favorite jiu-jitsu move.','The harder the gym, the bigger the rating reward.','Maybe we can explore together and train sometime.']},
+  {id:'neighbor',name:'MR. PARK',x:53,z:83,waypoints:[[53,83],[60,83],[60,91],[53,91]],target:1,color:'#6684b7',skin:'#b77b54',hair:2,lines:['Our village has the friendliest jiu-jitsu community!','This neighborhood is only the beginning.','The wilderness is far beyond these houses.']}
  ];
  const cars=[{id:'bluecar',x:-17,z:27,yaw:Math.PI/2,speed:0,color:'#2586c7',name:'BLUE CAR'},{id:'redcar',x:22,z:27,yaw:Math.PI/2,speed:0,color:'#c84d42',name:'RED CAR'},{id:'yellowcar',x:65,z:60,yaw:-Math.PI/2,speed:0,color:'#e2b943',name:'YELLOW CAR'},{id:'van',x:-65,z:60,yaw:Math.PI/2,speed:0,color:'#e5e5dc',name:'DELIVERY VAN'},{id:'yourcar',x:-31,z:43,yaw:0,speed:0,color:'#38a477',name:'YOUR CAR',yours:true}];let driving=null,interiorHouse=null;
  let active=true,raf=0,last=performance.now(),near=null,drag=null,joyX=0,joyY=0,stickPointer=null,sprintTouch=false,jumpTouch=false;let remotePlayers=[];
@@ -1125,7 +1125,11 @@ function gymWalk(startAt=null){
    part(0,-.215,.54+bob,.12,.72,.025,[giLight,giDark,giLight,giLight]);
    part(-.12,-.226,.57+bob,.18,.7,.035,[giLight,giDark,giLight,giLight],faceYaw-.18);
    part(.12,-.226,.57+bob,.18,.7,.035,[giLight,giDark,giLight,giLight],faceYaw+.18);
-   part(0,-.23,.29+bob,.7,.075,.045,['#b89a55','#8e7135','#d3b96f','#e1ca87']);
+  }
+  // A proper jiu-jitsu gi belt wraps the waist; add the visible rear belt and academy patch.
+  part(0,.215,.29+bob,.7,.085,.055,['#b89a55','#8e7135','#d3b96f','#e1ca87']);
+  if(me){
+   part(0,.226,.78+bob,.34,.28,.045,['#f1eee4','#d7d1c5','#faf8f0','#fffdf6']);
   }
   // Sleeves, forearms and hands.
   part(-.46,0,.56+bob,.2,.6,.23,[color,color,color,color],faceYaw-swing*.35);
@@ -1207,7 +1211,9 @@ function gymWalk(startAt=null){
   for(let i=0;i<10;i++){tree(-67+(i%5)*31,8+Math.floor(i/5)*112,.8+(i%3)*.12);tree(-78+(i%5)*37,52+Math.floor(i/5)*72,.9);}
   houses.forEach(drawHouse);box(0,0,4,43,8,2,['#24364b','#1c2b3b','#30465a','#344b60']);label('JJ LEGENDS ACADEMY',0,9,3,'#fff0ad');
   // A proper town center, playground and picnic area.
-  box(0,.05,47,24,.12,13,['#b7a88b','#9c8d72','#c8b99b','#d6c6a8']);box(0,.2,47,9,1.5,5,['#a45d43','#774331','#bd7854','#d39168']);box(0,1.75,47,10,.45,5,['#78523a','#62402e','#946344','#b27b50']);label('JJ MARKET',0,3,47,'#fff0bc');
+  // JiuJitsu Village town square and its community academy market.
+  box(0,.05,47,24,.12,13,['#b7a88b','#9c8d72','#c8b99b','#d6c6a8']);box(0,.2,47,9,1.5,5,['#a45d43','#774331','#bd7854','#d39168']);box(0,1.75,47,10,.45,5,['#78523a','#62402e','#946344','#b27b50']);label('JIUJITSU VILLAGE MARKET',0,3,47,'#fff0bc');
+  box(0,.15,20,13,.22,.65,['#65472f','#4d3526','#79583a','#9b7650']);box(0,2.25,20,12,.2,.35,['#65472f','#4d3526','#79583a','#9b7650']);box(-5.8,1.2,20,.25,2.2,.3,['#65472f','#4d3526','#79583a','#9b7650']);box(5.8,1.2,20,.25,2.2,.3,['#65472f','#4d3526','#79583a','#9b7650']);label('WELCOME TO JIUJITSU VILLAGE',0,2.65,19.7,'#fff0bc');label('EVERYONE TRAINS · EVERYONE BELONGS',0,1.75,19.7,'#fff');
   box(-34,.04,91,42,.12,36,['#477b4e','#3f7048','#598b51','#6c9c5c']);box(-34,.1,91,18,.16,11,['#4a9ab0','#317b98','#63b6c2','#83c9d0']);box(-22,.2,78,3,.45,1.2,['#795b3b','#5c432e','#94704a','#b18a5a']);box(-22,.2,96,3,.45,1.2,['#795b3b','#5c432e','#94704a','#b18a5a']);
   box(-48,.15,85,3,.3,3,['#c84b43','#8c302e','#e16b5c','#f19a78']);box(-48,.9,85,.25,1.4,.25,['#d8d3c1','#aaa18b','#eee8d9','#f5eee0']);box(-52,.08,85,1,.16,1,['#e1c36b','#b89540','#f0d78b','#f8e5ad']);box(-54,.08,85,1,.16,1,['#e1c36b','#b89540','#f0d78b','#f8e5ad']);label('PLAYGROUND',-49,3,81,'#fff2b4');
   for(let i=0;i<4;i++){box(-15+i*9,.15,104,2,.3,1.2,['#795b3b','#5c432e','#94704a','#b18a5a']);box(-15+i*9,.7,104,2,.18,1.2,['#b88b55','#795b3b','#d4a86d','#e2c28b']);}
