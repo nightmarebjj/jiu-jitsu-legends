@@ -1045,7 +1045,7 @@ function gymWalk(startAt=null){
  const roomCodeBadge=$('#gymRoomCode');
  function updateGymRoomCode(){const code=network?.view?.room?.code;roomCodeBadge.textContent=code?'ROOM CODE · '+code:'ROOM · NOT CONNECTED';roomCodeBadge.classList.toggle('connected',!!code);}
  updateGymRoomCode();
- const player={x:Number.isFinite(startAt?.x)?startAt.x:0,z:Number.isFinite(startAt?.z)?startAt.z:5,yaw:Number.isFinite(startAt?.yaw)?startAt.yaw:0,walk:0,y:0,vy:0},camera={x:player.x-Math.sin(player.yaw)*13,z:player.z+Math.cos(player.yaw)*13,yaw:player.yaw};let lookPitch=0;
+ const player={x:Number.isFinite(startAt?.x)?startAt.x:0,z:Number.isFinite(startAt?.z)?startAt.z:5,yaw:Number.isFinite(startAt?.yaw)?startAt.yaw:0,walk:0,y:0,vy:0},camera={x:player.x-Math.sin(player.yaw)*13,z:player.z+Math.cos(player.yaw)*13,yaw:player.yaw};
  const stations=[
   {name:'Main Mat',description:'Training Mats: practice against AI and sharpen your skills.',x:-7,z:-5,action:'START SPARRING',run:()=>{mode='spar';startLocal();}},
   {name:'Open Mat',description:'Join online players for live matches and open mat sessions.',x:3,z:-5,action:'PLAY ONLINE',run:()=>openNetworkLobby()},
