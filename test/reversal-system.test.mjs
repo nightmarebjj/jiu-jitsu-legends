@@ -55,7 +55,7 @@ test('AI prioritizes a counter attack during its reversal window',()=>{
   bot.counterUntil=15;
   bot.counterAgainst=player.id;
   const ready=R.botMovePriority(state,bot,takedown);
-  assert.equal(ready-baseline,2.8);
+  assert.ok(Math.abs(ready-baseline-2.8)<1e-9);
 });
 
 test('winning a real defense contest grants the defender a five-second counter window',()=>{
