@@ -3977,6 +3977,13 @@ window.jjThreeReady=(async()=>{
    slab(-38,-.035,113,34,.12,28,parkGrass);slab(25,-.035,113,34,.12,28,parkGrass);
    const shore=new THREE.Mesh(new THREE.CircleGeometry(8.4,48),sandMat);shore.rotation.x=-Math.PI/2;shore.scale.set(1.45,1,.86);shore.position.set(-38,.045,113);scene.add(shore);
    const pond=new THREE.Mesh(new THREE.CircleGeometry(7.8,48),waterMat);pond.rotation.x=-Math.PI/2;pond.scale.set(1.45,1,.86);pond.position.set(-38,.09,113);scene.add(pond);
+   // Fine concentric ripples and a small stone fountain give the pond a focal point.
+   const rippleMat=new THREE.MeshBasicMaterial({color:0xb8e5e8,transparent:true,opacity:.34,side:THREE.DoubleSide});
+   for(let i=0;i<4;i++){const ripple=new THREE.Mesh(new THREE.TorusGeometry(1.05+i*.62,.025,5,48),rippleMat);ripple.rotation.x=Math.PI/2;ripple.position.set(-40,.105+i*.001,111);ripple.scale.set(1.35,.78,1);scene.add(ripple);}
+   const fountainBase=new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,.28,16),sandMat);fountainBase.position.set(-35,.22,115);scene.add(fountainBase);
+   const fountainStem=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,1.25,12),woodMat);fountainStem.position.set(-35,.92,115);scene.add(fountainStem);
+   const fountainBowl=new THREE.Mesh(new THREE.CylinderGeometry(.68,.32,.18,16),waterMat);fountainBowl.position.set(-35,1.58,115);scene.add(fountainBowl);
+   const fountainJet=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,.9,8),waterMat);fountainJet.position.set(-35,2.1,115);scene.add(fountainJet);
    for(let i=0;i<9;i++){const reed=new THREE.Mesh(new THREE.CylinderGeometry(.025,.045,.9,5),new THREE.MeshStandardMaterial({color:0x547c43,roughness:1}));const a=i*2.4;reed.position.set(-38+Math.cos(a)*10,.48,113+Math.sin(a)*6.5);scene.add(reed);}
    for(const [x,z] of [[-49,113],[-27,113],[-38,103],[-38,123]]){const bench=new THREE.Group();for(let n=0;n<4;n++){const plank=new THREE.Mesh(new THREE.BoxGeometry(1.9,.12,.16),woodMat);plank.position.set(0,.62+n*.2,n*.18-.2);bench.add(plank);}for(const sx of [-.72,.72]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,.62,.12),darkMetal);leg.position.set(sx,.31,0);bench.add(leg);}bench.position.set(x,0,z);bench.rotation.y=x===-49?Math.PI/2:0;scene.add(bench);}
    const playArea=new THREE.Mesh(new THREE.BoxGeometry(18,.08,13),sandMat);playArea.position.set(25,.035,113);scene.add(playArea);
