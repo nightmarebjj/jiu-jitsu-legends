@@ -1167,50 +1167,96 @@ function gymWalk(startAt=null){
    ctx.fillStyle='#8ab978';ctx.globalAlpha=.42;ctx.beginPath();ctx.arc(p.x-r*.22,p.y-r*.48,r*.18,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   }
  }
+ function groundShadow(x,z,rx,rz,alpha=.2){
+  const p=project(x,.025,z);if(!p.visible)return;
+  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#18251d';ctx.beginPath();ctx.ellipse(p.x,p.y,Math.max(2,p.scale*rx),Math.max(1,p.scale*rz),-.08,0,Math.PI*2);ctx.fill();ctx.restore();
+ }
  function drawHouse(h){
   const x=h.x,z=h.z;
-  // Four complete exterior walls and a pitched roof, not a flat lid.
-  box(x,0,z,11,4.5,8,[h.color,'#8c745d',h.color,h.color]);
-  // Front and rear gable ends.
-  poly([[x-5.7,4.35,z-4.2],[x+5.7,4.35,z-4.2],[x,6.35,z-4.2]],h.roof);
-  poly([[x-5.7,4.35,z+4.2],[x+5.7,4.35,z+4.2],[x,6.35,z+4.2]],h.roof);
-  // Two sloping roof planes, with visible fascia and ridge.
-  poly([[x-6,4.45,z-4.55],[x,6.45,z-4.55],[x,6.45,z+4.55],[x-6,4.45,z+4.55]],h.roof);
-  poly([[x,6.45,z-4.55],[x+6,4.45,z-4.55],[x+6,4.45,z+4.55],[x,6.45,z+4.55]],h.roof);
-  box(x,6.42,z, .22,.18,9.25,['#e8d5b1','#aa9271','#f6e7c8','#fff0d0']);
-  // Front windows with frames and crossbars.
-  for(const wx of [-2.8,2.8]){
-   box(x+wx,1.95,z-4.12,2.1,1.65,.14,['#34566a','#233c51','#4d7185','#8ed4e7']);
-   box(x+wx,1.95,z-4.22,.13,1.82,.14,['#f0e2c7','#bca989','#fff4dd','#fff4dd']);
-   box(x+wx,1.95,z-4.22,2.22,.13,.14,['#f0e2c7','#bca989','#fff4dd','#fff4dd']);
-   box(x+wx,1.95,z-4.24,.09,1.5,.12,['#f0e2c7','#bca989','#fff4dd','#fff4dd']);
+  groundShadow(x,z,8.4,5.8,.25);
+  // Foundation and solid exterior walls with warm, varied face shading.
+  box(x,-.02,z,11.15,.38,8.2,['#b6a58c','#8e806d','#c8b79e','#d8c9b0']);
+  box(x,.12,z,10.9,4.25,7.9,[h.color,'#806b57',h.color,h.color]);
+  // Subtle horizontal timber/siding courses on the front facade.
+  for(let yy=.55;yy<4;yy+=.42)box(x,yy,z-4.02,10.65,.025,.035,['#b5a38b','#8e7c66','#c9b89d','#c9b89d']);
+  // Gable ends and a properly pitched roof with overhanging eaves.
+  poly([[x-5.55,4.15,z-4.08],[x+5.55,4.15,z-4.08],[x,5.95,z-4.08]],h.color);
+  poly([[x-5.55,4.15,z+4.08],[x+5.55,4.15,z+4.08],[x,5.95,z+4.08]],h.color);
+  poly([[x-6.15,4.28,z-4.55],[x,6.12,z-4.55],[x,6.12,z+4.55],[x-6.15,4.28,z+4.55]],h.roof);
+  poly([[x,6.12,z-4.55],[x+6.15,4.28,z-4.55],[x+6.15,4.28,z+4.55],[x,6.12,z+4.55]],h.roof);
+  box(x,6.1,z,.2,.16,9.25,['#eadfc9','#9b8266','#f8eedb','#fff7e8']);
+  // Fascia boards and eave trim make the roof read as a finished structure.
+  box(x-3.05,4.25,z-4.58,6.25,.16,.18,['#e5d5b9','#9a8064','#f2e5cf','#f8efdf']);
+  box(x+3.05,4.25,z-4.58,6.25,.16,.18,['#e5d5b9','#9a8064','#f2e5cf','#f8efdf']);
+  // Deep-set front windows, reflective glass, frames, mullions and soft curtains.
+  for(const wx of [-2.85,2.85]){
+   box(x+wx,1.95,z-4.13,1.88,1.48,.12,['#294b61','#172f43','#47748a','#a0d9e6']);
+   box(x+wx-.82,1.95,z-4.21,.12,1.68,.14,['#f1e5d0','#a99374','#fff6e7','#fff6e7']);
+   box(x+wx+.82,1.95,z-4.21,.12,1.68,.14,['#f1e5d0','#a99374','#fff6e7','#fff6e7']);
+   box(x+wx,2.72,z-4.21,1.78,.12,.14,['#f1e5d0','#a99374','#fff6e7','#fff6e7']);
+   box(x+wx,1.2,z-4.21,1.78,.12,.14,['#f1e5d0','#a99374','#fff6e7','#fff6e7']);
+   box(x+wx,1.95,z-4.24,.075,1.4,.11,['#f1e5d0','#a99374','#fff6e7','#fff6e7']);
+   box(x+wx,1.95,z-4.25,1.75,.075,.11,['#f1e5d0','#a99374','#fff6e7','#fff6e7']);
+   box(x+wx-.58,1.95,z-4.18,.12,1.15,.035,['#e9dfce','#d4c6b1','#f4ecdf','#f4ecdf']);
   }
-  // Front door, lintel, knob and porch.
-  box(x,1.2,z-4.18,1.45,2.4,.2,['#674632','#432f24','#7d583b','#9c7651']);
-  box(x,2.45,z-4.3,1.65,.16,.16,['#e2c99d','#aa8a5f','#f2dfbd','#fff0d1']);
-  box(x+.43,1.1,z-4.31,.09,.09,.08,['#e9c86d','#b58b38','#f8e5a2','#fff1c5']);
-  box(x,0,z-7,3.3,.08,5,['#9b9a8c','#777d79','#b6b1a0','#c7c0ad']);
-  // Side-wall windows: these were missing, leaving the houses looking unfinished as you walked around them.
-  for(const side of [-1,1])for(const wz of [-1.8,2.0]){
-   box(x+side*5.58,2,z+wz, .14,1.55,1.9,['#34566a','#233c51','#4d7185','#8ed4e7'],Math.PI/2);
-   box(x+side*5.68,2,z+wz,.14,1.72,.12,['#f0e2c7','#bca989','#fff4dd','#fff4dd'],Math.PI/2);
-   box(x+side*5.68,2,z+wz,.14,.12,2.02,['#f0e2c7','#bca989','#fff4dd','#fff4dd'],Math.PI/2);
+  // Front door, framed casing, step, porch deck and supporting columns.
+  box(x,1.17,z-4.17,1.35,2.32,.2,['#684a35','#422f25','#805c42','#a17b59']);
+  box(x-.76,1.18,z-4.25,.12,2.48,.15,['#f0e2c9','#a58c6b','#fff4dd','#fff4dd']);
+  box(x+.76,1.18,z-4.25,.12,2.48,.15,['#f0e2c9','#a58c6b','#fff4dd','#fff4dd']);
+  box(x,2.38,z-4.27,1.62,.14,.15,['#f0e2c9','#a58c6b','#fff4dd','#fff4dd']);
+  box(x+.42,1.12,z-4.31,.09,.09,.08,['#e9c86d','#b58b38','#f8e5a2','#fff1c5']);
+  box(x,0,z-6.15,3.9,.2,3.35,['#b8b4a6','#8b8d84','#d1cbb9','#e0d9c7']);
+  for(const px of [-1.7,1.7])box(x+px,1.35,z-6.35,.16,2.7,.16,['#f0e2c9','#aa9275','#fff5e2','#fff5e2']);
+  box(x,2.72,z-6.35,3.65,.16,.18,['#eadcc2','#a38b6b','#fff0d6','#fff0d6']);
+  // Side windows on both walls, with frames.
+  for(const side of [-1,1])for(const wz of [-1.8,2]){
+   box(x+side*5.53,2,z+wz,.13,1.5,1.82,['#294b61','#172f43','#47748a','#a0d9e6'],Math.PI/2);
+   box(x+side*5.64,2,z+wz,.13,1.68,.12,['#f1e5d0','#a99374','#fff6e7','#fff6e7'],Math.PI/2);
+   box(x+side*5.64,2,z+wz,.13,.12,1.98,['#f1e5d0','#a99374','#fff6e7','#fff6e7'],Math.PI/2);
   }
-  // Foundation trim, corner posts, garden beds and chimney.
-  box(x-5.56,.12,z,.16,.24,8.15,['#e2d2b6','#a99477','#f0e3ca','#f0e3ca']);
-  box(x+5.56,.12,z,.16,.24,8.15,['#e2d2b6','#a99477','#f0e3ca','#f0e3ca']);
-  box(x-5.35,.5,z-4.12,.2,1,.2,['#d9e1dd','#a7b6ad','#eef4ed','#f5f5e9']);
-  box(x+5.35,.5,z-4.12,.2,1,.2,['#d9e1dd','#a7b6ad','#eef4ed','#f5f5e9']);
-  box(x+4.6,4.95,z+2.2,.75,2,.8,['#875c48','#684535','#9a7058','#b48669']);
-  box(x-5.9,.04,z-8.5,2.1,.08,3.2,['#5a8b51','#477645','#6a9c5a','#76a965']);
-  box(x+5.9,.04,z-8.5,2.1,.08,3.2,['#5a8b51','#477645','#6a9c5a','#76a965']);
-  box(x+6,.03,z-4,.55,.7,.45,['#79583d','#5b402e','#8e6c4b','#b38c5c']);
-  box(x-6,.03,z-4,.55,.7,.45,['#79583d','#5b402e','#8e6c4b','#b38c5c']);
-  box(x+1.3,.03,z-9,.65,.7,.45,['#6b4931','#4d3426','#8c6645','#a77b4f']);
+  // Corner boards, skirting, chimney and landscaped entry.
+  for(const side of [-1,1])box(x+side*5.42,2.05,z-4.08,.16,4.15,.16,['#e6d7bd','#a58f70','#f4e9d7','#fff4e2']);
+  box(x-5.56,.18,z,.16,.25,8.1,['#e2d2b6','#a99477','#f0e3ca','#f0e3ca']);
+  box(x+5.56,.18,z,.16,.25,8.1,['#e2d2b6','#a99477','#f0e3ca','#f0e3ca']);
+  box(x+4.6,4.7,z+2.2,.72,2,.78,['#875c48','#684535','#9a7058','#b48669']);
+  box(x+4.6,5.72,z+2.2,.9,.14,.94,['#a88a72','#745b49','#b99b80','#d0b297']);
+  for(const side of [-1,1]){
+   box(x+side*6.7,.12,z-7.7,2.2,.2,2.7,['#557d49','#3f663c','#6b9559','#80a86a']);
+   for(let n=0;n<3;n++){const p=project(x+side*(6.1+n*.55),.35,z-7.7);if(p.visible){ctx.fillStyle=['#6e9860','#7eaa68','#527f4b'][n];ctx.beginPath();ctx.arc(p.x,p.y,Math.max(2,p.scale*.22),0,Math.PI*2);ctx.fill();}}
+  }
+  // Stone path leading to the front step.
+  for(let n=0;n<4;n++)box(x, .025,z-8.25-n*1.15,1.8,.08,.9,['#c8c5b8','#96988f','#d9d5c7','#e6e0d1']);
   tree(x-7,z-3,.9);tree(x+7,z+1,1.05);
-  label(h.name,x,6.9,z-2,'#fff0b6');
+  label(h.name,x,6.5,z-2,'#fff0b6');
  }
- function drawCar(c){const x=c.x,z=c.z,a=c.yaw;box(x,.35,z,2.15,.62,4.1,[c.color,'#26323b','#34424b',c.color],a);box(x,.82,z-.15,1.72,.72,2.05,['#253e50','#1b2e3d','#36566a','#52778a'],a);box(x,1.02,z-1.15,1.35,.3,.1,['#8ac5d6','#426a7b','#9ad9e5','#b9e8ed'],a);box(x,1.02,z+.85,1.35,.3,.1,['#8ac5d6','#426a7b','#9ad9e5','#b9e8ed'],a);for(const side of [-1,1])for(const end of [-1,1]){const wx=x+Math.cos(a)*side*1.05+Math.sin(a)*end*1.25,wz=z+Math.sin(a)*side*1.05-Math.cos(a)*end*1.25;box(wx,.28,wz,.22,.55,.65,['#101820','#080d12','#17212a','#222b31'],a);}box(x,.38,z-2.08,1.4,.18,.12,['#fff2bb','#fff2bb','#fff2bb','#fff2bb'],a);label(c.name,x,1.8,z,'#fff5c4');}
+ function drawCar(c){
+  const x=c.x,z=c.z,a=c.yaw;
+  groundShadow(x,z,2.5,3.4,.28);
+  // Low chassis, sculpted body, hood and trunk.
+  box(x,.28,z,2.18,.34,4.2,['#202b31','#111a20','#303d43','#3b4649'],a);
+  box(x,.48,z,2.12,.58,4.05,[c.color,'#26323b','#34424b',c.color],a);
+  box(x,.73,z-1.12,2.02,.22,1.55,[c.color,'#29343a','#47535a',c.color],a);
+  box(x,.72,z+1.25,2.02,.22,1.2,[c.color,'#29343a','#47535a',c.color],a);
+  // Cabin and individual windscreen / rear glass.
+  box(x,.98,z-.12,1.72,.72,2.05,['#263f50','#172e3f','#36566a','#52778a'],a);
+  box(x,1.02,z-1.18,1.55,.42,.1,['#a4d6e2','#426a7b','#c1e8ed','#d7f0ef'],a);
+  box(x,1.02,z+.92,1.55,.42,.1,['#7fb4c3','#345b6b','#9dd2dc','#b8e3e7'],a);
+  for(const side of [-1,1]){
+   const wx=x+Math.cos(a)*side*.88,wz=z+Math.sin(a)*side*.88;
+   box(wx,.98,wz,.08,.52,1.62,['#8ec5d3','#345668','#a7d8e2','#b9e4e9'],a);
+   box(wx,.62,wz,.12,.08,1.8,[c.color,c.color,c.color,c.color],a);
+  }
+  // Four rubber tires, bright wheel hubs, bumpers, lamps and door seams.
+  for(const side of [-1,1])for(const end of [-1,1]){
+   const wx=x+Math.cos(a)*side*1.06+Math.sin(a)*end*1.25,wz=z+Math.sin(a)*side*1.06-Math.cos(a)*end*1.25;
+   box(wx,.28,wz,.28,.62,.7,['#111619','#070b0e','#20282b','#30383b'],a);
+   box(wx,.29,wz,.3,.22,.34,['#8b9695','#495657','#bac5c0','#d4d7ca'],a);
+  }
+  box(x,.34,z-2.08,2.05,.18,.16,['#9da9a8','#657477','#b8c3bd','#dce0d3'],a);
+  box(x,.34,z+2.08,2.05,.18,.16,['#9da9a8','#657477','#b8c3bd','#dce0d3'],a);
+  for(const side of [-1,1]){const lx=x+Math.cos(a)*side*.72+Math.sin(a)*-1.98,lz=z+Math.sin(a)*side*.72-Math.cos(a)*1.98;box(lx,.57,lz,.32,.16,.1,['#fff2c6','#e8d8a0','#fff9df','#fff9df'],a);}
+  label(c.name,x,1.8,z,'#fff5c4');
+ }
  function drawOutdoor(){
   const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#438fc8');sky.addColorStop(.32,'#83b9dc');sky.addColorStop(.53,'#c6dfeb');sky.addColorStop(.69,'#dce8dc');sky.addColorStop(.78,'#91b879');sky.addColorStop(1,'#5e914f');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
   // Light clouds and a textured foreground keep the view from ending in a blank gradient.
