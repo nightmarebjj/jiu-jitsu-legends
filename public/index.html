@@ -1136,7 +1136,29 @@ function gymWalk(){
  $('#back').onclick=()=>page('home');
 }
 function fighterSelect(d){let draft={...profile};d.innerHTML=`<div class="panel fighter-select"><h2>CHOOSE YOUR FIGHTER</h2><p>Choose your look. All fighters have the same starting combat abilities.</p><div id="fighterChoices"></div><div class="fighter-custom"><canvas id="fighterPreview" width="260" height="280"></canvas><div><h3 id="fighterTitle"></h3><label>Display name<input id="fighterName" maxlength="24"></label><label>Gi color<select id="giChoice"></select></label><label>Skin tone<select id="skinChoice"></select></label><label>Hair style<select id="hairChoice"></select></label></div></div><button class="gold" id="equipFighter">SELECT FIGHTER</button><button id="back">BACK</button></div>`;$('#fighterName').value=profile.name;for(const [key,opts] of [['giChoice',giOptions.map(x=>x[0])],['skinChoice',skinOptions.map(x=>x[0])],['hairChoice',['Default','Short','Spiky','Buzz cut']]]){let el=$('#'+key);el.innerHTML=opts.map((v,i)=>`<option value="${i}">${v}</option>`).join('');el.value=validChoice(draft[key],opts.length);el.onchange=()=>{draft[key]=Number(el.value);preview()}}function preview(){let a=appearance(draft);$('#fighterTitle').textContent=a.name;drawPreview($('#fighterPreview'),a);$('#fighterChoices').querySelectorAll('button').forEach(b=>b.classList.toggle('selected',Number(b.dataset.char)===draft.character))}$('#fighterChoices').innerHTML=roster.map((r,i)=>`<button data-char="${i}" ${r.wins>profile.wins?'disabled':''}><canvas width="120" height="130"></canvas><b>${r.name}</b><small>${r.wins>profile.wins?'Unlock: '+r.wins+' wins':'Available'}</small></button>`).join('');$('#fighterChoices').querySelectorAll('button').forEach(b=>{let i=Number(b.dataset.char);drawPreview(b.querySelector('canvas'),roster[i]);b.onclick=()=>{draft.character=i;draft.giChoice=draft.skinChoice=draft.hairChoice=0;for(const k of ['giChoice','skinChoice','hairChoice'])$('#'+k).value=0;$('#fighterName').value=roster[i].name;preview()}});$('#equipFighter').onclick=()=>{if(roster[draft.character].wins>profile.wins)return;for(const k of ['character','giChoice','skinChoice','hairChoice'])profile[k]=draft[k]||0;profile.name=$('#fighterName').value.trim()||roster[profile.character].name;save();page('home')};$('#back').onclick=()=>page('home');preview()}
-function drawPreview(canvas,a){let ctx=canvas.getContext('2d');ctx.save();ctx.scale(canvas.width/260,canvas.height/280);ctx.clearRect(0,0,260,280);let prev=g;g=ctx;try{rig({x:450,y:250,angle:Math.PI/2,input:{x:0,y:0},hp:100,look:a},0,0,{freeze:true,hideLabel:true,preview:true,angle:1.12})}finally{g=prev;ctx.restore()}}
+function drawPreview(canvas,a){
+ let ctx=canvas.getContext('2d');
+ ctx.save();ctx.scale(canvas.width/260,canvas.height/280);ctx.clearRect(0,0,260,280);
+ let prev=g;g=ctx;
+ try{
+   // A small perspective studio gives the same volumetric fighter rig a real display space.
+   const wall=ctx.createLinearGradient(0,0,0,205);
+   wall.addColorStop(0,'#101c31');wall.addColorStop(.62,'#263b56');wall.addColorStop(1,'#34485b');
+   ctx.fillStyle=wall;ctx.fillRect(0,0,260,280);
+   const spot=ctx.createRadialGradient(130,76,8,130,76,155);
+   spot.addColorStop(0,'#d6efff36');spot.addColorStop(1,'#b8dfff00');
+   ctx.fillStyle=spot;ctx.fillRect(0,0,260,210);
+   ctx.beginPath();ctx.moveTo(0,178);ctx.lineTo(260,178);ctx.lineTo(260,280);ctx.lineTo(0,280);ctx.closePath();
+   const floor=ctx.createLinearGradient(0,178,0,280);floor.addColorStop(0,'#344b60');floor.addColorStop(1,'#101a2b');
+   ctx.fillStyle=floor;ctx.fill();
+   ctx.strokeStyle='#9dc8e833';ctx.lineWidth=1;
+   for(let x=-100;x<=360;x+=32){ctx.beginPath();ctx.moveTo(130+(x-130)*.18,178);ctx.lineTo(x,280);ctx.stroke();}
+   for(let y=198;y<280;y+=18){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(260,y);ctx.stroke();}
+   ctx.fillStyle='#050c19';ctx.beginPath();ctx.ellipse(130,238,57,14,0,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#d5b87888';ctx.strokeRect(8,8,244,264);
+   rig({x:450,y:250,angle:Math.PI/2,input:{x:0,y:0},hp:100,look:a},0,0,{freeze:true,hideLabel:true,preview:true,angle:1.12});
+ }finally{g=prev;ctx.restore()}
+}
 function drawLobbyPortrait(canvas,look){
  const ctx=canvas.getContext('2d');
  ctx.save();
