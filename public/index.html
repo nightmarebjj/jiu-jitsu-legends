@@ -4223,7 +4223,7 @@ window.jjThreeReady=(async()=>{
     });
     residentModels.slice((state.people||[]).length).forEach(m=>m.visible=false);
     (state.cars||[]).forEach((car,i)=>{const model=cars[i];if(model){model.visible=true;model.position.set(car.x,.015,car.z);model.rotation.y=car.yaw||0;model.updateMatrixWorld(true);}});
-   }const waterPulse=1+Math.sin(performance.now()*.0017)*.035;pondRipples.forEach(r=>r.scale.set(1.35*waterPulse,.78*waterPulse,1));skyClouds.forEach(cloud=>{cloud.position.x+=.006;if(cloud.position.x>150)cloud.position.x=-150;});renderer.render(scene,camera);}
+   }const now=performance.now(),waterPulse=1+Math.sin(now*.0017)*.035;pondRipples.forEach(r=>r.scale.set(1.35*waterPulse,.78*waterPulse,1));fountainJet.scale.y=.9+Math.sin(now*.003)*.1;skyClouds.forEach(cloud=>{cloud.position.x+=.006;if(cloud.position.x>150)cloud.position.x=-150;});renderer.render(scene,camera);}
   return update;
  }
  return init;
