@@ -3939,7 +3939,14 @@ window.jjThreeReady=(async()=>{
    const porch=new THREE.Mesh(new THREE.BoxGeometry(4,.2,2.5),walkMat);porch.position.set(0,.1,5.1);g.add(porch);
    for(const x of [-1.7,1.7]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,2.6,8),trim);p.position.set(x,1.4,6.05);g.add(p);}
    for(const x of [-5.4,5.4]){const c=new THREE.Mesh(new THREE.BoxGeometry(.18,4.1,.18),trim);c.position.set(x,2.05,4.04);g.add(c);}const canopy=new THREE.Mesh(new THREE.BoxGeometry(4.5,.18,2.1),roof);canopy.position.set(0,2.85,5.65);g.add(canopy);for(const x of [-1.7,1.7]){const brace=new THREE.Mesh(new THREE.BoxGeometry(.12,.95,.12),trim);brace.position.set(x,2.35,6.35);g.add(brace);}const doorPanel=new THREE.Mesh(new THREE.BoxGeometry(.72,.82,.035),new THREE.MeshStandardMaterial({color:0x805a3d,roughness:.85}));doorPanel.position.set(0,1.65,4.225);g.add(doorPanel);for(const wx of [-2.8,2.8]){const mullion=new THREE.Mesh(new THREE.BoxGeometry(.07,1.48,.17),trim);mullion.position.set(wx,2,4.16);g.add(mullion);const crossbar=new THREE.Mesh(new THREE.BoxGeometry(1.82,.07,.17),trim);crossbar.position.set(wx,2,4.16);g.add(crossbar);}
-   g.scale.setScalar(.58);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);
+   // Driveway, stepping stones, porch lights and a small front garden give each home a distinct lived-in setting.
+    const driveway=new THREE.Mesh(new THREE.BoxGeometry(3.8,.09,8.8),concrete);driveway.position.set(3.4,.025,8.2);g.add(driveway);
+    for(let n=0;n<5;n++){const stone=new THREE.Mesh(new THREE.BoxGeometry(1.05,.07,.72),walkMat);stone.position.set(-.05,.04,7.2+n*1.05);g.add(stone);}
+    const porchLightMat=new THREE.MeshStandardMaterial({color:0xffe3a4,emissive:0xffb84d,emissiveIntensity:.75,roughness:.35});
+    for(const x of [-1.85,1.85]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.22,.32,.16),porchLightMat);lamp.position.set(x,2.45,4.23);g.add(lamp);}
+    const flowerBed=new THREE.Mesh(new THREE.BoxGeometry(2.2,.18,1.15),new THREE.MeshStandardMaterial({color:0x594936,roughness:1}));flowerBed.position.set(-3.9,.12,5.4);g.add(flowerBed);
+    for(let n=0;n<6;n++){const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.48,5),new THREE.MeshStandardMaterial({color:0x427343,roughness:1}));stem.position.set(-4.75+(n%3)*.8,.42,5.1+Math.floor(n/3)*.55);g.add(stem);const bloom=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshStandardMaterial({color:[0xe7c65b,0xd97d91,0xf2e8d1][n%3],roughness:.7}));bloom.position.set(-4.75+(n%3)*.8,.69,5.1+Math.floor(n/3)*.55);g.add(bloom);}
+    g.scale.setScalar(.58);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);
   }
   const houses=[[-31,35,0xc5a47c,0x934e3d],[31,35,0xd3c19b,0x6c5140],[-52,67,0x83a8ba,0x425b73],[50,67,0xb66f4f,0x4b3b36],[-30,99,0xc3a16d,0x76513a],[31,99,0xb4c4c0,0x454f55],[-80,35,0xd5c39d,0x805a49],[80,35,0xa7bca7,0x6c5140],[-80,67,0xe0c17e,0x9b6b43],[80,67,0xc5b4a3,0x62545a],[-80,99,0xb8a17a,0x76523a],[80,99,0xb7c7c8,0x566d78]];
   houses.forEach(([x,z,color,roof])=>house({x,z,color,roof}));
