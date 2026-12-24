@@ -13,7 +13,7 @@ function match(){
   const player=R.fighter('player','Player',400,250,10,false);
   const opponent=R.fighter('opponent','Opponent',450,250,10,false);
   const state=R.create(player,opponent,{mode:'quick',duration:90});
-  state.phase='fight';state.time=10;
+  state.phase='fight';state.time=10;state.phase='fight';
   const move=R.moves.findIndex(item=>item.name==='Double Leg');
   return {player,opponent,state,move};
 }
