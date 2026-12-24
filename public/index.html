@@ -4119,8 +4119,8 @@ window.jjThreeReady=(async()=>{
    const backRail=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,2.3,8),railMat);backRail.rotation.z=Math.PI/2;backRail.position.set(34,2.92,110.35);scene.add(backRail);
    for(let rung=0;rung<5;rung++){const step=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1.25,8),railMat);step.rotation.z=Math.PI/2;step.position.set(31.9, .58+rung*.34,111.5);scene.add(step);}
    for(const sx of [-1,1]){const ladderRail=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,1.85,8),playMat);ladderRail.position.set(31.9+sx*.62,1.15,111.5);ladderRail.rotation.x=-.18;scene.add(ladderRail);}
-   const cloudMat=new THREE.MeshStandardMaterial({color:0xf5f7f5,roughness:1,transparent:true,opacity:.88});
-   for(let i=0;i<12;i++){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(2.1+(j%2)*.55,12,8),cloudMat);puff.position.set(j*2.2,Math.sin(j*1.8)*.55,Math.cos(j*1.2)*.4);cloud.add(puff);}cloud.position.set(-145+(i*53)%290,42+(i%3)*5,-125+(i*79)%260);scene.add(cloud);}
+   const cloudMat=new THREE.MeshStandardMaterial({color:0xf5f7f5,roughness:1,transparent:true,opacity:.88}),skyClouds=[];
+   for(let i=0;i<12;i++){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(2.1+(j%2)*.55,12,8),cloudMat);puff.position.set(j*2.2,Math.sin(j*1.8)*.55,Math.cos(j*1.2)*.4);cloud.add(puff);}cloud.position.set(-145+(i*53)%290,42+(i%3)*5,-125+(i*79)%260);scene.add(cloud);skyClouds.push(cloud);}
    // Soft radial contact shadows keep moving characters and vehicles visually grounded without costly realtime shadow maps.
    const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;const shadowCtx=shadowCanvas.getContext('2d'),shadowGrad=shadowCtx.createRadialGradient(64,64,5,64,64,62);shadowGrad.addColorStop(0,'rgba(10,16,12,.34)');shadowGrad.addColorStop(.45,'rgba(10,16,12,.17)');shadowGrad.addColorStop(1,'rgba(10,16,12,0)');shadowCtx.fillStyle=shadowGrad;shadowCtx.fillRect(0,0,128,128);const shadowTexture=new THREE.CanvasTexture(shadowCanvas);
    const contactShadowMat=new THREE.MeshBasicMaterial({map:shadowTexture,transparent:true,depthWrite:false,toneMapped:false});
@@ -4223,7 +4223,7 @@ window.jjThreeReady=(async()=>{
     });
     residentModels.slice((state.people||[]).length).forEach(m=>m.visible=false);
     (state.cars||[]).forEach((car,i)=>{const model=cars[i];if(model){model.visible=true;model.position.set(car.x,.015,car.z);model.rotation.y=car.yaw||0;model.updateMatrixWorld(true);}});
-   }const waterPulse=1+Math.sin(performance.now()*.0017)*.035;pondRipples.forEach(r=>r.scale.set(1.35*waterPulse,.78*waterPulse,1));renderer.render(scene,camera);}
+   }const waterPulse=1+Math.sin(performance.now()*.0017)*.035;pondRipples.forEach(r=>r.scale.set(1.35*waterPulse,.78*waterPulse,1));skyClouds.forEach(cloud=>{cloud.position.x+=.006;if(cloud.position.x>150)cloud.position.x=-150;});renderer.render(scene,camera);}
   return update;
  }
  return init;
