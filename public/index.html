@@ -4039,7 +4039,7 @@ window.jjThreeReady=(async()=>{
    const windshield=new THREE.Mesh(new THREE.BoxGeometry(1.52,.48,.055),glassMat);windshield.position.set(0,1.22,-1.12);windshield.rotation.x=-.16;g.add(windshield);
    const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(1.48,.43,.055),glassMat);rearGlass.position.set(0,1.2,.98);rearGlass.rotation.x=.18;g.add(rearGlass);
    // Subtle roof antenna and rear defroster lines add scale to the cabin.
-   const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.012,.022,.42,6),windowTrim);antenna.position.set(.48,1.63,.62);antenna.rotation.z=-.18;g.add(antenna);
+   const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.012,.022,.42,6),new THREE.MeshStandardMaterial({color:0x263238,roughness:.65}));antenna.position.set(.48,1.63,.62);antenna.rotation.z=-.18;g.add(antenna);
    const defrostMat=new THREE.MeshStandardMaterial({color:0x78909a,metalness:.25,roughness:.5});
    for(let line=0;line<5;line++){const wire=new THREE.Mesh(new THREE.BoxGeometry(1.22,.012,.012),defrostMat);wire.position.set(0,1.08+line*.055,1.012);g.add(wire);}
    const windowTrim=new THREE.MeshStandardMaterial({color:0x263238,roughness:.65});
