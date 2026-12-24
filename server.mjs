@@ -139,6 +139,12 @@ const server=createServer(async(req,res)=>{
   const enteredAt=performance.now();
   try{
     const url=new URL(req.url,'http://localhost');
+    if((req.method==='GET'||req.method==='HEAD')&&url.pathname==='/vendor/three.module.js'){
+      const engineFile=readFileSync(resolve(directory,'public','vendor','three.module.js'));
+      res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','cache-control':'public, max-age=31536000, immutable','x-content-type-options':'nosniff','x-frame-options':'DENY'});
+      res.end(req.method==='HEAD'?'':engineFile);
+      return;
+    }
     if((req.method==='GET'||req.method==='HEAD')&&['/','/index.html','/Jiu-Jitsu-Legends.html'].includes(url.pathname)){
       res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache','x-content-type-options':'nosniff','x-frame-options':'DENY','referrer-policy':'strict-origin-when-cross-origin'});
       res.end(req.method==='HEAD'?'':page);
