@@ -57,8 +57,8 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
           friends:[...friends],requests:[...requests],invites:invites.filter(entry=>entry.expires>now())})),
       gyms:[...gyms.values()].map(gym=>({...gym})),
       waitingRooms:[...rooms.values()].filter(room=>room.phase==='waiting')
-        .map(({code,host,mode,inputMode,discoverable,minimum,players})=>
-          ({code,host,mode,inputMode,discoverable,minimum,members:[...players.keys()]}))
+        .map(({code,host,mode,inputMode,discoverable,audience,minimum,players})=>
+          ({code,host,mode,inputMode,discoverable,audience,minimum,members:[...players.keys()]}))
     });
   }
   function register(name){
@@ -144,6 +144,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   function newWaitingRoom(code,hostId,ids,options){
     return {code,host:hostId,players:new Map(ids.map(id=>[id,{ready:false,opponent:null}])),phase:'waiting',
       mode:options.mode,inputMode:options.inputMode,discoverable:options.discoverable===true,
+      audience:options.audience==='public'||options.audience==='friends' ? options.audience : 'private',
       minimum:minimumPlayers(options.minimum),
       round:0,stage:'round',bye:null,lastBye:null,matches:[],pastMatches:[],champion:null,
       eliminated:[],finalists:[],third:null,second:null,next:null,roundRobin:null,serial:0,createdAt:now()};
@@ -165,27 +166,59 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     if(roomFor(account)?.phase==='playing')throw problem('Leave the current match first.');
     if(!modes.has(data.mode)||!inputs.has(data.inputMode))throw problem('Choose a supported mode and input rule.');
     leave(account);
-    createRoom(account.id,[account.id],data);
+    createRoom(account.id,[account.id],{...data,audience:data.audience||
+      (data.discoverable===true?'public':'private')});
   }
   function join(account,code){
     const redirect=redirects.get(code);
     if(redirect&&redirect.members.has(account.id))code=redirect.code;
     const room=rooms.get(code);
     if(room?.players.has(account.id)&&account.roomCode===code)return;
-    if(!room||room.phase!=='waiting'){
+    if(!room||!['waiting','playing','results'].includes(room.phase)){
       const cutoff=now()-60_000;
       account.joinFailures=(account.joinFailures||[]).filter(time=>time>=cutoff);
       if(account.joinFailures.length>=10)throw problem('Too many room-code attempts. Wait a minute before trying again.',429);
       account.joinFailures.push(now());
-      throw problem('That room is unavailable or its match has already started. Ask for the current waiting-room code.');
+      throw problem('That room is unavailable. Ask for the current room code.');
     }
     account.joinFailures=[];
-    if(room.players.size>=maxPlayers)throw problem('That waiting room is full.');
-    if(roomFor(account)?.phase==='playing')throw problem('Leave the current match first.');
+    if(room.players.size>=maxPlayers)throw problem('That room is full.');
+    if(roomFor(account)?.phase==='playing')throw problem('Finish or leave your current match first.');
     leave(account);
     room.players.set(account.id,{ready:false,opponent:null});
     account.roomCode=code;
     account.watched=null;
+  }
+  function enterRoom(account,data){
+    const kind=data.kind;
+    if(!['solo','everyone','friends','private'].includes(kind))throw problem('Choose one of the four room options.');
+    if(roomFor(account)?.phase==='playing')throw problem('Finish or leave your current match first.');
+    const options={mode:'quick',inputMode:'mixed',minimum:2,discoverable:kind==='everyone',
+      audience:kind==='everyone'?'public':kind==='friends'?'friends':'private'};
+    leave(account);
+    let target=null;
+    if(kind==='everyone'){
+      target=[...rooms.values()].filter(room=>room.audience==='public'&&
+        ['waiting','playing','results'].includes(room.phase)&&room.players.size<maxPlayers&&
+        [...room.players.keys()].some(id=>now()-accounts.get(id).lastSeen<=liveFor))
+        .sort((a,b)=>a.players.size-b.players.size||a.createdAt-b.createdAt)[0]||null;
+    }else if(kind==='friends'){
+      const onlineFriends=[...account.friends].filter(id=>now()-accounts.get(id).lastSeen<=liveFor);
+      const candidates=[...rooms.values()].filter(room=>['waiting','playing','results'].includes(room.phase)&&
+        room.players.size<maxPlayers&&[...room.players.keys()].some(id=>onlineFriends.includes(id)));
+      candidates.sort((a,b)=>{
+        const count=room=>[...room.players.keys()].filter(id=>onlineFriends.includes(id)).length;
+        return count(b)-count(a)||a.createdAt-b.createdAt;
+      });
+      target=candidates[0]||null;
+    }
+    if(target){
+      target.players.set(account.id,{ready:false,opponent:null});
+      account.roomCode=target.code;
+      account.watched=null;
+      return;
+    }
+    createRoom(account.id,[account.id],options);
   }
   function findQuickRoom(account,data){
     if(!inputs.has(data.inputMode))throw problem('Choose a supported input rule.');
@@ -286,8 +319,33 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       player.vote=false;
     }
   }
+  function resetForNextEvent(room){
+    room.phase='waiting';
+    room.round=0;
+    room.stage='round';
+    room.bye=null;
+    room.lastBye=null;
+    room.matches=[];
+    room.pastMatches=[];
+    room.champion=null;
+    room.eliminated=[];
+    room.finalists=[];
+    room.third=null;
+    room.second=null;
+    room.next=null;
+    room.roundRobin=null;
+    room.ratingsRecorded=false;
+    room.placementRatingsAwarded=false;
+    for(const member of room.players.values()){
+      member.ready=false;
+      member.opponent=null;
+    }
+  }
   function ready(account,data){
-    const room=ensureWaitingRoom(account);
+    const room=roomFor(account);
+    if(!room)throw problem('Open a room first.');
+    if(room.phase==='results')resetForNextEvent(room);
+    if(room.phase!=='waiting')throw problem('Wait for the current event to finish.');
     const member=room.players.get(account.id);
     if(data.ready===false){member.ready=false;return;}
     if(!Array.isArray(data.loadout)||data.loadout.length!==10||
@@ -632,7 +690,8 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     target.friends.add(account.id);
   }
   function invite(account,data){
-    const room=ensureWaitingRoom(account);
+    const room=roomFor(account);
+    if(!room||!['waiting','playing','results'].includes(room.phase))throw problem('Open a room before inviting friends.');
     const target=targetFor(data.friendCode);
     if(!account.friends.has(target.id))throw problem('Add each other as friends first.');
     if(now()-target.lastSeen>liveFor)throw problem('That friend is offline.');
@@ -650,7 +709,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       rooms.delete(room.code);
     }
   }
-  const storedActions=new Set(['host','join','find-quick','leave','options','ready','invite','invite-answer',
+  const storedActions=new Set(['host','join','enter-room','find-quick','leave','options','ready','invite','invite-answer',
     'friend-request','friend-answer','display-name','rematch']);
   function dispatch(token,data,{includeView=true}={}){
     const account=requirePlayer(token);
@@ -689,6 +748,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       }
       case 'host':host(account,data);break;
       case 'join':join(account,String(data.code??'').trim());break;
+      case 'enter-room':enterRoom(account,data);break;
       case 'find-quick':findQuickRoom(account,data);break;
       case 'leave':leave(account);break;
       case 'options':{
@@ -748,7 +808,8 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     const leaderboard=allPlayers.slice(0,10);
     const memberRank=sortedAccounts.findIndex(player=>player.id===account.id)+1;
     const memberName=id=>accounts.get(id)?.name||'Fighter';
-    const invites=account.invites.filter(entry=>entry.expires>now()&&rooms.get(entry.roomCode)?.phase==='waiting');
+    const invites=account.invites.filter(entry=>entry.expires>now()&&
+      ['waiting','playing','results'].includes(rooms.get(entry.roomCode)?.phase));
     account.invites=invites;
     const matchView=selected&&{
       id:selected.id,spectating:!selected.ids.includes(account.id),
@@ -764,11 +825,13 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       requests:[...account.requests].map(id=>({id,name:memberName(id)})),
       invites:invites.map(entry=>({id:entry.roomCode+'-'+entry.from+'-'+entry.expires,code:entry.roomCode,name:memberName(entry.from)})),
       room:room&&{
-        code:room.code,host:room.host,mode:room.mode,inputMode:room.inputMode,discoverable:room.discoverable,minimum:room.minimum,
+        code:room.code,host:room.host,mode:room.mode,inputMode:room.inputMode,discoverable:room.discoverable,
+        audience:room.audience,minimum:room.minimum,
         phase:room.phase,round:room.round,bye:room.bye?memberName(room.bye):null,byeId:room.bye,
         rest:room.stage==='round-robin'?room.roundRobin.ids.filter(id=>!room.matches[0]?.ids.includes(id)).map(memberName):[],
         roundRobin:room.roundRobin?{total:room.roundRobin.pairs.length,standings:room.roundRobin.standings?.map(row=>({...row,name:memberName(row.id)}))??null}:null,
         players:[...room.players].map(([id,player])=>({id,name:memberName(id),ready:player.ready,opponent:player.opponent,
+          inMatch:!!matchFor(room,id)&&!matchFor(room,id).state.winner,
           vote:accounts.get(id).vote,online:now()-accounts.get(id).lastSeen<=liveFor,
           friendRequestSent:room.phase==='waiting'&&id!==account.id&&accounts.get(id).requests.has(account.id)})),
         matches:room.matches.map(match=>({id:match.id,names:match.state.players.map(player=>player.name),
