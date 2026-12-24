@@ -55,8 +55,8 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   function persist(){
     if(!store)return;
     store({
-      accounts:[...accounts.values()].map(({id,token,name,friends,requests,invites,rating,wins,losses,draws,matches,submissions,gym,gymAwards})=>
-        ({id,token,name,rating,wins,losses,draws,matches,submissions,gym,gymAwards,world,
+      accounts:[...accounts.values()].map(({id,token,name,friends,requests,invites,rating,wins,losses,draws,matches,submissions,gym,gymAwards,world})=>
+        ({id,token,name,rating,wins,losses,draws,matches,submissions,gym,gymAwards,
           friends:[...friends],requests:[...requests],invites:invites.filter(entry=>entry.expires>now()),world})),
       gyms:[...gyms.values()].map(gym=>({...gym})),
       waitingRooms:[...rooms.values()].filter(room=>room.phase==='waiting')
@@ -835,10 +835,10 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     const selected=own&&!own.state.winner?own:watched||own;
     const champion=accounts.get(room?.champion);
     const sortedAccounts=[...accounts.values()].sort((a,b)=>
-      Number(b.matches>0)-Number(a.matches>0)||b.rating-a.rating||b.wins-a.wins||
+      Number(b.matches>0||b.world?.completedGyms?.length>0)-Number(a.matches>0||a.world?.completedGyms?.length>0)||b.rating-a.rating||b.wins-a.wins||
       b.matches-a.matches||a.name.localeCompare(b.name));
     const playerRow=(player,index)=>({
-      rank:index+1,name:player.name,rating:player.rating,wins:player.wins,
+      rank:index+1,name:player.name,rating:player.matches>0||player.world?.completedGyms?.length?player.rating:0,wins:player.wins,
       losses:player.losses,draws:player.draws,matches:player.matches,submissions:player.submissions
     });
     const allPlayers=sortedAccounts.map(playerRow);
@@ -853,7 +853,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       state:{...selected.state,rules:{mode:selected.state.rules.mode,duration:selected.state.rules.duration}}
     };
     return {
-      me:{id:account.id,name:account.name,rank:memberRank,rating:account.rating,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
+      me:{id:account.id,name:account.name,rank:memberRank,rating:account.matches>0||account.world.completedGyms.length?account.rating:0,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
         losses:account.losses,draws:account.draws,matches:account.matches,submissions:account.submissions},
       leaderboard,
       allPlayers,
