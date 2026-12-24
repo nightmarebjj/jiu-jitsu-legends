@@ -1198,6 +1198,24 @@ function gymWalk(startAt=null){
    box(x+wx,1.95,z-4.25,1.75,.075,.11,['#f1e5d0','#a99374','#fff6e7','#fff6e7']);
    box(x+wx-.58,1.95,z-4.18,.12,1.15,.035,['#e9dfce','#d4c6b1','#f4ecdf','#f4ecdf']);
   }
+  // Painted shutters, flower boxes and small brackets give each home a finished lived-in facade.
+  const shutterPalette=['#526d73','#765044','#52634c','#59677c'];
+  const shutterColor=shutterPalette[Math.abs(Math.floor(x+z))%shutterPalette.length];
+  for(const wx of [-2.85,2.85]){
+   for(const side of [-1,1]){
+    box(x+wx+side*1.12,1.96,z-4.2,.34,1.48,.12,[shutterColor,'#394d53',shutterColor,shutterColor]);
+    for(let slat=0;slat<5;slat++)box(x+wx+side*1.12,1.42+slat*.25,z-4.28,.3,.045,.035,['#c4b39a','#9a8873','#d6c7b1','#e2d5c1']);
+   }
+   box(x+wx,.88,z-4.36,2.05,.16,.42,['#72523b','#503a2b','#927052','#a27c58']);
+   box(x+wx,.99,z-4.37,1.94,.08,.34,['#382f26','#382f26','#514234','#514234']);
+   for(let flower=0;flower<5;flower++){
+    const fx=x+wx-.76+flower*.38;
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.025,.27,5),new THREE.MeshStandardMaterial({color:0x477b45,roughness:1}));
+    stem.position.set(fx,1.13,z-4.4);scene.add(stem);
+    const bloom=new THREE.Mesh(new THREE.SphereGeometry(.095,8,6),new THREE.MeshStandardMaterial({color:[0xe6b85e,0xd77d8c,0xf0e4cf,0xc3a2d7,0xe6b85e][(flower+Math.abs(Math.floor(x)))%5],roughness:.8}));
+    bloom.position.set(fx,1.29,z-4.4);scene.add(bloom);
+   }
+  }
   // Front door, framed casing, step, porch deck and supporting columns.
   box(x,1.17,z-4.17,1.35,2.32,.2,['#684a35','#422f25','#805c42','#a17b59']);
   box(x-.76,1.18,z-4.25,.12,2.48,.15,['#f0e2c9','#a58c6b','#fff4dd','#fff4dd']);
