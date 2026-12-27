@@ -70,7 +70,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     const token=randomBytes(32).toString('base64url');
     const account={id,token,name:clean(name,'Fighter'),rating:1000,wins:0,losses:0,draws:0,matches:0,submissions:0,
       gym:defaultGym,gymAwards:[],world:normalizeWorld(null),friends:new Set(),requests:new Set(),invites:[],presence:new Map(),
-      lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false,gymPosition:null};
+      lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false,gymPosition:null,explorePosition:null};
     accounts.set(id,account);
     credentials.set(token,account);
     persist();
