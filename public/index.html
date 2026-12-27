@@ -1008,9 +1008,9 @@ function worldExpedition(){
  }
  async function challengeGym(id){
   const gym=gyms.find(g=>g.id===id);if(!gym)return;
-  if(!network.enabled||!network.token){$('#worldMessage').textContent='Connect through Online Play to challenge gyms.';return;}
+  if(!network.enabled||!network.token){const message=$('#worldMessage')||$('#spaceMessage');if(message)message.textContent='Connect through Online Play to challenge gyms.';return;}
   try{await networkRequest('world-gym-start',{gymId:id},true);world.gymAttempts=[...(world.gymAttempts||[]),id];worldGymChallenge={gymId:id,difficulty:gym.difficulty,name:gym.name,rating:gym.rating,startedAt:Date.now()};mode='spar';startLocal();}
-  catch(error){$('#worldMessage').textContent=error.message;}
+  catch(error){const message=$('#worldMessage')||$('#spaceMessage');if(message)message.textContent=error.message;}
  }
  function runCourse(id){const course=courses.find(c=>c.id===id);if(course)runPhysicalCourse(course);}
  async function runPhysicalCourse(course){
@@ -1068,6 +1068,7 @@ function worldExpedition(){
    if(moonTimer!==null){clearInterval(moonTimer);moonTimer=null;}
    if(moonKeyHandler){window.removeEventListener('keydown',moonKeyHandler);moonKeyHandler=null;}
   };
+  const orbitalButton=$('#spaceStation');if((world.gymAttempts||[]).includes('orbital-gym')){orbitalButton.disabled=true;orbitalButton.textContent='ORBITAL GYM ATTEMPT USED';}
   $('#spaceReturn').onclick=()=>{stopMoon();refresh();};
   $('#spaceMoon').onclick=()=>{
    stopMoon();
