@@ -27,6 +27,7 @@ func _ready() -> void:
 	_build_village()
 	_create_player()
 	_create_hud()
+	_load_progress()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -85,6 +86,25 @@ func _physics_process(delta: float) -> void:
 		player.global_position = Vector3(0, 1.2, 3.0) if not checkpoint_reached else Vector3(0, 1.2, 2.0)
 		player.velocity = Vector3.ZERO
 		course_label.text = "You fell! Back to the last checkpoint."
+
+func _load_progress() -> void:
+	var save := ConfigFile.new()
+	if save.load("user://jj_legends_progress.cfg") != OK:
+		return
+	prototype_rating = int(save.get_value("career", "rating", 0))
+	course_complete = bool(save.get_value("progress", "creek_complete", false))
+	dojo_challenge_started = bool(save.get_value("gyms", "neighborhood_attempted", false))
+	dojo_challenge_complete = bool(save.get_value("gyms", "neighborhood_complete", false))
+
+func _save_progress() -> void:
+	var save := ConfigFile.new()
+	save.set_value("career", "rating", prototype_rating)
+	save.set_value("progress", "creek_complete", course_complete)
+	save.set_value("gyms", "neighborhood_attempted", dojo_challenge_started)
+	save.set_value("gyms", "neighborhood_complete", dojo_challenge_complete)
+	var error := save.save("user://jj_legends_progress.cfg")
+	if error != OK:
+		push_warning("Could not save JJ Legends progress: %s" % error_string(error))
 
 func _setup_input() -> void:
 	_add_key_action("move_forward", KEY_W)
@@ -350,11 +370,13 @@ func _interact_with_building() -> void:
 	if inside_building and nearby_building == "NeighborhoodDojo" and course_complete and not dojo_challenge_complete:
 		if not dojo_challenge_started:
 			dojo_challenge_started = true
+			_save_progress()
 			course_label.text = "FIRST DOJO CHALLENGE: Walk up to the blue-belt opponent and press E to finish the spar!"
 			return
 		if dojo_opponent and player.global_position.distance_to(dojo_opponent.global_position) < 2.8:
 			dojo_challenge_complete = true
 			prototype_rating += 20
+			_save_progress()
 			course_label.text = "DOJO CHALLENGE WON! +20 RATING  |  TOTAL RATING: %d" % prototype_rating
 			return
 		course_label.text = "Get close to your opponent on the mat, then press E to finish the spar."
@@ -555,6 +577,7 @@ func _update_hud() -> void:
 		course_label.text = "CHECKPOINT REACHED  |  KEEP GOING"
 	elif player.global_position.z <= -34.0 and not course_complete:
 		course_complete = true
+		_save_progress()
 		course_label.text = "COURSE COMPLETE!"
 
 func _add_box(object_name: String, position: Vector3, size: Vector3, color: Color, solid := true) -> void:
