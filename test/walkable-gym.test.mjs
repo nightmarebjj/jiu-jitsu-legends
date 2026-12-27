@@ -141,3 +141,8 @@ test('near-camera world geometry uses a safer clip distance and follow distance'
   assert.match(html,/function cameraDepth\(v\)/);
   assert.match(html,/visible:dep>NEAR_CLIP/);
 });
+
+
+test('driving camera stays far enough behind the car to keep close vehicle geometry in view',()=>{
+  assert.match(html,/camera\.z=player\.z\+Math\.cos\(camera\.yaw\)\*\(driving\?11\.5:7\)/);
+});
