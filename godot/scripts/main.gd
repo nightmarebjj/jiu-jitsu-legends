@@ -30,6 +30,11 @@ var checkpoint_saved := false
 var explored_cells: Dictionary = {}
 var last_map_center := ""
 var explorer_map
+var explore_http: HTTPRequest
+var explore_timer: Timer
+var explore_online_token := ""
+var explore_api_url := ""
+var explore_remote_players: Dictionary = {}
 
 func _ready() -> void:
 	_setup_input()
@@ -48,6 +53,7 @@ func _ready() -> void:
 		starting_roof.collision_mask = 0
 	_create_hud()
 	_load_progress()
+	_setup_explore_multiplayer()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -82,6 +88,7 @@ func _process(delta: float) -> void:
 			right_leg.rotation.x = -sin(walk_phase) * 0.16
 		if abs(cos(Time.get_ticks_msec() / 1800.0 + phase)) > 0.15:
 			npc.rotation.y = PI / 2.0 if cos(Time.get_ticks_msec() / 1800.0 + phase) > 0 else -PI / 2.0
+	_update_remote_explore_players(delta)
 	if dojo_opponent and dojo_challenge_started and not dojo_challenge_complete:
 		var opponent_phase := Time.get_ticks_msec() / 360.0
 		var opponent_left := dojo_opponent.get_node_or_null("BlueGiLeftSleeve") as Node3D
@@ -128,6 +135,109 @@ func _physics_process(delta: float) -> void:
 		current_building_root = null
 		player.velocity = Vector3.ZERO
 		course_label.text = "You fell! Back to the last checkpoint."
+
+
+func _setup_explore_multiplayer() -> void:
+	if not OS.has_feature("web"):
+		return
+	var token_value: Variant = JavaScriptBridge.eval("(()=>{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('jjlOnlineToken:'))return localStorage.getItem(k)||'';}return localStorage.getItem('jjlOnlineToken')||'';})()")
+	var origin_value: Variant = JavaScriptBridge.eval("window.location.origin")
+	explore_online_token = str(token_value).strip_edges()
+	explore_api_url = str(origin_value).strip_edges() + "/api/online"
+	if explore_online_token.is_empty() or explore_api_url.begins_with("/"):
+		course_label.text = "EXPLORE THE GYM  |  CONNECT THROUGH ONLINE PLAY TO SEE OTHER PLAYERS"
+		return
+	explore_http = HTTPRequest.new()
+	explore_http.timeout = 8.0
+	add_child(explore_http)
+	explore_http.request_completed.connect(_on_explore_network_completed)
+	explore_timer = Timer.new()
+	explore_timer.wait_time = 0.9
+	explore_timer.autostart = true
+	add_child(explore_timer)
+	explore_timer.timeout.connect(_send_explore_position)
+	_send_explore_position()
+
+
+func _send_explore_position() -> void:
+	if not explore_http or explore_http.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		return
+	if explore_online_token.is_empty() or not player:
+		return
+	var payload := {
+		"action": "explore-position",
+		"x": player.global_position.x,
+		"y": player.global_position.y,
+		"z": player.global_position.z,
+		"yaw": player.rotation.y
+	}
+	var headers := PackedStringArray([
+		"Content-Type: application/json",
+		"Authorization: Bearer " + explore_online_token
+	])
+	var error := explore_http.request(explore_api_url, headers, HTTPClient.METHOD_POST, JSON.stringify(payload))
+	if error != OK:
+		push_warning("Explore multiplayer request could not start: %s" % error)
+
+
+func _on_explore_network_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
+		if response_code == 401:
+			explore_online_token = ""
+			if explore_timer:
+				explore_timer.stop()
+			course_label.text = "ONLINE SESSION EXPIRED  |  REOPEN ONLINE PLAY TO RECONNECT"
+		return
+	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+	if not parsed is Dictionary:
+		return
+	for entry in parsed.get("explorePlayers", []):
+		if not entry is Dictionary:
+			continue
+		var remote_id := str(entry.get("id", ""))
+		if remote_id.is_empty():
+			continue
+		var remote: Node3D = explore_remote_players.get(remote_id)
+		if not remote:
+			remote = Node3D.new()
+			remote.name = "OnlineFighter_" + remote_id
+			add_child(remote)
+			_create_opponent_visual(remote)
+			var name_tag := Label3D.new()
+			name_tag.name = "PlayerName"
+			name_tag.text = str(entry.get("name", "Fighter"))
+			name_tag.position = Vector3(0, 2.05, 0)
+			name_tag.font_size = 24
+			name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			name_tag.no_depth_test = true
+			remote.add_child(name_tag)
+			explore_remote_players[remote_id] = remote
+		remote.set_meta("target_position", Vector3(float(entry.get("x", 0.0)), float(entry.get("y", 0.0)), float(entry.get("z", 0.0))))
+		remote.set_meta("target_yaw", float(entry.get("yaw", 0.0)))
+		var label := remote.get_node_or_null("PlayerName") as Label3D
+		if label:
+			label.text = str(entry.get("name", "Fighter"))
+	var visible_ids: Dictionary = {}
+	for entry in parsed.get("explorePlayers", []):
+		if entry is Dictionary:
+			visible_ids[str(entry.get("id", ""))] = true
+	for remote_id in explore_remote_players.keys():
+		if not visible_ids.has(remote_id):
+			var stale: Node3D = explore_remote_players[remote_id]
+			if is_instance_valid(stale):
+				stale.queue_free()
+			explore_remote_players.erase(remote_id)
+
+
+func _update_remote_explore_players(delta: float) -> void:
+	for remote_value in explore_remote_players.values():
+		var remote := remote_value as Node3D
+		if not is_instance_valid(remote):
+			continue
+		var target: Vector3 = remote.get_meta("target_position", remote.global_position)
+		remote.global_position = remote.global_position.lerp(target, 1.0 - exp(-10.0 * delta))
+		remote.rotation.y = lerp_angle(remote.rotation.y, float(remote.get_meta("target_yaw", 0.0)), 1.0 - exp(-10.0 * delta))
+
 
 func _load_progress() -> void:
 	var save := ConfigFile.new()
