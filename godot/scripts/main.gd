@@ -13,6 +13,7 @@ var course_complete := false
 var in_village := false
 var inside_building := false
 var nearby_building := ""
+var current_building_root: Node3D
 var villagers: Array[Dictionary] = []
 
 func _ready() -> void:
@@ -273,6 +274,14 @@ func _interact_with_building() -> void:
 		var exit_x := 30.0 if nearby_building == "NeighborhoodDojo" else (18.0 if nearby_building == "BlueHouse" else 42.0)
 		var exit_z := -12.0 if nearby_building == "NeighborhoodDojo" else 9.0
 		player.global_position = Vector3(exit_x, 1.2, exit_z)
+		if current_building_root:
+			var roof_name := "DojoRoof" if nearby_building == "NeighborhoodDojo" else "Roof"
+			var roof := current_building_root.get_node_or_null(roof_name) as StaticBody3D
+			if roof:
+				roof.visible = true
+				roof.collision_layer = 1
+				roof.collision_mask = 1
+		current_building_root = null
 		inside_building = false
 		course_label.text = "JIUJITSU VILLAGE  |  E ENTER  |  V COURSE"
 		return
@@ -284,6 +293,14 @@ func _interact_with_building() -> void:
 	for option in options:
 		if Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(option.door.x, option.door.z)) < 3.2:
 			nearby_building = option.name
+			current_building_root = get_node_or_null(nearby_building) as Node3D
+			if current_building_root:
+				var roof_name := "DojoRoof" if nearby_building == "NeighborhoodDojo" else "Roof"
+				var roof := current_building_root.get_node_or_null(roof_name) as StaticBody3D
+				if roof:
+					roof.visible = false
+					roof.collision_layer = 0
+					roof.collision_mask = 0
 			player.global_position = option.inside + Vector3(0, 1.2, 2.8)
 			inside_building = true
 			course_label.text = option.name + "  |  E EXIT  |  V COURSE"
