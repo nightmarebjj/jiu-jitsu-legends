@@ -146,3 +146,16 @@ test('near-camera world geometry uses a safer clip distance and follow distance'
 test('driving camera stays far enough behind the car to keep close vehicle geometry in view',()=>{
   assert.match(html,/camera\.z=player\.z\+Math\.cos\(camera\.yaw\)\*\(driving\?11\.5:7\)/);
 });
+
+
+test('houses have separate collision-ready wall faces and a real front doorway opening',()=>{
+  const start=html.indexOf('function drawHouse(h)');
+  const end=html.indexOf('function drawCar(c)',start);
+  const house=html.slice(start,end);
+  assert.match(house,/box\(x-5\.32,\.12,z,\.26,4\.25,7\.9,wall\)/);
+  assert.match(house,/box\(x\+5\.32,\.12,z,\.26,4\.25,7\.9,wall\)/);
+  assert.match(house,/box\(x-3\.12,\.12,z-3\.82,4\.66,4\.25,\.26,wall\)/);
+  assert.match(house,/box\(x\+3\.12,\.12,z-3\.82,4\.66,4\.25,\.26,wall\)/);
+  assert.match(house,/box\(x,2\.45,z-3\.82,1\.58,1\.92,\.26,wall\)/);
+  assert.doesNotMatch(house,/box\(x,\.12,z,10\.9,4\.25,7\.9/);
+});
