@@ -800,14 +800,30 @@ func _interact_with_dojo_station() -> bool:
 func _update_village_hud() -> void:
 	if inside_building:
 		return
+	var here := Vector2(player.global_position.x, player.global_position.z)
 	var doors := [Vector3(-18, 0, 37), Vector3(18, 0, 37), Vector3(-39, 0, 70), Vector3(39, 0, 70), Vector3(-30, 0, 92), Vector3(31, 0, 92), Vector3(-80, 0, 28), Vector3(80, 0, 28), Vector3(-80, 0, 60), Vector3(80, 0, 60), Vector3(-80, 0, 92), Vector3(80, 0, 92), Vector3(0, 0, 73)]
-	var nearest := 999.0
+	var nearest_door := 999.0
 	for door in doors:
-		nearest = min(nearest, Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(door.x, door.z)))
-	if nearest < 3.5:
-		course_label.text = "PRESS E TO ENTER"
-	elif course_label.text.begins_with("PRESS E"):
-		course_label.text = "JIUJITSU VILLAGE  |  EXPLORE FREELY"
+		nearest_door = min(nearest_door, here.distance_to(Vector2(door.x, door.z)))
+	if nearest_door < 3.5:
+		course_label.text = "PRESS INTERACT TO ENTER A HOUSE OR THE NEIGHBORHOOD DOJO"
+		return
+	var nearest_npc := 999.0
+	for villager in villagers:
+		var npc: Node3D = villager.node
+		nearest_npc = min(nearest_npc, here.distance_to(Vector2(npc.global_position.x, npc.global_position.z)))
+	if nearest_npc < 3.0:
+		course_label.text = "PRESS INTERACT TO TALK"
+		return
+	var nearest_car := 999.0
+	for candidate in get_children():
+		if candidate is CharacterBody3D and candidate.get_meta("driveable", false):
+			nearest_car = min(nearest_car, here.distance_to(Vector2(candidate.global_position.x, candidate.global_position.z)))
+	if nearest_car < 4.2:
+		course_label.text = "PRESS INTERACT TO DRIVE"
+		return
+	if course_label.text.begins_with("PRESS "):
+		course_label.text = "JIUJITSU VILLAGE  |  EXPLORE FREELY  |  TALK, ENTER HOUSES, DRIVE CARS"
 
 
 func _create_player() -> void:
@@ -916,9 +932,9 @@ func _create_touch_controls(layer: CanvasLayer) -> void:
 	_make_touch_button(controls, "▼", "move_back", Vector2(103, -112), Vector2(76, 76), Vector2(0, 1))
 	_make_touch_button(controls, "JUMP", "jump", Vector2(-116, -112), Vector2(96, 76), Vector2(1, 1))
 	var interact_button := Button.new()
-	interact_button.text = "ENTER"
-	interact_button.position = Vector2(-116, -278)
-	interact_button.size = Vector2(96, 72)
+	interact_button.text = "INTERACT"
+	interact_button.position = Vector2(-150, -286)
+	interact_button.size = Vector2(130, 78)
 	interact_button.anchor_left = 1.0
 	interact_button.anchor_right = 1.0
 	interact_button.anchor_top = 1.0
