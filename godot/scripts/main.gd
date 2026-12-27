@@ -28,6 +28,9 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		camera_pivot.rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
+	elif event is InputEventScreenDrag:
+		# Finger-drag rotates only horizontally; there is deliberately no vertical look.
+		camera_pivot.rotate_y(-event.relative.x * MOUSE_SENSITIVITY * 1.8)
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_V:
 			_toggle_village()
