@@ -681,3 +681,21 @@ test('each gym challenge can only be attempted once and harder wins award more r
   assert.throws(()=>f.send(player,'world-gym-start',{gymId:'neighborhood-dojo'}),/one challenge/i);
   assert.throws(()=>f.send(player,'world-gym-start',{gymId:'mountain-gym'}),/complete more obstacles/i);
 });
+
+
+test('Explore the Gym shares live player positions independently of combat rooms',()=>{
+  const f=fixture(['Maya','Leo']);
+  const [maya,leo]=f.members;
+  const posted=f.send(maya,'explore-position',{x:12.5,y:0,z:-8.25,yaw:1.2,color:'#3155aa'});
+  assert.equal(posted.explorePlayers.length,0);
+  const other=f.poll(leo);
+  assert.equal(other.explorePlayers.length,1);
+  assert.equal(other.explorePlayers[0].id,maya.id);
+  assert.equal(other.explorePlayers[0].name,'Maya');
+  assert.equal(other.explorePlayers[0].x,12.5);
+  assert.equal(other.explorePlayers[0].z,-8.25);
+  assert.equal(other.explorePlayers[0].color,'#3155aa');
+  f.step(15,false);
+  assert.equal(f.poll(leo).explorePlayers.length,0);
+  assert.equal(f.send(maya,'explore-position',{x:999,y:0,z:-999,yaw:0}).explorePlayers.length,0);
+});
