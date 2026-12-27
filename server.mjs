@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { WebSocket, WebSocketServer } from 'ws';
-import { readFileSync, writeFileSync, renameSync, mkdirSync, copyFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { readFileSync, writeFileSync, renameSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
+import { dirname, resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createContext, runInContext } from 'node:vm';
 import { createMultiplayer } from './multiplayer.mjs';
@@ -145,6 +145,21 @@ const server=createServer(async(req,res)=>{
   const enteredAt=performance.now();
   try{
     const url=new URL(req.url,'http://localhost');
+    if((req.method==='GET'||req.method==='HEAD')&&url.pathname.startsWith('/godot/')){
+      let relativePath;
+      try{relativePath=decodeURIComponent(url.pathname.slice('/godot/'.length));}
+      catch{json(res,400,{error:'Invalid asset path.'});return;}
+      if(!relativePath||relativePath.endsWith('/'))relativePath+='index.html';
+      const root=resolve(directory,'public','godot');
+      const assetPath=resolve(root,relativePath);
+      if(!assetPath.startsWith(root+process.platform==='win32'?'\\':'/')){json(res,404,{error:'Page not found.'});return;}
+      if(!existsSync(assetPath)){json(res,404,{error:'3D build is not published yet.'});return;}
+      const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.wasm':'application/wasm','.pck':'application/octet-stream','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8'};
+      const content=readFileSync(assetPath);
+      res.writeHead(200,{'content-type':types[extname(assetPath)]||'application/octet-stream','cache-control':extname(assetPath)==='.html'?'no-cache':'public, max-age=31536000, immutable','x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin'});
+      res.end(req.method==='HEAD'?'':content);
+      return;
+    }
     if((req.method==='GET'||req.method==='HEAD')&&url.pathname==='/vendor/three.module.js'){
       const engineFile=readFileSync(resolve(directory,'public','vendor','three.module.js'));
       res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','cache-control':'public, max-age=31536000, immutable','x-content-type-options':'nosniff','x-frame-options':'DENY'});
