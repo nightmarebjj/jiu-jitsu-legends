@@ -398,7 +398,6 @@ func _toggle_village() -> void:
 	player.global_position = Vector3(30, 1.2, 10) if in_village else Vector3(0, 1.2, 3)
 	camera_pivot.global_position = player.global_position + Vector3(0, 1.5, 0)
 	camera_pivot.rotation.y = 0
-	course_complete = false if not in_village else course_complete
 	course_label.text = "JIUJITSU VILLAGE  |  E ENTER HOUSE / DOJO  |  V RETURN TO COURSE" if in_village else "CREEK CROSSING  |  WASD MOVE  |  SPACE JUMP  |  V VILLAGE"
 
 func _interact_with_building() -> void:
