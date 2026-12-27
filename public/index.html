@@ -4143,9 +4143,9 @@ window.jjThreeReady=(async()=>{
     const aerialBar=new THREE.Mesh(new THREE.BoxGeometry(.9,.035,.035),ventMat);
     aerialBar.position.y=1.05;aerial.add(aerialBar);
     aerial.position.set(3.7,5.35,2.2);g.add(aerial);
-    g.scale.setScalar(.58);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);
+    g.scale.setScalar(.5);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);
   }
-  const houses=[[-31,35,0xc5a47c,0x934e3d],[31,35,0xd3c19b,0x6c5140],[-52,67,0x83a8ba,0x425b73],[50,67,0xb66f4f,0x4b3b36],[-30,99,0xc3a16d,0x76513a],[31,99,0xb4c4c0,0x454f55],[-80,35,0xd5c39d,0x805a49],[80,35,0xa7bca7,0x6c5140],[-80,67,0xe0c17e,0x9b6b43],[80,67,0xc5b4a3,0x62545a],[-80,99,0xb8a17a,0x76523a],[80,99,0xb7c7c8,0x566d78]];
+  const houses=[[-18,44,0xd5a46f,0x8d4939],[18,44,0xd9d0ae,0x526b83],[-39,77,0x8eb9cf,0x3e5875],[39,77,0xb8795f,0x693d37],[-30,99,0xd7c18c,0x887148],[31,99,0xa8b8bd,0x394e5b],[-80,35,0xd9c8a1,0xa35e45],[80,35,0x9bb9c4,0x456b7d],[-80,67,0xe2c36f,0x80533b],[80,67,0xc2b3a8,0x555c6a],[-80,99,0xc5b18a,0x6d5140],[80,99,0xb1c9c9,0x526a72]];
   houses.forEach(([x,z,color,roof])=>house({x,z,color,roof}));
   for(let i=0;i<52;i++){const x=((i*47)%226)-113,z=((i*71)%174)-12;if((Math.abs(x)>12||z>75)&&!(Math.abs(x)<17&&z>18&&z<70))tree(x,z,.68+(i%5)*.11);}
   // Village streetscape: sidewalks, lamp posts, fences, benches and garden beds.
@@ -4367,7 +4367,7 @@ window.jjThreeReady=(async()=>{
   function update(state){if(!state)return;const p=state.player;const renderOutdoor=!!state.outside;baseCanvas.style.opacity=renderOutdoor?'0':'1';canvas.style.opacity=renderOutdoor?'1':'0';if(renderOutdoor){
     player.position.set(p.x,p.y||0,p.z);player.rotation.y=p.yaw;
     const pdx=p.x-playerLimbJoints.lastX,pdz=p.z-playerLimbJoints.lastZ,playerTravel=Math.min(1,Math.hypot(pdx,pdz)*18);playerLimbJoints.lastX=p.x;playerLimbJoints.lastZ=p.z;const playerGait=performance.now()*.012;playerLimbJoints.legs.forEach((joint,j)=>{joint.rotation.x=Math.sin(playerGait+j*Math.PI)*.62*playerTravel;});playerLimbJoints.arms.forEach((joint,j)=>{joint.rotation.x=-Math.sin(playerGait+j*Math.PI)*.42*playerTravel;});
-    camera.position.set(p.x-Math.sin(p.yaw)*7.5,p.y+3.2,p.z+Math.cos(p.yaw)*7.5);camera.lookAt(p.x,p.y+1.45,p.z);
+    camera.position.set(p.x-Math.sin(p.yaw)*8.5,p.y+3.65,p.z+Math.cos(p.yaw)*8.5);camera.lookAt(p.x,p.y+1.45,p.z);
     (state.people||[]).forEach((person,i)=>{let model=residentModels[i];if(!model){model=makeResident(person.color,person.skin);residentModels[i]=model;model.userData.limbs.lastX=person.x;model.userData.limbs.lastZ=person.z;}model.visible=true;model.position.set(person.x,0,person.z);model.rotation.y=person.yaw||0;
      const limbs=model.userData.limbs,dx=person.x-limbs.lastX,dz=person.z-limbs.lastZ,travel=Math.min(1,Math.hypot(dx,dz)*12);limbs.lastX=person.x;limbs.lastZ=person.z;
      const gait=performance.now()*.009+i*1.7;limbs.legs.forEach((joint,j)=>{joint.rotation.x=Math.sin(gait+j*Math.PI)*.58*travel;});limbs.arms.forEach((joint,j)=>{joint.rotation.x=-Math.sin(gait+j*Math.PI)*.38*travel;});
