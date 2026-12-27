@@ -22,6 +22,9 @@ var dojo_opponent: Node3D
 var dojo_challenge_started := false
 var dojo_challenge_complete := false
 var dojo_spar_exchanges := 0
+var dojo_strength_reps := 0
+var dojo_coach_lessons := 0
+var dojo_gi_style := 0
 var prototype_rating := 0
 var checkpoint_saved := false
 var explored_cells: Dictionary = {}
@@ -135,6 +138,9 @@ func _load_progress() -> void:
 	dojo_challenge_started = bool(save.get_value("gyms", "neighborhood_attempted", false))
 	dojo_challenge_complete = bool(save.get_value("gyms", "neighborhood_complete", false))
 	dojo_spar_exchanges = int(save.get_value("gyms", "spar_exchanges", 0))
+	dojo_strength_reps = int(save.get_value("gyms", "strength_reps", 0))
+	dojo_coach_lessons = int(save.get_value("gyms", "coach_lessons", 0))
+	dojo_gi_style = int(save.get_value("gyms", "gi_style", 0))
 	checkpoint_saved = bool(save.get_value("progress", "checkpoint_reached", false))
 	checkpoint_reached = checkpoint_saved
 	for cell_key in save.get_value("map", "explored_cells", PackedStringArray()):
@@ -149,6 +155,9 @@ func _save_progress() -> void:
 	save.set_value("gyms", "neighborhood_attempted", dojo_challenge_started)
 	save.set_value("gyms", "neighborhood_complete", dojo_challenge_complete)
 	save.set_value("gyms", "spar_exchanges", dojo_spar_exchanges)
+	save.set_value("gyms", "strength_reps", dojo_strength_reps)
+	save.set_value("gyms", "coach_lessons", dojo_coach_lessons)
+	save.set_value("gyms", "gi_style", dojo_gi_style)
 	save.set_value("progress", "checkpoint_reached", checkpoint_saved)
 	save.set_value("map", "explored_cells", PackedStringArray(explored_cells.keys()))
 	var error := save.save("user://jj_legends_progress.cfg")
@@ -652,6 +661,8 @@ func _interact_with_building() -> void:
 	if _try_enter_vehicle():
 		return
 	if inside_building:
+		if nearby_building == "NeighborhoodDojo" and _interact_with_dojo_station():
+			return
 		var exit_x := 0.0 if nearby_building == "NeighborhoodDojo" else player.global_position.x
 		var exit_z := 75.0 if nearby_building == "NeighborhoodDojo" else player.global_position.z - 7.0
 		player.global_position = Vector3(exit_x, 1.2, exit_z)
@@ -705,6 +716,74 @@ func _interact_with_building() -> void:
 				course_label.text = "STUDENT: Welcome to JiuJitsu Village! We love training and exploring together."
 			return
 	course_label.text = "Walk up to a house or the dojo door and press E."
+
+
+func _interact_with_dojo_station() -> bool:
+	var dojo := get_node_or_null("NeighborhoodDojo") as Node3D
+	if dojo == null:
+		return false
+	var local_player := dojo.to_local(player.global_position)
+	var stations := [
+		{"name": "MAIN MAT", "pos": Vector3(0, 0, -0.5), "radius": 3.4},
+		{"name": "OPEN MAT", "pos": Vector3(3.0, 0, -0.5), "radius": 2.5},
+		{"name": "STRENGTH AREA", "pos": Vector3(-5.2, 0, -2.5), "radius": 2.5},
+		{"name": "COACH CORNER", "pos": Vector3(-5.2, 0, 2.6), "radius": 2.5},
+		{"name": "LOCKER ROOM", "pos": Vector3(6.0, 0, -2.8), "radius": 2.6},
+		{"name": "CHAMPIONSHIP WALL", "pos": Vector3(0, 0, -5.0), "radius": 2.4},
+		{"name": "FIGHTER STUDIO", "pos": Vector3(5.0, 0, 3.0), "radius": 2.5}
+	]
+	for station in stations:
+		if Vector2(local_player.x, local_player.z).distance_to(Vector2(station.pos.x, station.pos.z)) > station.radius:
+			continue
+		match station.name:
+			"MAIN MAT":
+				dojo_spar_exchanges += 1
+				dojo_challenge_started = true
+				if dojo_opponent == null:
+					dojo_opponent = Node3D.new()
+					dojo_opponent.name = "DojoSparringPartner"
+					dojo_opponent.position = dojo.to_global(Vector3(2.0, 0, -0.5))
+					add_child(dojo_opponent)
+					_create_opponent_visual(dojo_opponent)
+				if dojo_spar_exchanges >= 3 and not dojo_challenge_complete:
+					dojo_challenge_complete = true
+					prototype_rating += 20
+					course_label.text = "SPARRING COMPLETE! +20 RATING  |  EXCHANGES: %d" % dojo_spar_exchanges
+				else:
+					course_label.text = "MAIN MAT  |  SPARRING ROUND %d/3  |  +20 RATING AT COMPLETION" % min(dojo_spar_exchanges, 3)
+			"OPEN MAT":
+				course_label.text = "OPEN MAT  |  FREE PRACTICE SPACE  |  FRIEND INVITES WILL BE ENABLED WITH SHARED PLAY"
+			"STRENGTH AREA":
+				dojo_strength_reps += 1
+				if dojo_strength_reps % 10 == 0:
+					prototype_rating += 5
+					course_label.text = "STRENGTH SET COMPLETE! +5 RATING  |  TOTAL REPS: %d" % dojo_strength_reps
+				else:
+					course_label.text = "STRENGTH TRAINING  |  REP %d/10" % (dojo_strength_reps % 10)
+			"COACH CORNER":
+				dojo_coach_lessons += 1
+				var tips := ["COACH: Control your posture before advancing position.", "COACH: Keep your elbows close and protect your base.", "COACH: Breathe steadily. Position comes before submission."]
+				course_label.text = tips[(dojo_coach_lessons - 1) % tips.size()]
+				if dojo_coach_lessons % 3 == 0:
+					prototype_rating += 5
+					course_label.text += "  |  LESSON MILESTONE +5 RATING"
+			"LOCKER ROOM":
+				course_label.text = "LOCKER ROOM  |  VISIT THE FIGHTER STUDIO TO CHANGE YOUR GI COLOR"
+			"CHAMPIONSHIP WALL":
+				course_label.text = "ACADEMY RECORD  |  RATING %d  |  SPAR %d  |  STRENGTH %d  |  LESSONS %d" % [prototype_rating, dojo_spar_exchanges, dojo_strength_reps, dojo_coach_lessons]
+			"FIGHTER STUDIO":
+				dojo_gi_style = (dojo_gi_style + 1) % 4
+				var gi := player.get_node_or_null("GiJacket") as MeshInstance3D
+				var gi_material := gi.material_override as StandardMaterial3D if gi else null
+				var gi_colors := [Color(0.92, 0.92, 0.88), Color(0.16, 0.28, 0.68), Color(0.12, 0.12, 0.14), Color(0.68, 0.18, 0.2)]
+				if gi_material:
+					gi_material.albedo_color = gi_colors[dojo_gi_style]
+				course_label.text = "FIGHTER STUDIO  |  GI STYLE %d/4 SELECTED" % (dojo_gi_style + 1)
+		_save_progress()
+		return true
+	course_label.text = "DOJO  |  WALK TO A MARKED AREA TO TRAIN, TALK TO COACH, OR CHANGE YOUR GI"
+	return true
+
 
 func _update_village_hud() -> void:
 	if inside_building:
