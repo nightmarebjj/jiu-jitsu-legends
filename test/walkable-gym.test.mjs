@@ -139,7 +139,7 @@ test('neighborhood cars accelerate, steer smoothly, collide safely, and exit bes
 });
 
 test('car interaction enters the active free-roam loop instead of cleaning it up',()=>{
-  assert.match(html,/function visit\(s\)\{if\(!s\|\|!active\)return;if\(s\.houseInterior\|\|s\.vehicle\)\{s\.run\(\);return;\}cleanup\(\);s\.run\(\);\}/);
+  assert.match(html,/function visit\(s\)\{if\(!s\|\|!active\)return;if\(s\.houseInterior\|\|s\.vehicle\|\|s\.dojo\)\{s\.run\(\);return;\}cleanup\(\);s\.run\(\);\}/);
   assert.match(html,/action:'DRIVE',vehicle:true,run:\(\)=>\{driving=c;driving\.speed=0/);
   assert.match(html,/closest\.distance<5\.8\?choices\.find/);
 });
