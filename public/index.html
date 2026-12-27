@@ -1057,7 +1057,7 @@ function gymWalk(startAt=null){
   {name:'Fighter Studio',description:'Customize your fighter and appearance.',x:12,z:5,action:'CUSTOMIZE FIGHTER',run:()=>page('fighters')},
   {name:'Coach Corner',description:'Get coaching and learn the fundamentals.',x:-9,z:11,action:'START GUIDED TRAINING',run:()=>startLocal(true,'fundamentals')},
   {name:'Strength Area',description:'Build your conditioning and ground-game skills.',x:-9,z:-10,action:'START TRAINING',run:()=>startLocal(true,'ground')},
-  {name:'Neighborhood Exit',description:'Leave the academy and explore the outdoor neighborhood.',x:0,z:16,action:'EXIT TO NEIGHBORHOOD',run:()=>gymWalk({x:0,z:19,yaw:0})}
+  {name:'Neighborhood Exit',description:'Leave the academy and explore the outdoor neighborhood.',x:0,z:16,action:'EXIT TO NEIGHBORHOOD',run:()=>gymWalk({x:0,z:42,yaw:0})}
  ];
  const obstacles=[{x:-15,z:9,w:5,d:1.4},{x:10.5,z:10,w:7,d:1.5},{x:10,z:13,w:6,d:1.2},{x:16,z:5,w:3,d:2},{x:15,z:-12,w:5,d:.8},{x:-12,z:-10,w:3,d:1}];
  const houses=[
@@ -1320,6 +1320,23 @@ function gymWalk(startAt=null){
     box(x,0,z+12,13,.12,8,['#739a61','#587f4e','#85a96c','#91b576']);
     for(let n=0;n<4;n++)box(x-4.5+n*3,0,z+16,.12,.85,.12,['#eee4ce','#cbb99a','#f7eddc','#fff7e9']);
    }
+  }
+  // A real residential street: sidewalks, driveway aprons, front paths and planted yards.
+  for(const z of [35,54,86,118]){
+   box(0,.018,z,220,.14,2.25,['#b6b2a5','#96958b','#cbc6b6','#ded8c7']);
+   for(const side of [-1,1])for(let x=-100;x<=100;x+=18){
+    box(x,.11,z+side*.72,1.8,.035,.13,['#eee9dc','#d4d0c4','#f7f3e9','#fffdf5']);
+   }
+  }
+  for(const h of houses){
+   const front=h.z-4.8;
+   box(h.x,.025,front-3.2,4.5,.12,5.7,['#b7b2a5','#99958b','#d0cbbb','#e1ddcf']);
+   box(h.x,.035,front-6.2,5.2,.1,1.2,['#777d7b','#626a69','#919895','#a7aaa2']);
+   for(const side of [-1,1]){
+    box(h.x+side*7.1,.04,h.z-1.2,1.25,.08,5.8,['#6e9b58','#548348','#83ad6c','#9abb7e']);
+    for(let shrub=0;shrub<3;shrub++)tree(h.x+side*(6.5+shrub*.55),h.z+side*2.3,.42);
+   }
+   for(let lamp=-1;lamp<=1;lamp+=2)streetLamp(h.x+lamp*9,h.z-1);
   }
   // A small village green with a paved walking loop and a central gathering plaza.
   box(0,.025,88,27,.12,19,['#789b64','#5f8654','#88aa70','#9ab982']);
