@@ -368,6 +368,7 @@ func _build_village() -> void:
 	_build_parked_vehicles()
 	_create_villager("Maya", Vector3(-12, 0, 32), Color(0.74, 0.45, 0.58), 3.0, 0.0)
 	_create_villager("CoachRivera", Vector3(8, 0, 48), Color(0.88, 0.89, 0.91), 2.4, 1.0)
+	_create_villager("DojoCoach", Vector3(-5.0, 0, 68.6), Color(0.88, 0.89, 0.91), 0.35, 1.7)
 	_create_villager("Leo", Vector3(38, 0, 48), Color(0.85, 0.68, 0.25), 3.0, 2.0)
 	_create_villager("Sam", Vector3(-42, 0, 83), Color(0.32, 0.60, 0.55), 3.2, 3.0)
 	_create_villager("Jordan", Vector3(10, 0, 83), Color(0.62, 0.50, 0.78), 3.0, 4.0)
@@ -512,6 +513,17 @@ func _build_dojo(center: Vector3) -> void:
 	_house_box(root, "TrophyBronze", Vector3(1.6, 4.05, -5.5), Vector3(0.35, 0.3, 0.35), Color(0.65, 0.35, 0.15), false)
 	_house_box(root, "WallPadLeft", Vector3(-7.62, 1.4, 0), Vector3(0.12, 2.2, 5.5), Color(0.12, 0.23, 0.48), false)
 	_house_box(root, "WallPadRight", Vector3(7.62, 1.4, 0), Vector3(0.12, 2.2, 5.5), Color(0.12, 0.23, 0.48), false)
+	# Clear visual landmarks make each gym activity easy to find from the spawn.
+	_house_box(root, "StrengthMat", Vector3(-5.0, 0.22, -2.3), Vector3(3.6, 0.08, 3.2), Color(0.22, 0.28, 0.32), false)
+	_house_box(root, "CoachCornerMat", Vector3(-5.0, 0.22, 2.6), Vector3(3.8, 0.08, 3.0), Color(0.24, 0.38, 0.32), false)
+	_house_box(root, "OpenMat", Vector3(3.0, 0.22, -0.5), Vector3(3.0, 0.08, 4.0), Color(0.68, 0.66, 0.57), false)
+	_house_box(root, "FighterStudioMat", Vector3(5.0, 0.22, 3.0), Vector3(3.0, 0.08, 2.4), Color(0.30, 0.28, 0.42), false)
+	# Dumbbell racks and heavy bag are decorative, solidly placed 3D gym equipment.
+	_house_box(root, "WeightRack", Vector3(-6.5, 0.8, -2.4), Vector3(0.35, 1.4, 2.5), Color(0.12, 0.13, 0.15), false)
+	for weight_z in [-3.2, -2.4, -1.6]:
+		_house_box(root, "WeightPlate", Vector3(-6.18, 0.82, weight_z), Vector3(0.24, 0.72, 0.48), Color(0.28, 0.30, 0.33), false)
+	_house_box(root, "HeavyBag", Vector3(5.7, 2.1, -4.7), Vector3(0.9, 2.8, 0.9), Color(0.20, 0.10, 0.08), false)
+	_house_box(root, "CoachDesk", Vector3(-6.3, 0.7, 2.7), Vector3(1.0, 1.3, 1.4), Color(0.32, 0.22, 0.14), false)
 
 func _house_box(parent: Node3D, object_name: String, position: Vector3, size: Vector3, color: Color, solid := true) -> void:
 	var root: Node3D = StaticBody3D.new() if solid else Node3D.new()
@@ -782,7 +794,7 @@ func _interact_with_dojo_station() -> bool:
 		_save_progress()
 		return true
 	course_label.text = "DOJO  |  WALK TO A MARKED AREA TO TRAIN, TALK TO COACH, OR CHANGE YOUR GI"
-	return true
+	return false
 
 
 func _update_village_hud() -> void:
