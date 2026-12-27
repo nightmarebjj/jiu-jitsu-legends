@@ -91,7 +91,7 @@ func _physics_process(delta: float) -> void:
 			nearby_building = ""
 			current_building_root = null
 		else:
-			player.global_position = Vector3(0, 1.2, 2.0) if checkpoint_reached else Vector3(0, 1.2, 3.0)
+			player.global_position = Vector3(0, 1.2, -3.0) if checkpoint_reached else Vector3(0, 1.2, 3.0)
 		player.velocity = Vector3.ZERO
 		course_label.text = "You fell! Back to the last checkpoint."
 
@@ -158,7 +158,7 @@ func _build_environment() -> void:
 func _build_course() -> void:
 	_add_box("StartBank", Vector3(0, -0.25, 5), Vector3(20, 0.5, 18), Color(0.30, 0.48, 0.24))
 	_add_box("FinishBank", Vector3(0, -0.25, -31), Vector3(20, 0.5, 20), Color(0.30, 0.48, 0.24))
-	_add_box("CreekBed", Vector3(0, -0.65, -13), Vector3(17, 0.2, 20), Color(0.18, 0.30, 0.28))
+	_add_box("CreekBed", Vector3(0, -0.65, -13), Vector3(17, 0.2, 20), Color(0.18, 0.30, 0.28), false)
 	var water := MeshInstance3D.new()
 	var water_mesh := BoxMesh.new()
 	water_mesh.size = Vector3(16.5, 0.08, 19.5)
@@ -611,7 +611,7 @@ func _make_touch_button(parent: Control, caption: String, action_name: String, o
 	button.button_up.connect(func(): Input.action_release(action_name))
 
 func _update_hud() -> void:
-	if not checkpoint_reached and player.global_position.z <= 2.5:
+	if not checkpoint_reached and player.global_position.z <= -3.5:
 		checkpoint_reached = true
 		checkpoint_saved = true
 		_save_progress()
