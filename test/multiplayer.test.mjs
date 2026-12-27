@@ -656,6 +656,18 @@ test('world expedition obstacles unlock in order and the final launch course unl
     ['creek-crossing','forest-course','mountain-climb','wilderness-gauntlet','launch-site-course']);
 });
 
+test('Moon mission completion is locked until space is unlocked and then persists',()=>{
+  const f=fixture(['Moon Explorer']);
+  const [player]=f.members;
+  assert.throws(()=>f.send(player,'world-moon-complete',{}),/unlock the spaceport/i);
+  for(const id of ['creek-crossing','forest-course','mountain-climb','wilderness-gauntlet','launch-site-course']){
+    f.send(player,'world-obstacle',{id});
+  }
+  const result=f.send(player,'world-moon-complete',{});
+  assert.equal(result.me.world.moonMissionComplete,true);
+  assert.equal(f.poll(player).me.world.moonMissionComplete,true);
+});
+
 test('each gym challenge can only be attempted once and harder wins award more rating',()=>{
   const f=fixture(['Explorer']);
   const [player]=f.members;
