@@ -974,6 +974,13 @@ const worlds=Array.from({length:100},(_,i)=>['Fundamentals','Guard Academy','Mat
 const gymDirectory=[{"name":"Northern Tribe Brazilian Jiu-Jitsu","location":"Plano, Texas","website":"https://www.northerntribebjj.com"},{"name":"Gracie Barra Little Elm","location":"Aubrey, Texas"},{"name":"Combate Academy","location":"Cross Roads, Texas"},{"name":"Daisy Fresh Jiu-Jitsu North Texas","location":"Denton, Texas"},{"name":"Samurai Brazilian Jiu-Jitsu","location":"Prosper, Texas"},{"name":"Caveirinha Jiu-Jitsu Family Academy – West Frisco","location":"Frisco, Texas"},{"name":"Gracie Barra Frisco","location":"Frisco, Texas"},{"name":"Neutral Grounds","location":"Frisco, Texas"},{"name":"Caveirinha Jiu-Jitsu Family Academy – Prosper","location":"Prosper, Texas"},{"name":"Carlos Machado Jiu Jitsu Denton","location":"Denton, Texas"},{"name":"Progresso Jiu Jitsu Frisco","location":"Frisco, Texas"},{"name":"Gracie Barra Argyle","location":"Argyle, Texas"},{"name":"Schembri Method Jiu Jitsu","location":"Argyle, Texas"},{"name":"Eclipse BJJ and Grappling Academy","location":"Krum, Texas"},{"name":"Diamondback Jiu-Jitsu","location":"Frisco, Texas"},{"name":"Rampage Jiu-Jitsu Academy","location":"Argyle, Texas"},{"name":"Jesse Palmer Brazilian Jiu Jitsu","location":"Plano, Texas"},{"name":"Carlson Gracie DFW","location":"Lewisville, Texas"},{"name":"Phat's Fight Club","location":"Aubrey, Texas"},{"name":"Alliance Jiu-Jitsu","location":"São Paulo, Brazil"},{"name":"Atos Jiu-Jitsu","location":"San Diego, California"},{"name":"Checkmat","location":"Long Beach, California"},{"name":"Gracie Barra","location":"Worldwide network"},{"name":"Renzo Gracie Academy","location":"New York, New York"},{"name":"Marcelo Garcia Jiu-Jitsu","location":"New York, New York"},{"name":"Unity Jiu Jitsu","location":"New York, New York"},{"name":"Art of Jiu Jitsu","location":"Costa Mesa, California"},{"name":"AOJ+","location":"Costa Mesa, California"},{"name":"New Wave Jiu Jitsu","location":"Austin, Texas"},{"name":"B-Team Jiu-Jitsu","location":"Austin, Texas"},{"name":"10th Planet Jiu Jitsu","location":"Los Angeles, California"},{"name":"Legion American Jiu Jitsu","location":"San Diego, California"},{"name":"Ribeiro Jiu-Jitsu","location":"San Diego, California"},{"name":"Carlson Gracie Jiu-Jitsu","location":"Chicago, Illinois"},{"name":"Gracie Humaitá","location":"Rio de Janeiro, Brazil"},{"name":"GF Team","location":"Rio de Janeiro, Brazil"},{"name":"Nova União","location":"Rio de Janeiro, Brazil"},{"name":"Fight Sports","location":"Miami, Florida"},{"name":"Pedigo Submission Fighting","location":"Mount Vernon, Illinois"},{"name":"Six Blades Jiu-Jitsu","location":"Austin, Texas"},{"name":"Gracie Elite","location":"Worldwide network"},{"name":"Cicero Costha Jiu-Jitsu","location":"São Paulo, Brazil"},{"name":"Mendes Bros Jiu-Jitsu","location":"Costa Mesa, California"},{"name":"Māximo Jiu-Jitsu","location":"United States"},{"name":"Moya Brand Jiu-Jitsu","location":"United States"},{"name":"Studio 540","location":"Solana Beach, California"},{"name":"RGA Texas","location":"Texas"},{"name":"Gracie University","location":"Torrance, California"},{"name":"Paragon Jiu-Jitsu","location":"Santa Barbara, California"},{"name":"Syndicate MMA","location":"Las Vegas, Nevada"},{"name":"MMA Lab","location":"Glendale, Arizona"},{"name":"Serra BJJ","location":"Huntington, New York"},{"name":"Brasa Jiu-Jitsu","location":"Worldwide network"},{"name":"Checkmat HQ","location":"Long Beach, California"},{"name":"AOJ","location":"Costa Mesa, California"},{"name":"Tristar Gym","location":"Montreal, Canada"},{"name":"Gracie Barra Plano","location":"Plano, Texas"},{"name":"Progresso Jiu Jitsu Plano","location":"Plano, Texas"},{"name":"McKinney Jiu-Jitsu","location":"McKinney, Texas"},{"name":"Rockstar Martial Arts","location":"North Texas"},{"name":"Zilla Brazilian Jiu-Jitsu","location":"North Texas"},{"name":"Genesis Jiu Jitsu","location":"North Texas"},{"name":"Neanderthal Fight Company","location":"North Texas"}];
 let gymWalkCleanup=null;
 let worldGymChallenge=null;
+function startNeighborhoodDojoChallenge(){
+ if(!network.enabled||!network.token){openNetworkLobby();return;}
+ const challenge={gymId:'neighborhood-dojo',difficulty:1,name:'Neighborhood Dojo',rating:20,startedAt:Date.now()};
+ networkRequest('world-gym-start',{gymId:challenge.gymId},true).then(()=>{
+  worldGymChallenge=challenge;mode='spar';startLocal();
+ }).catch(error=>{alert(error.message);});
+}
 function worldExpedition(){
  show('detail');
  const d=$('#detail');
@@ -1369,6 +1376,32 @@ function gymWalk(startAt=null){
   for(const side of [-1,1]){const lx=x+Math.cos(a)*side*.72+Math.sin(a)*-1.98,lz=z+Math.sin(a)*side*.72-Math.cos(a)*1.98;box(lx,.57,lz,.32,.16,.1,['#fff2c6','#e8d8a0','#fff9df','#fff9df'],a);}
   label(c.name,x,1.8,z,'#fff5c4');
  }
+ function drawNeighborhoodDojo(x,z){
+ const wall=['#e6e1d2','#a9a79b','#f4f0e3','#fffaf0'],wood=['#65472f','#3e2b20','#886444','#a47a52'];
+ box(x,0,z,18,.35,13,['#8b8c83','#646c69','#a7a79b','#c1bdae']);
+ box(x,.15,z+6.1,17.2,5.2,.35,wall);
+ box(x-8.45,.15,z,.35,5.2,12.5,wall);
+ box(x+8.45,.15,z,.35,5.2,12.5,wall);
+ box(x,.15,z-6.1,5.8,5.2,.35,wall);
+ box(x-5.15,.15,z-6.1,6.2,5.2,.35,wall);
+ box(x+5.15,.15,z-6.1,6.2,5.2,.35,wall);
+ box(x,4.9,z-6.1,4.2,1.2,.35,wall);
+ poly([[x-9,4.8,z-6.5],[x,7.4,z-6.5],[x,7.4,z+6.5],[x-9,4.8,z+6.5]],'#27384b');
+ poly([[x,7.4,z-6.5],[x+9,4.8,z-6.5],[x+9,4.8,z+6.5],[x,7.4,z+6.5]],'#354a60');
+ box(x,5.0,z-6.45,12,.8,.18,['#13263a','#0d1c2d','#28435c','#385a73']);
+ label('NEIGHBORHOOD DOJO',x,5.35,z-6.7,'#ffe39a');
+ // A visible open doorway leads into the training room.
+ box(x-2.25,1.55,z-6.1,.22,3.1,.24,wood);
+ box(x+2.25,1.55,z-6.1,.22,3.1,.24,wood);
+ box(x,.28,z,11,.12,8,['#a9a69a','#858b85','#c4c1b4','#d8d3c6']);
+ box(x,.38,z,9.8,.12,7,['#d8d7cb','#aaa99e','#e9e7db','#f5f1e4']);
+ box(x,.49,z,9.2,.06,6.5,['#e6e4d8','#b8b7ad','#f1efe4','#fffaf0']);
+ box(x-5.5,.55,z+1,2.4,1.1,1.3,['#694c34','#493222','#8a6749','#a47c57']);
+ box(x+6,.65,z-1,1.2,2.2,4.2,['#334b63','#1f3449','#4c6780','#71879a']);
+ box(x,3.5,z+5.8,5.5,.18,.3,wood);
+ for(let n=0;n<3;n++)box(x-1.6+n*1.6,4.0,z+5.7,.28,.55,.28,['#d2a84e','#8e6a2e','#f1d27c','#fff0b3']);
+ label('JIU-JITSU TRAINING',x,1.3,z,'#fff1b6');
+}
  function drawOutdoor(){
   const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#438fc8');sky.addColorStop(.32,'#83b9dc');sky.addColorStop(.53,'#c6dfeb');sky.addColorStop(.69,'#dce8dc');sky.addColorStop(.78,'#91b879');sky.addColorStop(1,'#5e914f');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
   // Light clouds and a textured foreground keep the view from ending in a blank gradient.
@@ -1425,7 +1458,7 @@ function gymWalk(startAt=null){
   for(const x of [-9,9])for(const z of [82,94])tree(x,z,1.12);
   for(const x of [-5,5])box(x,.24,88,1.4,.42,.55,['#80644a','#604832','#9a7a59','#b18c67']);
   // Street lamps and traffic signals are built by the dedicated Three.js scene.
-  houses.forEach(drawHouse);box(0,0,4,43,8,2,['#24364b','#1c2b3b','#30465a','#344b60']);
+  houses.forEach(drawHouse);drawNeighborhoodDojo(0,66);box(0,0,4,43,8,2,['#24364b','#1c2b3b','#30465a','#344b60']);
   // The academy gets a recognizable entrance, glazed windows and stone steps.
   for(const wx of [-15,-8,8,15]){
    box(wx,4.45,2.86,3.25,2.75,.18,['#8bb5c5','#426c82','#b4d7df','#d8edf0']);
@@ -1463,7 +1496,7 @@ function gymWalk(startAt=null){
   if(!driving)avatar(player.x,player.z,gi,profile.name||'YOU',player.walk,true,skin,validChoice(profile.hairChoice,4),player.yaw,player.y);
   for(let i=0;i<9;i++){const x=-110+i*28,p=project(x,12,-92-(i%3)*9);if(p.visible){ctx.beginPath();ctx.arc(p.x,p.y,p.scale*(12+(i%4)*2),Math.PI,Math.PI*2);ctx.fillStyle=i%2?'#688b70':'#789c78';ctx.fill();}}
   label('PARK',-34,5,91,'#e7f5c9');label('TOWN ROAD',0,1,27,'#fff0c4');
-  const choices=interiorHouse?[{name:'Front Door',description:'Leave '+interiorHouse.name+' and return to the neighborhood.',x:0,z:-5,action:'EXIT HOUSE',run:()=>leaveHouse()}]:[...houses.map(h=>({name:h.name,description:h.desc,x:h.x,z:h.z-7,action:h.yours?'ENTER YOUR HOUSE':'VISIT HOUSE',houseInterior:true,run:()=>openHouse(h)})),...people.map(p=>({name:p.name,description:'Talk to '+p.name+'.',x:p.x,z:p.z,action:'TALK',run:()=>talkTo(p)})),...cars.map(c=>({name:c.name,description:'Get in and drive around the neighborhood. Use WASD to steer and E to get out.',x:c.x,z:c.z,action:'DRIVE',vehicle:true,run:()=>{driving=c;driving.speed=0;player.x=c.x;player.z=c.z;player.yaw=c.yaw;near=null;}})),{name:'JJ MARKET',description:'Visit the neighborhood market and look around.',x:0,z:47,action:'VISIT MARKET',run:()=>openTownSpot('JJ MARKET','Browse snacks, toys, sports gear and souvenirs. Shops are open for exploring.')},{name:'PLAYGROUND',description:'Explore the neighborhood playground.',x:-49,z:85,action:'PLAY',run:()=>openTownSpot('PLAYGROUND','Try the swings, slide and climbing frame. More playground games are coming.')},{name:'PICNIC AREA',description:'Take a break by the park.',x:0,z:104,action:'VISIT',run:()=>openTownSpot('PICNIC AREA','A quiet place to relax with friends beside the pond.')}];
+  const choices=interiorHouse?[{name:'Front Door',description:'Leave '+interiorHouse.name+' and return to the neighborhood.',x:0,z:-5,action:'EXIT HOUSE',run:()=>leaveHouse()}]:[...houses.map(h=>({name:h.name,description:h.desc,x:h.x,z:h.z-7,action:h.yours?'ENTER YOUR HOUSE':'VISIT HOUSE',houseInterior:true,run:()=>openHouse(h)})),{name:'NEIGHBORHOOD DOJO',description:'The first neighborhood gym. Complete Creek Crossing to unlock its one-time challenge.',x:0,z:66,action:'CHALLENGE GYM',dojo:true,run:()=>startNeighborhoodDojoChallenge()},...people.map(p=>({name:p.name,description:'Talk to '+p.name+'.',x:p.x,z:p.z,action:'TALK',run:()=>talkTo(p)})),...cars.map(c=>({name:c.name,description:'Get in and drive around the neighborhood. Use WASD to steer and E to get out.',x:c.x,z:c.z,action:'DRIVE',vehicle:true,run:()=>{driving=c;driving.speed=0;player.x=c.x;player.z=c.z;player.yaw=c.yaw;near=null;}})),{name:'JJ MARKET',description:'Visit the neighborhood market and look around.',x:0,z:47,action:'VISIT MARKET',run:()=>openTownSpot('JJ MARKET','Browse snacks, toys, sports gear and souvenirs. Shops are open for exploring.')},{name:'PLAYGROUND',description:'Explore the neighborhood playground.',x:-49,z:85,action:'PLAY',run:()=>openTownSpot('PLAYGROUND','Try the swings, slide and climbing frame. More playground games are coming.')},{name:'PICNIC AREA',description:'Take a break by the park.',x:0,z:104,action:'VISIT',run:()=>openTownSpot('PICNIC AREA','A quiet place to relax with friends beside the pond.')}];
   const closest=choices.map(o=>({...o,distance:Math.hypot(player.x-o.x,player.z-o.z)})).sort((a,b)=>a.distance-b.distance)[0];near=closest&&closest.distance<5.8?choices.find(o=>o.name===closest.name):null;
   const b=$('#gymInteract'),popup=$('#gymStationPopup');if(driving){$('#gymPrompt').textContent='DRIVING · WASD OR JOYSTICK TO STEER · PRESS E TO EXIT';b.disabled=false;b.textContent='EXIT CAR';}else if(near){$('#gymPrompt').textContent='NEARBY · PRESS E TO '+near.action;b.disabled=false;b.textContent=near.action;$('#gymStationTitle').textContent=near.name;$('#gymStationDescription').textContent=near.description;popup.hidden=false;}else{$('#gymPrompt').textContent='WASD to walk · click and move mouse to look · explore the neighborhood';b.disabled=true;b.textContent='NOTHING NEARBY';popup.hidden=true;}
   $('#gymLocation').textContent=player.z>75?'NEIGHBORHOOD PARK':player.z>18?'RESIDENTIAL NEIGHBORHOOD':'OUTSIDE THE ACADEMY';
@@ -1530,6 +1563,10 @@ function gymWalk(startAt=null){
  }
  function villageBlocked(x,z){
   // Collision radii are measured in the same world units as the rendered village.
+  // Neighborhood Dojo walls; leave the front doorway open for entry.
+  if(z>59.45&&z<60.75&&Math.abs(x)<8.6&&Math.abs(x)>2.15)return true;
+  if(z>71.1&&z<72.9&&Math.abs(x)<8.6)return true;
+  if(z>60.1&&z<72.0&&Math.abs(x)>8.0&&Math.abs(x)<9.1)return true;
   if(houses.some(h=>Math.abs(x-h.x)<5.8&&Math.abs(z-h.z)<4.35))return true;
   if(cars.some(c=>Math.hypot(x-c.x,z-c.z)<2.9))return true;
   if(people.some(p=>Math.hypot(x-p.x,z-p.z)<1.15))return true;
