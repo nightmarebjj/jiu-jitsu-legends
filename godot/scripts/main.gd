@@ -728,7 +728,7 @@ func _update_village_hud() -> void:
 			nearest_person = distance
 			person_name = npc.name
 	if nearest < 3.5:
-		course_label.text = "PRESS E TO ENTER  |  V TO RETURN TO CREEK COURSE"
+		course_label.text = "PRESS E TO START THE GYM OBSTACLE TRIAL" if not course_complete else "PRESS E TO ENTER THE GYM"
 	elif nearest_person < 2.8:
 		course_label.text = "PRESS E TO TALK TO " + person_name.to_upper()
 	elif course_label.text.begins_with("PRESS E"):
