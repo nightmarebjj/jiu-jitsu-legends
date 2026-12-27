@@ -57,8 +57,25 @@ func _process(delta: float) -> void:
 		var phase: float = villager.phase
 		npc.position.x = villager.origin.x + sin(Time.get_ticks_msec() / 1800.0 + phase) * villager.range
 		npc.position.z = villager.origin.z + cos(Time.get_ticks_msec() / 2300.0 + phase) * 1.2
+		var walk_phase := Time.get_ticks_msec() / 240.0 + phase
+		var left_arm := npc.get_node_or_null("LeftSleeve") as Node3D
+		var right_arm := npc.get_node_or_null("RightSleeve") as Node3D
+		var left_leg := npc.get_node_or_null("LeftPants") as Node3D
+		var right_leg := npc.get_node_or_null("RightPants") as Node3D
+		if left_arm and right_arm and left_leg and right_leg:
+			left_arm.rotation.z = sin(walk_phase) * 0.22
+			right_arm.rotation.z = -sin(walk_phase) * 0.22
+			left_leg.rotation.x = sin(walk_phase) * 0.16
+			right_leg.rotation.x = -sin(walk_phase) * 0.16
 		if abs(cos(Time.get_ticks_msec() / 1800.0 + phase)) > 0.15:
 			npc.rotation.y = PI / 2.0 if cos(Time.get_ticks_msec() / 1800.0 + phase) > 0 else -PI / 2.0
+	if dojo_opponent and dojo_challenge_started and not dojo_challenge_complete:
+		var opponent_phase := Time.get_ticks_msec() / 360.0
+		var opponent_left := dojo_opponent.get_node_or_null("BlueGiLeftSleeve") as Node3D
+		var opponent_right := dojo_opponent.get_node_or_null("BlueGiRightSleeve") as Node3D
+		if opponent_left and opponent_right:
+			opponent_left.rotation.z = sin(opponent_phase) * 0.18
+			opponent_right.rotation.z = -sin(opponent_phase) * 0.18
 
 func _physics_process(delta: float) -> void:
 	if player == null:
