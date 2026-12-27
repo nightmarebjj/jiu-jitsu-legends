@@ -653,7 +653,7 @@ func _interact_with_building() -> void:
 		return
 	if inside_building:
 		var exit_x := 0.0 if nearby_building == "NeighborhoodDojo" else player.global_position.x
-		var exit_z := 58.0 if nearby_building == "NeighborhoodDojo" else player.global_position.z - 7.0
+		var exit_z := 75.0 if nearby_building == "NeighborhoodDojo" else player.global_position.z - 7.0
 		player.global_position = Vector3(exit_x, 1.2, exit_z)
 		if current_building_root:
 			var roof_name := "DojoRoof" if nearby_building == "NeighborhoodDojo" else "Roof"
@@ -664,7 +664,7 @@ func _interact_with_building() -> void:
 				roof.collision_mask = 1
 		current_building_root = null
 		inside_building = false
-		course_label.text = "JIUJITSU VILLAGE  |  E ENTER  |  V COURSE"
+		course_label.text = "JIUJITSU VILLAGE  |  E ENTER / EXIT"
 		return
 	var options := [
 		{"name": "YourHouse", "door": Vector3(-18, 0, 37), "inside": Vector3(-18, 0, 44)},
@@ -679,7 +679,7 @@ func _interact_with_building() -> void:
 		{"name": "Townhouse", "door": Vector3(80, 0, 60), "inside": Vector3(80, 0, 67)},
 		{"name": "FarmHouse", "door": Vector3(-80, 0, 92), "inside": Vector3(-80, 0, 99)},
 		{"name": "GlassHouse", "door": Vector3(80, 0, 92), "inside": Vector3(80, 0, 99)},
-		{"name": "NeighborhoodDojo", "door": Vector3(0, 0, 59), "inside": Vector3(0, 0, 66)}
+		{"name": "NeighborhoodDojo", "door": Vector3(0, 0, 73), "inside": Vector3(0, 0, 66)}
 	]
 	for option in options:
 		if Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(option.door.x, option.door.z)) < 3.2:
