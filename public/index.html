@@ -1117,9 +1117,18 @@ function worldExpedition(){
  void sync();
 }
 function openGodotExplore(){
- // Reuse the original JiuJitsu Village world, now rendered by the site's
- // Three.js WebGL engine. This keeps its original layout and interactions.
- gymWalk({x:0,z:5,yaw:0});
+ show('detail');
+ const d=$('#detail');
+ d.innerHTML=`<section class="gym3d-shell" style="max-width:1500px;margin:0 auto;padding:18px">
+  <header class="gym3d-head" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+   <div><small>JIU-JITSU LEGENDS · GODOT 4</small><h1>JIU-JITSU VILLAGE</h1><p>Explore the upgraded 3D village and academy.</p></div>
+   <button id="godotBackLobby" type="button">BACK TO LOBBY</button>
+  </header>
+  <div style="width:100%;height:min(76vh,850px);min-height:520px;background:#080b13;border:1px solid #53648e;border-radius:14px;overflow:hidden">
+   <iframe id="jjGodotWorld" title="JJ Legends 3D village" src="/godot/" allow="fullscreen; gamepad; autoplay" style="display:block;width:100%;height:100%;border:0;background:#080b13"></iframe>
+  </div>
+ </section>`;
+ $('#godotBackLobby').onclick=()=>{const frame=$('#jjGodotWorld');if(frame)frame.src='about:blank';show('lobby');};
 }
 function gymWalk(startAt=null){
  gymWalkCleanup?.();show('detail');
