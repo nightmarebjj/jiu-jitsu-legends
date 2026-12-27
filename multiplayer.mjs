@@ -21,7 +21,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   const defaultGym='Northern Tribe Brazilian Jiu-Jitsu';
   const worldObstacles=['creek-crossing','forest-course','mountain-climb','wilderness-gauntlet','launch-site-course'];
   const worldGyms=[{id:'neighborhood-dojo',name:'Neighborhood Dojo',difficulty:1,rating:20,required:1},{id:'countryside-gym',name:'Countryside Grappling Club',difficulty:2,rating:40,required:1},{id:'mountain-gym',name:'Mountain Summit BJJ',difficulty:3,rating:70,required:2},{id:'wilderness-gym',name:'Wilderness Fight Camp',difficulty:4,rating:110,required:3},{id:'orbital-gym',name:'Orbital Jiu-Jitsu Station',difficulty:5,rating:180,required:5}];
-  const normalizeWorld=value=>{const source=value&&typeof value==='object'?value:{};return {obstacles:worldObstacles.filter(id=>Array.isArray(source.obstacles)&&source.obstacles.includes(id)),gymAttempts:worldGyms.map(g=>g.id).filter(id=>Array.isArray(source.gymAttempts)&&source.gymAttempts.includes(id)),completedGyms:worldGyms.map(g=>g.id).filter(id=>Array.isArray(source.completedGyms)&&source.completedGyms.includes(id)),spaceUnlocked:source.spaceUnlocked===true&&Array.isArray(source.obstacles)&&source.obstacles.includes('launch-site-course'),activeGymChallenge:source.activeGymChallenge&&worldGyms.some(g=>g.id===source.activeGymChallenge.gymId)&&Number.isFinite(source.activeGymChallenge.startedAt)?{gymId:source.activeGymChallenge.gymId,startedAt:source.activeGymChallenge.startedAt}:null}};
+  const normalizeWorld=value=>{const source=value&&typeof value==='object'?value:{};return {obstacles:worldObstacles.filter(id=>Array.isArray(source.obstacles)&&source.obstacles.includes(id)),moonMissionComplete:source.moonMissionComplete===true&&source.spaceUnlocked===true,gymAttempts:worldGyms.map(g=>g.id).filter(id=>Array.isArray(source.gymAttempts)&&source.gymAttempts.includes(id)),completedGyms:worldGyms.map(g=>g.id).filter(id=>Array.isArray(source.completedGyms)&&source.completedGyms.includes(id)),spaceUnlocked:source.spaceUnlocked===true&&Array.isArray(source.obstacles)&&source.obstacles.includes('launch-site-course'),activeGymChallenge:source.activeGymChallenge&&worldGyms.some(g=>g.id===source.activeGymChallenge.gymId)&&Number.isFinite(source.activeGymChallenge.startedAt)?{gymId:source.activeGymChallenge.gymId,startedAt:source.activeGymChallenge.startedAt}:null}};
   const rooms=new Map();
   const redirects=new Map();
   const saved=Array.isArray(initial)?{accounts:initial}:initial;
@@ -712,7 +712,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       rooms.delete(room.code);
     }
   }
-  const storedActions=new Set(['host','join','enter-room','find-quick','leave','options','ready','invite','invite-answer','world-obstacle','world-gym-start','world-gym-finish',
+  const storedActions=new Set(['host','join','enter-room','find-quick','leave','options','ready','invite','invite-answer','world-obstacle','world-gym-start','world-gym-finish','world-moon-complete',
     'friend-request','friend-answer','display-name','rematch']);
   function dispatch(token,data,{includeView=true}={}){
     const account=requirePlayer(token);
@@ -734,6 +734,11 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
         if(!next||id!==next)throw problem('Complete the next obstacle in the world route first.');
         account.world.obstacles.push(id);
         if(id==='launch-site-course')account.world.spaceUnlocked=true;
+        break;
+      }
+      case 'world-moon-complete':{
+        if(!account.world.spaceUnlocked)throw problem('Unlock the spaceport before completing the Moon mission.');
+        account.world.moonMissionComplete=true;
         break;
       }
       case 'world-gym-start':{
