@@ -321,13 +321,18 @@ func _build_house(house_name: String, center: Vector3, wall_color: Color, roof_c
 	_house_box(root, "WindowLeft", Vector3(-3.1, 3.0, 5.02), Vector3(1.1, 1.2, 0.06), Color(0.22, 0.62, 0.77), false)
 	_house_box(root, "WindowRight", Vector3(3.1, 3.0, 5.02), Vector3(1.1, 1.2, 0.06), Color(0.22, 0.62, 0.77), false)
 	for window_x in [-3.1, 3.1]:
-		_house_box(root, "WindowFrame", Vector3(window_x, 3.0, 5.08), Vector3(1.28, 1.38, 0.08), Color(0.91, 0.88, 0.77), false)
+		_house_box(root, "WindowFrameLeft", Vector3(window_x - 0.61, 3.0, 5.08), Vector3(0.08, 1.38, 0.08), Color(0.91, 0.88, 0.77), false)
+		_house_box(root, "WindowFrameRight", Vector3(window_x + 0.61, 3.0, 5.08), Vector3(0.08, 1.38, 0.08), Color(0.91, 0.88, 0.77), false)
+		_house_box(root, "WindowFrameTop", Vector3(window_x, 3.67, 5.08), Vector3(1.3, 0.08, 0.08), Color(0.91, 0.88, 0.77), false)
+		_house_box(root, "WindowFrameBottom", Vector3(window_x, 2.33, 5.08), Vector3(1.3, 0.08, 0.08), Color(0.91, 0.88, 0.77), false)
 		_house_box(root, "WindowMullionVertical", Vector3(window_x, 3.0, 5.14), Vector3(0.07, 1.2, 0.06), Color(0.91, 0.88, 0.77), false)
 		_house_box(root, "WindowMullionHorizontal", Vector3(window_x, 3.0, 5.14), Vector3(1.15, 0.07, 0.06), Color(0.91, 0.88, 0.77), false)
 	for post_x in [-2.0, 2.0]:
 		_house_box(root, "PorchPost", Vector3(post_x, 1.55, 5.9), Vector3(0.18, 3.1, 0.18), Color(0.9, 0.86, 0.73))
 	_house_box(root, "PorchCanopy", Vector3(0, 3.2, 5.9), Vector3(5.0, 0.22, 2.0), roof_color)
-	_house_box(root, "DoorFrame", Vector3(0, 1.5, 5.08), Vector3(2.45, 3.12, 0.12), Color(0.92, 0.87, 0.73), false)
+	_house_box(root, "DoorFrameLeft", Vector3(-1.18, 1.5, 5.08), Vector3(0.12, 3.12, 0.12), Color(0.92, 0.87, 0.73), false)
+	_house_box(root, "DoorFrameRight", Vector3(1.18, 1.5, 5.08), Vector3(0.12, 3.12, 0.12), Color(0.92, 0.87, 0.73), false)
+	_house_box(root, "DoorFrameTop", Vector3(0, 3.0, 5.08), Vector3(2.48, 0.16, 0.12), Color(0.92, 0.87, 0.73), false)
 	_house_box(root, "DoorHandle", Vector3(0.72, 1.45, 5.0), Vector3(0.08, 0.08, 0.08), Color(0.82, 0.65, 0.24), false)
 	_house_box(root, "InteriorRug", Vector3(0, 0.31, -0.6), Vector3(4.2, 0.05, 3.2), Color(0.55, 0.22, 0.18), false)
 	_house_box(root, "InteriorTable", Vector3(0, 0.85, -2.4), Vector3(2.2, 0.12, 1.1), Color(0.35, 0.22, 0.13), false)
@@ -396,10 +401,20 @@ func _build_dojo(center: Vector3) -> void:
 	_house_box(root, "DojoRight", Vector3(7.85, 3, 0), Vector3(0.3, 5.8, 12), Color(0.76, 0.75, 0.68))
 	_house_box(root, "DojoFrontLeft", Vector3(-5.2, 3, 5.85), Vector3(5.6, 5.8, 0.3), Color(0.76, 0.75, 0.68))
 	_house_box(root, "DojoFrontRight", Vector3(5.2, 3, 5.85), Vector3(5.6, 5.8, 0.3), Color(0.76, 0.75, 0.68))
-	_house_box(root, "DojoRoof", Vector3(0, 6.0, 0), Vector3(16.5, 0.5, 12.5), Color(0.18, 0.2, 0.25))
+	var dojo_roof := StaticBody3D.new()
+	dojo_roof.name = "DojoRoof"
+	root.add_child(dojo_roof)
+	_roof_panel(dojo_roof, "DojoRoofLeftSlope", Vector3(-4.1, 6.25, 0), Vector3(8.8, 0.32, 13.0), 0.24, Color(0.16, 0.19, 0.25))
+	_roof_panel(dojo_roof, "DojoRoofRightSlope", Vector3(4.1, 6.25, 0), Vector3(8.8, 0.32, 13.0), -0.24, Color(0.16, 0.19, 0.25))
 	_house_box(root, "MainMat", Vector3(0, 0.31, -0.5), Vector3(9.5, 0.12, 6.8), Color(0.78, 0.77, 0.69), false)
 	_house_box(root, "BlueMatEdge", Vector3(0, 0.39, -0.5), Vector3(9.7, 0.04, 0.12), Color(0.12, 0.27, 0.62), false)
 	_house_box(root, "DojoSign", Vector3(0, 5.2, 6.06), Vector3(7, 1.0, 0.12), Color(0.08, 0.16, 0.24), false)
+	_house_box(root, "DojoSignInset", Vector3(0, 5.2, 6.14), Vector3(6.55, 0.72, 0.06), Color(0.82, 0.77, 0.61), false)
+	_house_box(root, "DojoSignStripe", Vector3(0, 4.72, 6.13), Vector3(7.0, 0.08, 0.08), Color(0.16, 0.35, 0.68), false)
+	for window_x in [-5.4, 5.4]:
+		_house_box(root, "DojoSideWindow", Vector3(window_x, 3.6, -2.1), Vector3(0.08, 1.5, 2.2), Color(0.19, 0.45, 0.57), false)
+		_house_box(root, "DojoWindowFrameTop", Vector3(window_x * 1.005, 4.38, -2.1), Vector3(0.12, 0.12, 2.4), Color(0.88, 0.85, 0.75), false)
+		_house_box(root, "DojoWindowFrameBottom", Vector3(window_x * 1.005, 2.82, -2.1), Vector3(0.12, 0.12, 2.4), Color(0.88, 0.85, 0.75), false)
 	_house_box(root, "DojoDoorJambLeft", Vector3(-1.62, 1.6, 5.9), Vector3(0.14, 3.2, 0.16), Color(0.2, 0.13, 0.08), false)
 	_house_box(root, "DojoDoorJambRight", Vector3(1.62, 1.6, 5.9), Vector3(0.14, 3.2, 0.16), Color(0.2, 0.13, 0.08), false)
 	# A lived-in training space: mat lanes, wall pads, lockers, seating and awards.
@@ -407,6 +422,10 @@ func _build_dojo(center: Vector3) -> void:
 	_house_box(root, "MatLaneRight", Vector3(2.7, 0.42, -0.5), Vector3(0.12, 0.08, 6.5), Color(0.12, 0.27, 0.62), false)
 	_house_box(root, "MatLaneFront", Vector3(0, 0.42, 2.9), Vector3(5.5, 0.08, 0.12), Color(0.12, 0.27, 0.62), false)
 	_house_box(root, "MatLaneBack", Vector3(0, 0.42, -3.9), Vector3(5.5, 0.08, 0.12), Color(0.12, 0.27, 0.62), false)
+	for seam_x in range(-4, 5):
+		_house_box(root, "MatTileSeam", Vector3(float(seam_x), 0.385, -0.5), Vector3(0.025, 0.012, 6.65), Color(0.61, 0.61, 0.55), false)
+	for seam_z in range(-3, 4):
+		_house_box(root, "MatTileSeam", Vector3(0, 0.386, float(seam_z) - 0.5), Vector3(9.4, 0.012, 0.025), Color(0.61, 0.61, 0.55), false)
 	_house_box(root, "ReceptionDesk", Vector3(-5.6, 0.75, 3.2), Vector3(3.2, 1.4, 1.0), Color(0.34, 0.22, 0.13))
 	_house_box(root, "LockerBank", Vector3(6.5, 1.45, -2.8), Vector3(1.5, 2.8, 5.2), Color(0.23, 0.31, 0.42))
 	_house_box(root, "Bench", Vector3(5.1, 0.55, 3.4), Vector3(3.4, 0.25, 0.75), Color(0.42, 0.27, 0.14))
