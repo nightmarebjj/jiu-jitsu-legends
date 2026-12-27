@@ -4053,8 +4053,8 @@ window.jjThreeReady=(async()=>{
    for(const side of [-1,1])for(const wx of [-2.8,2.8]){const win=new THREE.Mesh(new THREE.BoxGeometry(1.85,1.5,.12),glass);win.position.set(wx,2,side*4.06);g.add(win);for(const [x,y,w,h] of [[wx-.98,2,.12,1.7],[wx+.98,2,.12,1.7],[wx,1.22,2,.12],[wx,2.78,2,.12]]){const t=new THREE.Mesh(new THREE.BoxGeometry(w,h,.16),trim);t.position.set(x,y,side*4.14);g.add(t);}}
    const door=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.35,.18),new THREE.MeshStandardMaterial({color:0x65452f}));door.position.set(0,1.2,4.12);g.add(door);
    const porch=new THREE.Mesh(new THREE.BoxGeometry(4,.2,2.5),walkMat);porch.position.set(0,.1,5.1);g.add(porch);
-   for(const x of [-1.7,1.7]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,2.6,8),trim);p.position.set(x,1.4,6.05);g.add(p);}
-   for(const x of [-5.4,5.4]){const c=new THREE.Mesh(new THREE.BoxGeometry(.18,4.1,.18),trim);c.position.set(x,2.05,4.04);g.add(c);}const canopy=new THREE.Mesh(new THREE.BoxGeometry(4.5,.18,2.1),roof);canopy.position.set(0,2.85,5.65);g.add(canopy);for(const x of [-1.7,1.7]){const brace=new THREE.Mesh(new THREE.BoxGeometry(.12,.95,.12),trim);brace.position.set(x,2.35,6.35);g.add(brace);}const doorPanel=new THREE.Mesh(new THREE.BoxGeometry(.72,.82,.035),new THREE.MeshStandardMaterial({color:0x805a3d,roughness:.85}));doorPanel.position.set(0,1.65,4.225);g.add(doorPanel);for(const wx of [-2.8,2.8]){const mullion=new THREE.Mesh(new THREE.BoxGeometry(.07,1.48,.17),trim);mullion.position.set(wx,2,4.16);g.add(mullion);const crossbar=new THREE.Mesh(new THREE.BoxGeometry(1.82,.07,.17),trim);crossbar.position.set(wx,2,4.16);g.add(crossbar);}
+   for(const x of [-1.7,1.7]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,2.05,8),trim);p.position.set(x,1.08,6.05);g.add(p);}
+   // Removed oversized full-height facade posts that looked like exposed construction framing.const canopy=new THREE.Mesh(new THREE.BoxGeometry(4.5,.18,2.1),roof);canopy.position.set(0,2.85,5.65);g.add(canopy);for(const x of [-1.7,1.7]){const brace=new THREE.Mesh(new THREE.BoxGeometry(.12,.95,.12),trim);brace.position.set(x,2.35,6.35);g.add(brace);}const doorPanel=new THREE.Mesh(new THREE.BoxGeometry(.72,.82,.035),new THREE.MeshStandardMaterial({color:0x805a3d,roughness:.85}));doorPanel.position.set(0,1.65,4.225);g.add(doorPanel);for(const wx of [-2.8,2.8]){const mullion=new THREE.Mesh(new THREE.BoxGeometry(.07,1.48,.17),trim);mullion.position.set(wx,2,4.16);g.add(mullion);const crossbar=new THREE.Mesh(new THREE.BoxGeometry(1.82,.07,.17),trim);crossbar.position.set(wx,2,4.16);g.add(crossbar);}
    // Driveway, stepping stones, porch lights and a small front garden give each home a distinct lived-in setting.
     const driveway=new THREE.Mesh(new THREE.BoxGeometry(3.8,.09,8.8),concrete);driveway.position.set(3.4,.025,8.2);g.add(driveway);
     for(let n=0;n<5;n++){const stone=new THREE.Mesh(new THREE.BoxGeometry(1.05,.07,.72),walkMat);stone.position.set(-.05,.04,7.2+n*1.05);g.add(stone);}
@@ -4137,12 +4137,7 @@ window.jjThreeReady=(async()=>{
     roofVent.position.set(-3.6,5.35,-2.5);g.add(roofVent);
     const ventCap=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.09,12),utilityMat);
     ventCap.position.set(-3.6,5.66,-2.5);g.add(ventCap);
-    const aerial=new THREE.Group();
-    const aerialPole=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,1.25,6),ventMat);
-    aerialPole.position.y=.62;aerial.add(aerialPole);
-    const aerialBar=new THREE.Mesh(new THREE.BoxGeometry(.9,.035,.035),ventMat);
-    aerialBar.position.y=1.05;aerial.add(aerialBar);
-    aerial.position.set(3.7,5.35,2.2);g.add(aerial);
+    // Omit the oversized rooftop aerial; keep the roofline clean and residential.
     g.scale.setScalar(.5);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);
   }
   const houses=[[-18,44,0xd5a46f,0x8d4939],[18,44,0xd9d0ae,0x526b83],[-39,77,0x8eb9cf,0x3e5875],[39,77,0xb8795f,0x693d37],[-30,99,0xd7c18c,0x887148],[31,99,0xa8b8bd,0x394e5b],[-80,35,0xd9c8a1,0xa35e45],[80,35,0x9bb9c4,0x456b7d],[-80,67,0xe2c36f,0x80533b],[80,67,0xc2b3a8,0x555c6a],[-80,99,0xc5b18a,0x6d5140],[80,99,0xb1c9c9,0x526a72]];
