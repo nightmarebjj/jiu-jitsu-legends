@@ -1088,11 +1088,11 @@ function gymWalk(startAt=null){
  const gi=fighterLook.gi||'#e8e8e8';
  const skin=fighterLook.skin||'#b77b54';
  let gymPresenceTimer=null;
- function cleanup(){active=false;cancelAnimationFrame(raf);if(gymPresenceTimer)clearInterval(gymPresenceTimer);window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('pointermove',look);window.removeEventListener('pointerup',lookEnd);document.removeEventListener('pointerlockchange',pointerLockChanged);sprintTouch=false;jumpTouch=false;if(document.pointerLockElement===canvas)document.exitPointerLock?.();gymWalkCleanup=null;}
+ function cleanup(){active=false;cancelAnimationFrame(raf);if(gymPresenceTimer)clearInterval(gymPresenceTimer);document.removeEventListener('keydown',down,true);document.removeEventListener('keyup',up,true);window.removeEventListener('pointermove',look);window.removeEventListener('pointerup',lookEnd);document.removeEventListener('pointerlockchange',pointerLockChanged);sprintTouch=false;jumpTouch=false;if(document.pointerLockElement===canvas)document.exitPointerLock?.();gymWalkCleanup=null;}
  gymWalkCleanup=cleanup;
  function down(e){const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault();}if(k===' '){e.preventDefault();if(!driving&&player.y<=0.001)player.vy=7.2;}if((k==='e'||k==='enter')&&interiorHouse&&near){e.preventDefault();visit(near);}else if((k==='e'||k==='enter')&&driving){e.preventDefault();player.x=driving.x+Math.cos(driving.yaw)*2.6;player.z=driving.z+Math.sin(driving.yaw)*2.6;player.yaw=driving.yaw;driving.speed=0;driving=null;}else if((k==='e'||k==='enter')&&near){e.preventDefault();visit(near);}}
  function up(e){keys.delete(e.key.toLowerCase());}
- window.addEventListener('keydown',down);window.addEventListener('keyup',up);
+ document.addEventListener('keydown',down,true);document.addEventListener('keyup',up,true);window.addEventListener('blur',()=>keys.clear());
  function lookDown(e){if(e.button!==0)return;if(e.pointerType==='touch'){drag={x:e.clientX,y:e.clientY};return;}if(canvas.requestPointerLock){try{const lock=canvas.requestPointerLock();lock?.catch?.(()=>{drag={x:e.clientX,y:e.clientY};});}catch{drag={x:e.clientX,y:e.clientY};}}else drag={x:e.clientX,y:e.clientY};}
  function look(e){if(document.pointerLockElement===canvas){player.yaw+=e.movementX*.0025;camera.yaw=player.yaw;return;}if(!drag)return;player.yaw+=(e.clientX-drag.x)*.0025;camera.yaw=player.yaw;drag={x:e.clientX,y:e.clientY};}
  function lookEnd(){drag=null;}
