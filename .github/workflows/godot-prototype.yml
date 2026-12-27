@@ -14,6 +14,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: godot-web-publish
+  cancel-in-progress: false
+
 jobs:
   validate-and-export:
     runs-on: ubuntu-latest
@@ -48,11 +52,17 @@ jobs:
         if: github.event_name == 'push'
         working-directory: deploy
         run: |
-          rm -rf public/godot
-          mkdir -p public/godot
-          cp -R ../godot/build/web/. public/godot/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/godot
-          git commit -m "Publish Godot 3D game to live site" || exit 0
-          git push origin main
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            rm -rf public/godot
+            mkdir -p public/godot
+            cp -R ../godot/build/web/. public/godot/
+            git add public/godot
+            git commit -m "Publish Godot 3D game to live site" || exit 0
+            if git push origin main; then exit 0; fi
+            echo "Publish raced another main-branch update; retrying."
+          done
+          exit 1
