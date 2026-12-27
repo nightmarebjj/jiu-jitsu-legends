@@ -815,9 +815,6 @@ func _interact_with_dojo_station() -> bool:
 				course_label.text = "ACADEMY RECORD  |  RATING %d  |  SPAR %d  |  STRENGTH %d  |  LESSONS %d" % [prototype_rating, dojo_spar_exchanges, dojo_strength_reps, dojo_coach_lessons]
 			"FIGHTER STUDIO":
 				dojo_gi_style = (dojo_gi_style + 1) % 4
-				var gi := player.get_node_or_null("GiJacket") as MeshInstance3D
-				var gi_material := gi.material_override as StandardMaterial3D if gi else null
-				var gi_colors := [Color(0.92, 0.92, 0.88), Color(0.16, 0.28, 0.68), Color(0.12, 0.12, 0.14), Color(0.68, 0.18, 0.2)]
 				_apply_saved_gi_style()
 				course_label.text = "FIGHTER STUDIO  |  GI STYLE %d/4 SELECTED" % (dojo_gi_style + 1)
 		_save_progress()
