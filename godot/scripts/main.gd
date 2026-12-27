@@ -289,6 +289,8 @@ func _build_village() -> void:
 	_add_tree(Vector3(48, 0, 17))
 	_build_street_furniture()
 	_build_neighborhood_details()
+	_build_landscape_details()
+	_build_parked_vehicles()
 	_create_villager("GiStudentBlue", Vector3(26, 0, 9), Color(0.86, 0.9, 0.98), 2.8, 0.0)
 	_create_villager("GiStudentWhite", Vector3(34, 0, -5), Color(0.92, 0.92, 0.86), 3.2, 1.7)
 	_create_villager("Coach", Vector3(29, 0, -13), Color(0.25, 0.34, 0.56), 1.8, 3.1)
@@ -885,3 +887,146 @@ func _add_log(position: Vector3) -> void:
 	shape.size = Vector3(5.2, 0.84, 0.84)
 	collision.shape = shape
 	root.add_child(collision)
+
+
+func _build_landscape_details() -> void:
+	# A layered park edge and distant terrain make the village feel like a place,
+	# not a collection of isolated test props.
+	_add_box("ParkLawn", Vector3(7, -0.04, 5), Vector3(22, 0.12, 34), Color(0.29, 0.49, 0.25), false)
+	_add_box("ParkPath", Vector3(7, 0.045, 5), Vector3(2.8, 0.09, 31), Color(0.66, 0.62, 0.52), false)
+	for z in [-8.0, 0.0, 8.0, 16.0]:
+		_add_box("ParkPathPaver", Vector3(7, 0.105, z), Vector3(2.5, 0.025, 0.12), Color(0.48, 0.47, 0.42), false)
+	# Low planting beds, individual shrubs and boulders add depth at ground level.
+	for bed_x in [1.0, 13.0]:
+		_add_box("ParkPlantingBed", Vector3(bed_x, 0.18, 4), Vector3(2.0, 0.32, 22), Color(0.18, 0.27, 0.14), false)
+		for shrub_index in range(7):
+			var shrub := MeshInstance3D.new()
+			var shrub_mesh := SphereMesh.new()
+			shrub_mesh.radius = 0.62
+			shrub_mesh.height = 0.9
+			shrub.mesh = shrub_mesh
+			shrub.position = Vector3(bed_x, 0.72, -5.0 + float(shrub_index) * 3.0)
+			var shrub_mat := StandardMaterial3D.new()
+			shrub_mat.albedo_color = [Color(0.16, 0.31, 0.16), Color(0.22, 0.38, 0.19), Color(0.28, 0.39, 0.2)][shrub_index % 3]
+			shrub_mat.roughness = 1.0
+			shrub.material_override = shrub_mat
+			add_child(shrub)
+	for rock_pos in [Vector3(3, 0.2, -13), Vector3(11, 0.18, -17), Vector3(14, 0.15, 21), Vector3(2, 0.18, 23)]:
+		var rock := MeshInstance3D.new()
+		var rock_mesh := SphereMesh.new()
+		rock_mesh.radius = 0.7
+		rock_mesh.height = 0.8
+		rock.mesh = rock_mesh
+		rock.position = rock_pos
+		rock.scale = Vector3(1.25, 0.62, 0.9)
+		var rock_mat := StandardMaterial3D.new()
+		rock_mat.albedo_color = Color(0.38, 0.4, 0.37)
+		rock_mat.roughness = 1.0
+		rock.material_override = rock_mat
+		add_child(rock)
+	# Distant low-poly hills form a natural horizon around the playable block.
+	for hill_data in [
+		[Vector3(-18, -1.8, -30), Vector3(28, 8, 18), Color(0.25, 0.39, 0.25)],
+		[Vector3(30, -2.4, -45), Vector3(38, 11, 22), Color(0.31, 0.43, 0.28)],
+		[Vector3(77, -2.0, -22), Vector3(32, 9, 26), Color(0.27, 0.4, 0.26)],
+		[Vector3(76, -2.0, 35), Vector3(36, 10, 28), Color(0.34, 0.44, 0.29)],
+		[Vector3(-18, -2.0, 35), Vector3(34, 10, 28), Color(0.29, 0.42, 0.27)]
+	]:
+		var hill := MeshInstance3D.new()
+		var hill_mesh := SphereMesh.new()
+		hill_mesh.radius = 1.0
+		hill_mesh.height = 2.0
+		hill.mesh = hill_mesh
+		hill.position = hill_data[0]
+		hill.scale = hill_data[1]
+		var hill_mat := StandardMaterial3D.new()
+		hill_mat.albedo_color = hill_data[2]
+		hill_mat.roughness = 1.0
+		hill.material_override = hill_mat
+		add_child(hill)
+
+func _build_parked_vehicles() -> void:
+	# Full 3D parked vehicles with separate body, windows, bumpers, lights and wheels.
+	_build_parked_car("BlueHatchback", Vector3(20.8, 0.08, 11.0), Color(0.12, 0.31, 0.62), 0.0)
+	_build_parked_car("WhiteSUV", Vector3(39.2, 0.08, 11.0), Color(0.78, 0.8, 0.78), PI)
+
+func _build_parked_car(car_name: String, position: Vector3, paint: Color, heading: float) -> void:
+	var car := StaticBody3D.new()
+	car.name = car_name
+	car.position = position
+	car.rotation.y = heading
+	add_child(car)
+	var paint_mat := StandardMaterial3D.new()
+	paint_mat.albedo_color = paint
+	paint_mat.metallic = 0.28
+	paint_mat.roughness = 0.32
+	var glass_mat := StandardMaterial3D.new()
+	glass_mat.albedo_color = Color(0.08, 0.16, 0.2)
+	glass_mat.metallic = 0.18
+	glass_mat.roughness = 0.16
+	var trim_mat := StandardMaterial3D.new()
+	trim_mat.albedo_color = Color(0.12, 0.13, 0.14)
+	var body := MeshInstance3D.new()
+	var body_mesh := BoxMesh.new()
+	body_mesh.size = Vector3(2.0, 0.72, 4.0)
+	body.mesh = body_mesh
+	body.position.y = 0.78
+	body.material_override = paint_mat
+	car.add_child(body)
+	var cabin := MeshInstance3D.new()
+	var cabin_mesh := BoxMesh.new()
+	cabin_mesh.size = Vector3(1.68, 0.82, 2.05)
+	cabin.mesh = cabin_mesh
+	cabin.position = Vector3(0, 1.48, -0.22)
+	cabin.material_override = glass_mat
+	car.add_child(cabin)
+	for z in [-1.94, 1.94]:
+		var bumper := MeshInstance3D.new()
+		var bumper_mesh := BoxMesh.new()
+		bumper_mesh.size = Vector3(1.92, 0.18, 0.16)
+		bumper.mesh = bumper_mesh
+		bumper.position = Vector3(0, 0.58, z)
+		bumper.material_override = trim_mat
+		car.add_child(bumper)
+	for x in [-1.015, 1.015]:
+		for z in [-1.32, 1.32]:
+			var wheel := MeshInstance3D.new()
+			var wheel_mesh := CylinderMesh.new()
+			wheel_mesh.top_radius = 0.39
+			wheel_mesh.bottom_radius = 0.39
+			wheel_mesh.height = 0.22
+			wheel_mesh.radial_segments = 20
+			wheel.mesh = wheel_mesh
+			wheel.rotation.z = PI / 2.0
+			wheel.position = Vector3(x, 0.42, z)
+			wheel.material_override = trim_mat
+			car.add_child(wheel)
+			var hub := MeshInstance3D.new()
+			var hub_mesh := CylinderMesh.new()
+			hub_mesh.top_radius = 0.19
+			hub_mesh.bottom_radius = 0.19
+			hub_mesh.height = 0.235
+			hub_mesh.radial_segments = 16
+			hub.mesh = hub_mesh
+			hub.rotation.z = PI / 2.0
+			hub.position = Vector3(x * 1.015, 0.42, z)
+			var hub_mat := StandardMaterial3D.new()
+			hub_mat.albedo_color = Color(0.62, 0.65, 0.67)
+			hub.material_override = hub_mat
+			car.add_child(hub)
+	for x in [-0.68, 0.68]:
+		var headlight := MeshInstance3D.new()
+		var light_mesh := BoxMesh.new()
+		light_mesh.size = Vector3(0.42, 0.2, 0.06)
+		headlight.mesh = light_mesh
+		headlight.position = Vector3(x, 0.88, -2.02)
+		var light_mat := StandardMaterial3D.new()
+		light_mat.albedo_color = Color(0.95, 0.9, 0.68)
+		headlight.material_override = light_mat
+		car.add_child(headlight)
+	var collision := CollisionShape3D.new()
+	var collision_shape := BoxShape3D.new()
+	collision_shape.size = Vector3(2.2, 1.8, 4.3)
+	collision.shape = collision_shape
+	collision.position.y = 0.9
+	car.add_child(collision)
