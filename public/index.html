@@ -1206,11 +1206,21 @@ function gymWalk(startAt=null){
  function drawHouse(h){
   const x=h.x,z=h.z;
   groundShadow(x,z,8.4,5.8,.25);
-  // Foundation and solid exterior walls with warm, varied face shading.
+  // Foundation plus four separate exterior walls. The front wall is split
+  // around the doorway so the entrance reads as an opening, not a painted panel.
   box(x,-.02,z,11.15,.38,8.2,['#b6a58c','#8e806d','#c8b79e','#d8c9b0']);
-  box(x,.12,z,10.9,4.25,7.9,[h.color,'#806b57',h.color,h.color]);
-  // Subtle horizontal timber/siding courses on the front facade.
-  for(let yy=.55;yy<4;yy+=.42)box(x,yy,z-4.02,10.65,.025,.035,['#b5a38b','#8e7c66','#c9b89d','#c9b89d']);
+  const wall=[h.color,'#806b57',h.color,h.color];
+  box(x,.12,z+3.82,10.9,4.25,.26,wall);
+  box(x-5.32,.12,z,.26,4.25,7.9,wall);
+  box(x+5.32,.12,z,.26,4.25,7.9,wall);
+  box(x-3.12,.12,z-3.82,4.66,4.25,.26,wall);
+  box(x+3.12,.12,z-3.82,4.66,4.25,.26,wall);
+  box(x,2.45,z-3.82,1.58,1.92,.26,wall);
+  // Siding courses stop at the door opening instead of crossing the entrance.
+  for(let yy=.55;yy<4;yy+=.42){
+   box(x-3.12,yy,z-4.02,4.58,.025,.035,['#b5a38b','#8e7c66','#c9b89d','#c9b89d']);
+   box(x+3.12,yy,z-4.02,4.58,.025,.035,['#b5a38b','#8e7c66','#c9b89d','#c9b89d']);
+  }
   // Gable ends and a properly pitched roof with overhanging eaves.
   poly([[x-5.55,4.15,z-4.08],[x+5.55,4.15,z-4.08],[x,5.95,z-4.08]],h.color);
   poly([[x-5.55,4.15,z+4.08],[x+5.55,4.15,z+4.08],[x,5.95,z+4.08]],h.color);
