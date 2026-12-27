@@ -39,6 +39,15 @@ test('gym movement maps arrow up and down in the corrected direction',()=>{
   assert.match(html,/keys\.has\('w'\)\?1:0[\s\S]*keys\.has\('s'\)\?1:0[\s\S]*keys\.has\('arrowup'\)\?1:0[\s\S]*keys\.has\('arrowdown'\)\?1:0/);
 });
 
+test('outdoor free roam has a persistent black-fog map limited to twice eyesight',()=>{
+  assert.match(html,/id="gymWorldMap" class="gym3d-map"/);
+  assert.match(html,/const radius=24,cell=4/);
+  assert.match(html,/mapCtx\.fillStyle='#05080d'/);
+  assert.match(html,/exploredMapStorageKey/);
+  assert.match(html,/Math\.hypot\(wx-player\.x,wz-player\.z\)<=radius/);
+  assert.match(html,/EXPLORED · 48m/);
+});
+
 test('the three unwanted standalone training buttons are removed while Explore the Gym remains',()=>{
   assert.match(html,/id="exploreGym"/);
   assert.doesNotMatch(html,/id="help"/);
