@@ -694,24 +694,22 @@ func _interact_with_building() -> void:
 					roof.collision_mask = 0
 			player.global_position = option.inside + Vector3(0, 1.2, 2.8)
 			inside_building = true
-			course_label.text = option.name + "  |  E EXIT  |  V COURSE"
+			course_label.text = option.name + "  |  E EXIT"
 			return
 	for villager in villagers:
 		var npc: Node3D = villager.node
 		if Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(npc.global_position.x, npc.global_position.z)) < 2.8:
-			if npc.name == "Coach":
-				course_label.text = "COACH: Your first dojo challenge is unlocked! Enter the dojo and talk to your opponent." if course_complete else "COACH: Finish Creek Crossing, then come back for your first dojo challenge!"
-			elif npc.name == "GiStudentBlue":
-				course_label.text = "STUDENT: We train jiu-jitsu every day in this village. Want to practice?"
+			if npc.name == "CoachRivera":
+				course_label.text = "COACH RIVERA: Welcome to the neighborhood dojo. Everyone in town trains here!"
 			else:
-				course_label.text = "STUDENT: The dojo is where everyone in town comes to train!"
+				course_label.text = "STUDENT: Welcome to JiuJitsu Village! We love training and exploring together."
 			return
 	course_label.text = "Walk up to a house or the dojo door and press E."
 
 func _update_village_hud() -> void:
 	if inside_building:
 		return
-	var doors := [Vector3(-18, 0, 37), Vector3(18, 0, 37), Vector3(-39, 0, 70), Vector3(39, 0, 70), Vector3(-30, 0, 92), Vector3(31, 0, 92), Vector3(-80, 0, 28), Vector3(80, 0, 28), Vector3(-80, 0, 60), Vector3(80, 0, 60), Vector3(-80, 0, 92), Vector3(80, 0, 92), Vector3(0, 0, 59)]
+	var doors := [Vector3(-18, 0, 37), Vector3(18, 0, 37), Vector3(-39, 0, 70), Vector3(39, 0, 70), Vector3(-30, 0, 92), Vector3(31, 0, 92), Vector3(-80, 0, 28), Vector3(80, 0, 28), Vector3(-80, 0, 60), Vector3(80, 0, 60), Vector3(-80, 0, 92), Vector3(80, 0, 92), Vector3(0, 0, 73)]
 	var nearest := 999.0
 	for door in doors:
 		nearest = min(nearest, Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(door.x, door.z)))
