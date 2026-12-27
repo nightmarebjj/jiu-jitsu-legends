@@ -140,7 +140,7 @@ func _physics_process(delta: float) -> void:
 func _setup_explore_multiplayer() -> void:
 	if not OS.has_feature("web"):
 		return
-	var token_value: Variant = JavaScriptBridge.eval("(()=>{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('jjlOnlineToken:'))return localStorage.getItem(k)||'';}return localStorage.getItem('jjlOnlineToken')||'';})()")
+	var token_value: Variant = JavaScriptBridge.eval("(()=>{const id=new URLSearchParams(window.location.search).get('worldId');if(id){const exact=localStorage.getItem('jjlOnlineToken:'+id);if(exact)return exact;}for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('jjlOnlineToken:'))return localStorage.getItem(k)||'';}return localStorage.getItem('jjlOnlineToken')||'';})()")
 	var origin_value: Variant = JavaScriptBridge.eval("window.location.origin")
 	explore_online_token = str(token_value).strip_edges()
 	explore_api_url = str(origin_value).strip_edges() + "/api/online"
