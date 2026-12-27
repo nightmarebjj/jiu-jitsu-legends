@@ -1012,27 +1012,12 @@ function worldExpedition(){
   try{await networkRequest('world-gym-start',{gymId:id},true);world.gymAttempts=[...(world.gymAttempts||[]),id];worldGymChallenge={gymId:id,difficulty:gym.difficulty,name:gym.name,rating:gym.rating,startedAt:Date.now()};mode='spar';startLocal();}
   catch(error){$('#worldMessage').textContent=error.message;}
  }
- function runCourse(id){
-  const course=courses.find(c=>c.id===id);if(!course)return;
-  runPhysicalCourse(course);return;
-  let hits=0,tries=0,started=performance.now(),raf=0,active=true;
-  d.innerHTML=`<section class="panel" style="max-width:850px;margin:auto;padding:24px;text-align:center"><small>OBSTACLE COURSE · ${course.difficulty}</small><h1>${course.name}</h1><p>${course.desc}</p><p>Hit JUMP when the moving marker enters the green zone. Get 3 clean jumps within 5 tries.</p><div style="height:28px;background:#26354e;border-radius:20px;position:relative;overflow:hidden;margin:30px 0"><div style="position:absolute;left:43%;width:14%;height:100%;background:#28a66b"></div><div id="worldMarker" style="position:absolute;left:0;top:0;width:9px;height:100%;background:#fff;box-shadow:0 0 12px #fff"></div></div><h2 id="worldHits">CLEAN JUMPS: 0 / 3</h2><p id="worldTries">TRIES: 0 / 5</p><button id="worldJump" class="gold" style="font-size:22px;padding:16px 38px">JUMP!</button> <button id="worldCancel">LEAVE COURSE</button><p id="worldCourseMessage" role="status"></p></section>`;
-  const marker=$('#worldMarker'),hitLabel=$('#worldHits'),tryLabel=$('#worldTries'),message=$('#worldCourseMessage');
-  function animate(now){if(!active)return;const x=50+46*Math.sin((now-started)*.003);marker.style.left=x+'%';raf=requestAnimationFrame(animate);}
-  raf=requestAnimationFrame(animate);
-  $('#worldCancel').onclick=()=>{active=false;cancelAnimationFrame(raf);refresh();};
-  $('#worldJump').onclick=async()=>{
-   if(!active)return;const x=parseFloat(marker.style.left)||0;tries++;if(x>=43&&x<=57)hits++;
-   hitLabel.textContent='CLEAN JUMPS: '+hits+' / 3';tryLabel.textContent='TRIES: '+tries+' / 5';
-   if(hits>=3){active=false;cancelAnimationFrame(raf);message.textContent='COURSE CLEARED! Saving your progress...';try{const result=await networkRequest('world-obstacle',{id},true);world=result?.me?.world||world;refresh();}catch(e){message.textContent=e.message;}}
-   else if(tries>=5){active=false;cancelAnimationFrame(raf);message.textContent='Course failed. Try again when you are ready.';const retry=document.createElement('button');retry.textContent='TRY AGAIN';retry.onclick=()=>runCourse(id);message.after(retry);}
-  };
- }
+ function runCourse(id){const course=courses.find(c=>c.id===id);if(course)runPhysicalCourse(course);}
  async function runPhysicalCourse(course){
   d.innerHTML=`<section class="panel" style="max-width:1100px;margin:auto;padding:16px;background:linear-gradient(150deg,#102a3e,#172a43);color:#f4f7fb">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><small>PHYSICAL 3D OBSTACLE COURSE · EASY</small><h1 style="margin:5px 0">CREEK CROSSING</h1><p style="margin:0;color:#c9d8e8">Jump the fallen log, leap from stone to stone, and reach the far bank.</p></div><button id="creekLeave">LEAVE COURSE</button></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><small>PHYSICAL 3D OBSTACLE COURSE · ${course.difficulty}</small><h1 style="margin:5px 0">${course.name}</h1><p style="margin:0;color:#c9d8e8">${course.desc}</p></div><button id="creekLeave">LEAVE COURSE</button></div>
    <div style="position:relative;margin-top:14px;border:1px solid #536d83;border-radius:14px;overflow:hidden;background:#8db8c5">
-    <canvas id="creek3dCanvas" tabindex="0" aria-label="Three-dimensional Creek Crossing obstacle course" style="display:block;width:100%;height:clamp(340px,58vh,590px);touch-action:none;outline:none"></canvas>
+    <canvas id="creek3dCanvas" tabindex="0" aria-label="Three-dimensional ${course.name} obstacle course" style="display:block;width:100%;height:clamp(340px,58vh,590px);touch-action:none;outline:none"></canvas>
     <div style="position:absolute;left:12px;top:12px;padding:8px 11px;border-radius:9px;background:#071a2dcc;color:#fff;font-weight:700" id="creekStatus">REACH THE CHECKPOINT</div>
     <div style="position:absolute;right:12px;top:12px;padding:8px 11px;border-radius:9px;background:#071a2dcc;color:#fff" id="creekProgress">0 / 34 m</div>
    </div>
@@ -1066,11 +1051,11 @@ function worldExpedition(){
    const courseLength=course.id==='creek-crossing'?34:course.id==='forest-course'?44:course.id==='mountain-climb'?38:course.id==='wilderness-gauntlet'?42:46;
    progress.textContent='0 / '+courseLength+' m';
    game=window.jjCreateCreekCourse(canvas,{
-    onStatus:data=>{if(!active)return;progress.textContent=Math.min(courseLength,Math.max(0,Math.floor(data.z)))+' / '+courseLength+' m';if(data.checkpoint)status.textContent='CHECKPOINT REACHED';else if(data.airborne)status.textContent='JUMP!';else status.textContent='CROSS THE CREEK';if(data.fell)message.textContent='You fell! Returning to the last safe bank...';},
+    onStatus:data=>{if(!active)return;progress.textContent=Math.min(courseLength,Math.max(0,Math.floor(data.z)))+' / '+courseLength+' m';if(data.checkpoint)status.textContent='CHECKPOINT REACHED';else if(data.airborne)status.textContent='JUMP!';else status.textContent='COMPLETE THE COURSE';if(data.fell)message.textContent='You fell! Returning to the last checkpoint...';},
     onComplete:async()=>{if(!active||completed)return;completed=true;status.textContent='COURSE COMPLETE';message.textContent='You made it across! Saving your progress...';for(const k of Object.keys(input))input[k]=false;updateInput();try{const result=await networkRequest('world-obstacle',{id:course.id},true);world=result?.me?.world||world;cleanup();refresh();}catch(error){message.textContent='Course complete, but saving failed: '+error.message;const retry=document.createElement('button');retry.textContent='RETRY SAVE';retry.onclick=async()=>{try{const result=await networkRequest('world-obstacle',{id:course.id},true);world=result?.me?.world||world;cleanup();refresh();}catch(e){message.textContent=e.message;}};message.after(retry);}}
-   });
+   },course.id);
    canvas.focus();
-  }catch(error){cleanup();message.textContent=error.message;const retry=document.createElement('button');retry.textContent='TRY AGAIN';retry.onclick=()=>runPhysicalCreek(course);message.after(retry);}
+  }catch(error){cleanup();message.textContent=error.message;const retry=document.createElement('button');retry.textContent='TRY AGAIN';retry.onclick=()=>runPhysicalCourse(course);message.after(retry);}
  }
 
  function spaceDestination(){
