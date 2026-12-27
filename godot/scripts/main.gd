@@ -165,12 +165,17 @@ func _send_explore_position() -> void:
 		return
 	if explore_online_token.is_empty() or not player:
 		return
+	var gi_color := "#e8e8e8"
+	var gi_mesh := player.get_node_or_null("GiJacket") as MeshInstance3D
+	if gi_mesh and gi_mesh.material_override is StandardMaterial3D:
+		gi_color = (gi_mesh.material_override as StandardMaterial3D).albedo_color.to_html(false)
 	var payload := {
 		"action": "explore-position",
 		"x": player.global_position.x,
 		"y": player.global_position.y,
 		"z": player.global_position.z,
-		"yaw": player.rotation.y
+		"yaw": player.rotation.y,
+		"color": gi_color
 	}
 	var headers := PackedStringArray([
 		"Content-Type: application/json",
@@ -218,6 +223,9 @@ func _on_explore_network_completed(result: int, response_code: int, _headers: Pa
 			explore_remote_players[remote_id] = remote
 		remote.set_meta("target_position", Vector3(float(entry.get("x", 0.0)), float(entry.get("y", 0.0)), float(entry.get("z", 0.0))))
 		remote.set_meta("target_yaw", float(entry.get("yaw", 0.0)))
+		var remote_body := remote.get_node_or_null("BlueGiBody") as MeshInstance3D
+		if remote_body and remote_body.material_override is StandardMaterial3D:
+			(remote_body.material_override as StandardMaterial3D).albedo_color = Color.from_string(str(entry.get("color", "#3155aa")), Color(0.18, 0.28, 0.58))
 		var label := remote.get_node_or_null("PlayerName") as Label3D
 		if label:
 			label.text = str(entry.get("name", "Fighter"))
