@@ -1014,6 +1014,7 @@ function worldExpedition(){
  }
  function runCourse(id){const course=courses.find(c=>c.id===id);if(course)runPhysicalCourse(course);}
  async function runPhysicalCourse(course){
+  try{await window.jjThreeReady;}catch(error){console.warn('Three.js module initialization:',error);}
   d.innerHTML=`<section class="panel" style="max-width:1100px;margin:auto;padding:16px;background:linear-gradient(150deg,#102a3e,#172a43);color:#f4f7fb">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><small>PHYSICAL 3D OBSTACLE COURSE · ${course.difficulty}</small><h1 style="margin:5px 0">${course.name}</h1><p style="margin:0;color:#c9d8e8">${course.desc}</p></div><button id="creekLeave">LEAVE COURSE</button></div>
    <div style="position:relative;margin-top:14px;border:1px solid #536d83;border-radius:14px;overflow:hidden;background:#8db8c5">
@@ -4423,7 +4424,10 @@ window.jjThreeReady=(async()=>{
    }
    g.userData.limbs=limbs;addContactShadow(g,1.65,1.9,.018);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);return g;}
   const movingCars=[
-window.jjCreateCreekCourse=function(canvas,callbacks={},courseId='creek-crossing'){
+
+  return update;
+ }
+ window.jjCreateCreekCourse=function(canvas,callbacks={},courseId='creek-crossing'){
  const configs={
   'creek-crossing':{goal:34,gap:[[9.2,29.3]],platforms:[[-.35,12,.78],[.45,16,.78],[-.55,20,.78],[.55,24,.78],[0,28,.78]],logs:[5.15],theme:'creek'},
   'forest-course':{goal:44,gap:[[9.2,17.8],[21,29.6],[33,41.6]],platforms:[[-.5,11.2,.28],[.6,15.4,.28],[-.6,23,.3],[.5,27.2,.3],[-.4,35,.34],[.5,39.2,.34]],logs:[5.15,19.6,31.6],theme:'forest'},
@@ -4516,8 +4520,6 @@ window.jjCreateCreekCourse=function(canvas,callbacks={},courseId='creek-crossing
   if(playerState.z>=cfg.goal&&!done){done=true;callbacks.onComplete?.();}
   renderer.render(scene,camera);raf=requestAnimationFrame(frame);
  };
-  return update;
- }
  return init;
 })();
 </script></body></html>
