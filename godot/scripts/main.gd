@@ -800,7 +800,7 @@ func _create_hud() -> void:
 	course_label.position = Vector2(22, 18)
 	course_label.add_theme_font_size_override("font_size", 22)
 	course_label.add_theme_color_override("font_color", Color.WHITE)
-	course_label.text = "JIU-JITSU VILLAGE  |  SPAWNED IN THE GYM  |  E EXIT TO EXPLORE"
+	course_label.text = "JIU-JITSU VILLAGE  |  INSIDE NEIGHBORHOOD DOJO  |  E TO EXIT"
 	layer.add_child(course_label)
 	explorer_map = ExplorerMap.new()
 	explorer_map.name = "ExplorationMap"
