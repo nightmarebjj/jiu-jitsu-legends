@@ -733,6 +733,10 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
         if(![data.x,data.y,data.z,data.yaw].every(Number.isFinite))throw problem('Invalid Explore the Gym position.');
         const roomCode=String(data.roomCode||'').trim().toUpperCase();
         if(roomCode&&!/^\d{5,6}$/.test(roomCode))throw problem('Invalid Explore room code.');
+        if(roomCode){
+          const activeRoom=roomFor(account);
+          if(!activeRoom||activeRoom.code!==roomCode)throw problem('Join that online room before entering its 3D world.');
+        }
         account.explorePosition={x:clamp(data.x,-250,250),y:clamp(data.y,-5,40),z:clamp(data.z,-250,250),
           yaw:((data.yaw%6.28318530718)+6.28318530718)%6.28318530718,
           roomCode,
