@@ -14,6 +14,8 @@ This is a separate Godot 4 project being built alongside the current browser gam
 - WASD movement and jumping.
 - Mouse rotates the camera horizontally; vertical camera look is intentionally disabled.
 - Creek Crossing scene with physical stepping stones, water, a jump log, checkpoint, and finish marker.
+- A separate explorable JiuJitsu Village zone (press **V**) with two enterable houses and a dojo interior (press **E** at a doorway).
+- Walking gi-wearing residents with proximity conversations; the coach points players toward the first course.
 - Simple lighting with shadows disabled.
 
 ## Next migration stages
