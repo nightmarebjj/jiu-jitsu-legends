@@ -392,7 +392,7 @@ func _create_hud() -> void:
 	course_label.add_theme_color_override("font_color", Color.WHITE)
 	course_label.text = "CREEK CROSSING  |  WASD / ARROWS MOVE  |  SPACE JUMP"
 	layer.add_child(course_label)
-	if DisplayServer.is_touchscreen_available():
+	if DisplayServer.is_touchscreen_available() or OS.has_feature("web"):
 		_create_touch_controls(layer)
 
 func _create_touch_controls(layer: CanvasLayer) -> void:
