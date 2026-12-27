@@ -1522,7 +1522,7 @@ function gymWalk(startAt=null){
    $('#slideProgress').textContent=slid?'Slide complete!':'Take your turn down the slide.';
    $('#swingPlay').disabled=swings>=5;$('#climbPlay').disabled=climbs>=3;$('#slidePlay').disabled=slid;
    if(swings>=5&&climbs>=3&&slid&&!rewarded){rewarded=true;profile.coins=(profile.coins||0)+25;profile.playgroundCompletions=(profile.playgroundCompletions||0)+1;save();$('#playgroundStatus').textContent='PLAYGROUND COMPLETE! +25 COINS. Great job!';}
-   else $('#playgroundStatus').textContent='Activities complete: '+Number(swings>=5+0)+' / 3';
+   else $('#playgroundStatus').textContent='Activities complete: '+(Number(swings>=5)+Number(slid)+Number(climbs>=3))+' / 3';
   };
   $('#swingPlay').onclick=()=>{swings=Math.min(5,swings+1);update();};
   $('#slidePlay').onclick=()=>{slid=true;update();};
