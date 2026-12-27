@@ -52,7 +52,7 @@ func _physics_process(delta: float) -> void:
 	_update_hud()
 
 	if player.global_position.y < -3.0:
-		player.global_position = Vector3(0, 1.2, 3.0) if not checkpoint_reached else Vector3(0, 1.2, -8.0)
+		player.global_position = Vector3(0, 1.2, 3.0) if not checkpoint_reached else Vector3(0, 1.2, 2.0)
 		player.velocity = Vector3.ZERO
 		course_label.text = "You fell! Back to the last checkpoint."
 
@@ -114,7 +114,7 @@ func _build_course() -> void:
 	for index in stones.size():
 		_add_stone("CreekStone%d" % index, stones[index])
 
-	_add_box("CheckpointMarker", Vector3(0, 1.3, -8.0), Vector3(4.0, 2.6, 0.18), Color(0.95, 0.78, 0.22), false)
+	_add_box("CheckpointMarker", Vector3(0, 1.3, 2.0), Vector3(4.0, 2.6, 0.18), Color(0.95, 0.78, 0.22), false)
 	_add_log(Vector3(0.0, 0.58, 0.0))
 	_add_box("FinishMarker", Vector3(0, 1.4, -34.0), Vector3(6.0, 2.8, 0.22), Color(0.95, 0.72, 0.18), false)
 
@@ -173,7 +173,7 @@ func _create_hud() -> void:
 	layer.add_child(course_label)
 
 func _update_hud() -> void:
-	if not checkpoint_reached and player.global_position.z <= -7.5:
+	if not checkpoint_reached and player.global_position.z <= 2.5:
 		checkpoint_reached = true
 		course_label.text = "CHECKPOINT REACHED  |  KEEP GOING"
 	elif player.global_position.z <= -34.0 and not course_complete:
