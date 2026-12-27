@@ -24,12 +24,14 @@ test('Neighborhood Dojo stays locked until Creek Crossing is completed',()=>{
   );
 });
 
-test('Creek Crossing is a playable Three.js obstacle course, not a timing bar',()=>{
+test('all five expedition routes use physical Three.js obstacle courses',()=>{
   const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
-  assert.match(html,/if\(id==='creek-crossing'\)\{runPhysicalCreek\(course\);return;\}/);
-  assert.match(html,/window\.jjCreateCreekCourse=function\(canvas,callbacks=\{\}\)/);
+  assert.match(html,/function runCourse\(id\)\{const course=courses\.find\(c=>c\.id===id\);if\(course\)runPhysicalCourse\(course\);\}/);
+  assert.match(html,/window\.jjCreateCreekCourse=function\(canvas,callbacks=\{\},courseId='creek-crossing'\)/);
   assert.match(html,/new THREE\.WebGLRenderer\(\{canvas,antialias:true,alpha:false\}\)/);
-  assert.match(html,/const stonePositions=\[\[-\\.35,12\]/);
+  for(const id of ['creek-crossing','forest-course','mountain-climb','wilderness-gauntlet','launch-site-course']){
+    assert.ok(html.includes("'"+id+"':{"),id+' is missing a physical course layout');
+  }
   assert.match(html,/function surfaceAt\(x,z\)/);
   assert.match(html,/callbacks\.onComplete\?\.\(\)/);
   assert.match(html,/data-creek-move="forward"/);
