@@ -21,6 +21,8 @@ var dojo_challenge_complete := false
 var dojo_spar_exchanges := 0
 var prototype_rating := 0
 var checkpoint_saved := false
+var explored_cells: Dictionary = {}
+var explorer_map: Control
 
 func _ready() -> void:
 	_setup_input()
@@ -79,6 +81,7 @@ func _physics_process(delta: float) -> void:
 
 	player.move_and_slide()
 	camera_pivot.global_position = camera_pivot.global_position.lerp(player.global_position + Vector3(0, 1.5, 0), 1.0 - exp(-8.0 * delta))
+	_update_exploration_map()
 	if not in_village:
 		_update_hud()
 	else:
@@ -106,6 +109,10 @@ func _load_progress() -> void:
 	dojo_spar_exchanges = int(save.get_value("gyms", "spar_exchanges", 0))
 	checkpoint_saved = bool(save.get_value("progress", "checkpoint_reached", false))
 	checkpoint_reached = checkpoint_saved
+	for cell_key in save.get_value("map", "explored_cells", PackedStringArray()):
+		explored_cells[String(cell_key)] = true
+	if explorer_map:
+		explorer_map.queue_redraw()
 
 func _save_progress() -> void:
 	var save := ConfigFile.new()
@@ -115,9 +122,59 @@ func _save_progress() -> void:
 	save.set_value("gyms", "neighborhood_complete", dojo_challenge_complete)
 	save.set_value("gyms", "spar_exchanges", dojo_spar_exchanges)
 	save.set_value("progress", "checkpoint_reached", checkpoint_saved)
+	save.set_value("map", "explored_cells", PackedStringArray(explored_cells.keys()))
 	var error := save.save("user://jj_legends_progress.cfg")
 	if error != OK:
 		push_warning("Could not save JJ Legends progress: %s" % error_string(error))
+
+func _update_exploration_map() -> void:
+	if player == null:
+		return
+	# Reveal a 48 m diameter around the player; everything else stays black.
+	var center_x := int(floor(player.global_position.x / 4.0))
+	var center_z := int(floor(player.global_position.z / 4.0))
+	for x in range(center_x - 6, center_x + 7):
+		for z in range(center_z - 6, center_z + 7):
+			var world_center := Vector2((x + 0.5) * 4.0, (z + 0.5) * 4.0)
+			if world_center.distance_to(Vector2(player.global_position.x, player.global_position.z)) <= 24.0:
+				explored_cells["%d:%d" % [x, z]] = true
+	if explorer_map:
+		explorer_map.queue_redraw()
+
+class ExplorerMap extends Control:
+	var player_ref: Node3D
+	var explored: Dictionary
+	const RANGE_METERS := 24.0
+	const CELL_METERS := 4.0
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.015, 0.02, 0.025, 0.94), true)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.72, 0.78, 0.82, 0.9), false, 2.0)
+		if player_ref == null:
+			return
+		var center := size * 0.5
+		var scale_factor := size.x / (RANGE_METERS * 2.0)
+		var player_x := player_ref.global_position.x
+		var player_z := player_ref.global_position.z
+		for key in explored.keys():
+			var parts := String(key).split(":")
+			if parts.size() != 2:
+				continue
+			var cell_x := int(parts[0])
+			var cell_z := int(parts[1])
+			var wx := (cell_x + 0.5) * CELL_METERS
+			var wz := (cell_z + 0.5) * CELL_METERS
+			var offset := Vector2(wx - player_x, wz - player_z)
+			if offset.length() > RANGE_METERS:
+				continue
+			var rect_pos := center + Vector2(offset.x, offset.y) * scale_factor - Vector2.ONE * (CELL_METERS * scale_factor * 0.5)
+			var tile_color := Color(0.25, 0.42, 0.24, 0.95)
+			if wx > 22.0 and wx < 38.0 and wz > -30.0 and wz < 38.0:
+				tile_color = Color(0.34, 0.36, 0.37, 0.98)
+			draw_rect(Rect2(rect_pos, Vector2.ONE * CELL_METERS * scale_factor), tile_color, true)
+		draw_circle(center, 5.0, Color(0.25, 0.75, 1.0))
+		draw_line(center + Vector2(-8, 0), center + Vector2(8, 0), Color.WHITE, 2.0)
+		draw_line(center + Vector2(0, -8), center + Vector2(0, 8), Color.WHITE, 2.0)
 
 func _setup_input() -> void:
 	_add_key_action("move_forward", KEY_W)
@@ -561,6 +618,15 @@ func _create_hud() -> void:
 	course_label.add_theme_color_override("font_color", Color.WHITE)
 	course_label.text = "CREEK CROSSING  |  WASD / ARROWS MOVE  |  SPACE JUMP"
 	layer.add_child(course_label)
+	explorer_map = ExplorerMap.new()
+	explorer_map.name = "ExplorationMap"
+	explorer_map.position = Vector2(-210, 18)
+	explorer_map.size = Vector2(190, 190)
+	explorer_map.anchor_left = 1.0
+	explorer_map.anchor_right = 1.0
+	explorer_map.player_ref = player
+	explorer_map.explored = explored_cells
+	layer.add_child(explorer_map)
 	if DisplayServer.is_touchscreen_available() or OS.has_feature("web"):
 		_create_touch_controls(layer)
 
