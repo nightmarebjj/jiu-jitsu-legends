@@ -1,4 +1,4 @@
-name: Godot prototype validation
+name: Godot prototype validation and web publish
 
 on:
   push:
@@ -11,17 +11,54 @@ on:
       - "godot/**"
       - ".github/workflows/godot-prototype.yml"
 
+permissions:
+  contents: write
+
 jobs:
-  validate:
+  validate-and-export:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: godot-3d-prototype
       - name: Install Godot 4
         uses: chickensoft-games/setup-godot@v2
         with:
           version: 4.4.1
           use-dotnet: false
+      - name: Install Godot Web export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          curl -fsSL https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -o /tmp/godot-templates.tpz
+          mkdir -p /tmp/godot-templates
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          cp -R /tmp/godot-templates/templates/* "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
       - name: Import project in headless editor
         run: godot --headless --editor --path godot --quit
       - name: Run main scene headlessly
         run: godot --headless --path godot --quit-after 180
+      - name: Export playable Web build
+        run: |
+          mkdir -p godot/build/web
+          godot --headless --path godot --export-release "Web" godot/build/web/index.html
+          test -s godot/build/web/index.html
+          find godot/build/web -maxdepth 1 -type f -printf '%f %s bytes\\n'
+      - name: Publish Godot build to existing live site
+        if: github.event_name == 'push'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: deploy
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit exported game to main
+        if: github.event_name == 'push'
+        working-directory: deploy
+        run: |
+          rm -rf public/godot
+          mkdir -p public/godot
+          cp -R ../godot/build/web/. public/godot/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/godot
+          git commit -m "Publish Godot 3D game to live site" || exit 0
+          git push origin main
