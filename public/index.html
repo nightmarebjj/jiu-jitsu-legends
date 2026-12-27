@@ -1125,7 +1125,7 @@ function openGodotExplore(){
    <button id="godotBackLobby" type="button">BACK TO LOBBY</button>
   </header>
   <div style="width:100%;height:min(76vh,850px);min-height:520px;background:#080b13;border:1px solid #53648e;border-radius:14px;overflow:hidden">
-   <iframe id="jjGodotWorld" title="JJ Legends 3D village" src="/godot/?build=3b8f5dbf3fc64950a30bef369c1499a8bde7de93&worldId=${encodeURIComponent(activeGameId||'')}" allow="fullscreen; gamepad; autoplay" style="display:block;width:100%;height:100%;border:0;background:#080b13"></iframe>
+   <iframe id="jjGodotWorld" title="JJ Legends 3D village" src="/godot/?build=${GITHUB_SHA}&worldId=${encodeURIComponent(activeGameId||'')}" allow="fullscreen; gamepad; autoplay" style="display:block;width:100%;height:100%;border:0;background:#080b13"></iframe>
   </div>
  </section>`;
  $('#godotBackLobby').onclick=()=>{const frame=$('#jjGodotWorld');if(frame)frame.src='about:blank';show('lobby');};
