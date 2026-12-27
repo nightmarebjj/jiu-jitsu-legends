@@ -18,7 +18,9 @@ var villagers: Array[Dictionary] = []
 var dojo_opponent: Node3D
 var dojo_challenge_started := false
 var dojo_challenge_complete := false
+var dojo_spar_exchanges := 0
 var prototype_rating := 0
+var checkpoint_saved := false
 
 func _ready() -> void:
 	_setup_input()
@@ -83,7 +85,13 @@ func _physics_process(delta: float) -> void:
 		_update_village_hud()
 
 	if player.global_position.y < -3.0:
-		player.global_position = Vector3(0, 1.2, 3.0) if not checkpoint_reached else Vector3(0, 1.2, 2.0)
+		if in_village:
+			player.global_position = Vector3(30, 1.2, 10)
+			inside_building = false
+			nearby_building = ""
+			current_building_root = null
+		else:
+			player.global_position = Vector3(0, 1.2, 2.0) if checkpoint_reached else Vector3(0, 1.2, 3.0)
 		player.velocity = Vector3.ZERO
 		course_label.text = "You fell! Back to the last checkpoint."
 
@@ -95,6 +103,9 @@ func _load_progress() -> void:
 	course_complete = bool(save.get_value("progress", "creek_complete", false))
 	dojo_challenge_started = bool(save.get_value("gyms", "neighborhood_attempted", false))
 	dojo_challenge_complete = bool(save.get_value("gyms", "neighborhood_complete", false))
+	dojo_spar_exchanges = int(save.get_value("gyms", "spar_exchanges", 0))
+	checkpoint_saved = bool(save.get_value("progress", "checkpoint_reached", false))
+	checkpoint_reached = checkpoint_saved
 
 func _save_progress() -> void:
 	var save := ConfigFile.new()
@@ -102,6 +113,8 @@ func _save_progress() -> void:
 	save.set_value("progress", "creek_complete", course_complete)
 	save.set_value("gyms", "neighborhood_attempted", dojo_challenge_started)
 	save.set_value("gyms", "neighborhood_complete", dojo_challenge_complete)
+	save.set_value("gyms", "spar_exchanges", dojo_spar_exchanges)
+	save.set_value("progress", "checkpoint_reached", checkpoint_saved)
 	var error := save.save("user://jj_legends_progress.cfg")
 	if error != OK:
 		push_warning("Could not save JJ Legends progress: %s" % error_string(error))
@@ -374,12 +387,17 @@ func _interact_with_building() -> void:
 			course_label.text = "FIRST DOJO CHALLENGE: Walk up to the blue-belt opponent and press E to finish the spar!"
 			return
 		if dojo_opponent and player.global_position.distance_to(dojo_opponent.global_position) < 2.8:
-			dojo_challenge_complete = true
-			prototype_rating += 20
-			_save_progress()
-			course_label.text = "DOJO CHALLENGE WON! +20 RATING  |  TOTAL RATING: %d" % prototype_rating
+			dojo_spar_exchanges += 1
+			if dojo_spar_exchanges >= 3:
+				dojo_challenge_complete = true
+				prototype_rating += 20
+				_save_progress()
+				course_label.text = "SPAR WON! +20 RATING  |  TOTAL RATING: %d" % prototype_rating
+			else:
+				_save_progress()
+				course_label.text = "SPAR EXCHANGE %d/3! Keep grappling — press E again nearby." % dojo_spar_exchanges
 			return
-		course_label.text = "Get close to your opponent on the mat, then press E to finish the spar."
+		course_label.text = "Get close to your opponent on the mat, then press E to complete a grappling exchange."
 		return
 	if inside_building:
 		var exit_x := 30.0 if nearby_building == "NeighborhoodDojo" else (18.0 if nearby_building == "BlueHouse" else 42.0)
@@ -574,6 +592,8 @@ func _make_touch_button(parent: Control, caption: String, action_name: String, o
 func _update_hud() -> void:
 	if not checkpoint_reached and player.global_position.z <= 2.5:
 		checkpoint_reached = true
+		checkpoint_saved = true
+		_save_progress()
 		course_label.text = "CHECKPOINT REACHED  |  KEEP GOING"
 	elif player.global_position.z <= -34.0 and not course_complete:
 		course_complete = true
