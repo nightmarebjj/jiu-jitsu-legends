@@ -29,7 +29,7 @@ test('Creek Crossing is a playable Three.js obstacle course, not a timing bar',(
   assert.match(html,/if\(id==='creek-crossing'\)\{runPhysicalCreek\(course\);return;\}/);
   assert.match(html,/window\.jjCreateCreekCourse=function\(canvas,callbacks=\{\}\)/);
   assert.match(html,/new THREE\.WebGLRenderer\(\{canvas,antialias:true,alpha:false\}\)/);
-  assert.match(html,/const stonePositions=\[\[-\.35,10\.55\]/);
+  assert.match(html,/const stonePositions=\[\[-\\.35,12\]/);
   assert.match(html,/function surfaceAt\(x,z\)/);
   assert.match(html,/callbacks\.onComplete\?\.\(\)/);
   assert.match(html,/data-creek-move="forward"/);
