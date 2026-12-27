@@ -119,6 +119,15 @@ test('home furniture blocks walking through it and supports usable interactions'
   assert.match(html,/homeActivity=/);
 });
 
+test('playground is an interactive three-activity challenge with a coin reward',()=>{
+  assert.match(html,/function openPlaygroundActivity\(\)/);
+  assert.match(html,/Build momentum: 0\/5/);
+  assert.match(html,/Take your turn down the slide/);
+  assert.match(html,/Reach the top: 0\/3/);
+  assert.match(html,/profile\.coins=\(profile\.coins\|\|0\)\+25/);
+  assert.doesNotMatch(html,/More playground games are coming/);
+});
+
 test('neighborhood residents have walking routes and talk interactions',()=>{
   for(const person of ['MAYA','COACH RIVERA','LEO','SAM','JORDAN','MR. PARK']){
     assert.ok(html.includes("name:'"+person+"'"),person+' is missing');
