@@ -4451,7 +4451,7 @@ window.jjCreateCreekCourse=function(canvas,callbacks={}){
  const bed=new THREE.Mesh(new THREE.PlaneGeometry(15,20.4),riverBed);bed.rotation.x=-Math.PI/2;bed.position.set(0,-.04,19.3);scene.add(bed);
  const stream=new THREE.Mesh(new THREE.PlaneGeometry(15,20.4),water);stream.rotation.x=-Math.PI/2;stream.position.set(0,.045,19.3);scene.add(stream);
  const stones=[];
- const stonePositions=[[-.35,10.55],[.45,14.55],[-.55,18.55],[.55,22.55],[0,26.55]];
+ const stonePositions=[[-.35,12],[.45,16],[-.55,20],[.55,24],[0,28]];
  for(let i=0;i<stonePositions.length;i++){
   const [x,z]=stonePositions[i],rock=new THREE.Mesh(new THREE.CylinderGeometry(1.22,1.34,.72,8),stoneMat);rock.position.set(x,.35,z);rock.rotation.y=i*.31;rock.scale.set(1,.92,1.06);scene.add(rock);
   const cap=new THREE.Mesh(new THREE.CylinderGeometry(1.12,1.18,.08,8),stoneTop);cap.position.set(x,.73,z);cap.rotation.y=i*.31;scene.add(cap);
@@ -4478,7 +4478,7 @@ window.jjCreateCreekCourse=function(canvas,callbacks={}){
  function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
  const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
  function surfaceAt(x,z){if(z>9.2&&z<29.3){const stone=stones.find(s=>Math.abs(x-s.x)<1.02&&Math.abs(z-s.z)<1.08);return stone?stone.top:null;}return 0;}
- function jump(){if(disposed||done)return;const surface=surfaceAt(playerState.x,playerState.z);if(surface!==null&&playerState.y<=surface+.06&&playerState.vy<=0){playerState.vy=8.9;}}
+ function jump(){if(disposed||done)return;const surface=surfaceAt(playerState.x,playerState.z);if(surface!==null&&playerState.y<=surface+.06&&playerState.vy<=0){playerState.vy=8.2;}}
  function setInput(next){input={...input,...next};}
  function fall(dt){fallTimer+=dt;if(fallTimer>.52){playerState.x=0;playerState.z=checkpoint;playerState.y=0;playerState.vy=0;fallTimer=0;callbacks.onStatus?.({z:checkpoint,checkpoint:true,fell:true});}}
  function frame(now){
