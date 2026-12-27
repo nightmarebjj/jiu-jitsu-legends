@@ -160,6 +160,7 @@ func _build_village() -> void:
 	_add_tree(Vector3(48, 0, -8))
 	_add_tree(Vector3(12, 0, 17))
 	_add_tree(Vector3(48, 0, 17))
+	_build_street_furniture()
 	_create_villager("GiStudentBlue", Vector3(26, 0, 9), Color(0.86, 0.9, 0.98), 2.8, 0.0)
 	_create_villager("GiStudentWhite", Vector3(34, 0, -5), Color(0.92, 0.92, 0.86), 3.2, 1.7)
 	_create_villager("Coach", Vector3(29, 0, -13), Color(0.25, 0.34, 0.56), 1.8, 3.1)
@@ -265,26 +266,43 @@ func _create_villager(npc_name: String, position: Vector3, gi_color: Color, patr
 	npc.name = npc_name
 	npc.position = position
 	add_child(npc)
-	var body := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.36
-	mesh.height = 1.7
-	body.mesh = mesh
-	body.position.y = 0.85
-	var material := StandardMaterial3D.new()
-	material.albedo_color = gi_color
-	body.material_override = material
-	npc.add_child(body)
-	var belt := MeshInstance3D.new()
-	var belt_mesh := BoxMesh.new()
-	belt_mesh.size = Vector3(0.74, 0.1, 0.44)
-	belt.mesh = belt_mesh
-	belt.position.y = 0.75
-	var belt_material := StandardMaterial3D.new()
-	belt_material.albedo_color = Color(0.06, 0.07, 0.09)
-	belt.material_override = belt_material
-	npc.add_child(belt)
+	var gi := StandardMaterial3D.new()
+	gi.albedo_color = gi_color
+	gi.roughness = 0.9
+	_add_player_box(npc, "GiJacket", Vector3(0, 1.0, 0), Vector3(0.68, 0.72, 0.4), gi)
+	_add_player_box(npc, "LeftSleeve", Vector3(-0.43, 1.02, 0), Vector3(0.25, 0.62, 0.28), gi)
+	_add_player_box(npc, "RightSleeve", Vector3(0.43, 1.02, 0), Vector3(0.25, 0.62, 0.28), gi)
+	_add_player_box(npc, "LeftPants", Vector3(-0.18, 0.38, 0), Vector3(0.28, 0.7, 0.32), gi)
+	_add_player_box(npc, "RightPants", Vector3(0.18, 0.38, 0), Vector3(0.28, 0.7, 0.32), gi)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.21
+	head_mesh.height = 0.42
+	head.mesh = head_mesh
+	head.position.y = 1.58
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.68, 0.49, 0.36)
+	head.material_override = skin
+	npc.add_child(head)
+	var belt_color := Color(0.08, 0.08, 0.1) if npc_name != "Coach" else Color(0.12, 0.22, 0.68)
+	var belt := StandardMaterial3D.new()
+	belt.albedo_color = belt_color
+	_add_player_box(npc, "Belt", Vector3(0, 0.78, 0), Vector3(0.72, 0.1, 0.43), belt)
 	villagers.append({"node": npc, "origin": position, "range": patrol_range, "phase": phase})
+
+func _build_street_furniture() -> void:
+	# Benches, lights and a village notice board make the central street readable.
+	for z in [-12.0, 2.0, 16.0]:
+		_add_box("StreetLampPost", Vector3(22.8, 2.2, z), Vector3(0.18, 4.4, 0.18), Color(0.16, 0.18, 0.2))
+		_add_box("StreetLampArm", Vector3(23.5, 4.25, z), Vector3(1.5, 0.14, 0.14), Color(0.16, 0.18, 0.2), false)
+		_add_box("StreetLamp", Vector3(24.15, 4.1, z), Vector3(0.55, 0.22, 0.42), Color(0.98, 0.84, 0.52), false)
+		_add_box("StreetLampPost", Vector3(37.2, 2.2, z), Vector3(0.18, 4.4, 0.18), Color(0.16, 0.18, 0.2))
+		_add_box("StreetLampArm", Vector3(36.5, 4.25, z), Vector3(1.5, 0.14, 0.14), Color(0.16, 0.18, 0.2), false)
+		_add_box("StreetLamp", Vector3(35.85, 4.1, z), Vector3(0.55, 0.22, 0.42), Color(0.98, 0.84, 0.52), false)
+	_add_box("VillageNoticeBoard", Vector3(30, 1.4, 12), Vector3(3.2, 2.8, 0.3), Color(0.36, 0.22, 0.12))
+	_add_box("NoticeBoardPaper", Vector3(30, 1.55, 11.82), Vector3(2.55, 1.7, 0.08), Color(0.91, 0.86, 0.7), false)
+	_add_box("ParkBenchSeat", Vector3(14, 0.65, 8), Vector3(3.2, 0.25, 0.75), Color(0.38, 0.24, 0.13))
+	_add_box("ParkBenchBack", Vector3(14, 1.25, 8.3), Vector3(3.2, 0.9, 0.18), Color(0.38, 0.24, 0.13))
 
 func _toggle_village() -> void:
 	in_village = not in_village
