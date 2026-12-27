@@ -1,0 +1,27 @@
+name: Godot prototype validation
+
+on:
+  push:
+    branches: [godot-3d-prototype]
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-prototype.yml"
+  pull_request:
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-prototype.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+      - name: Import project in headless editor
+        run: godot --headless --editor --path godot --quit
+      - name: Run main scene headlessly
+        run: godot --headless --path godot --quit-after 180
