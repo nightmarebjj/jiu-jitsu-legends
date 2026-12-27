@@ -58,9 +58,13 @@ func _physics_process(delta: float) -> void:
 
 func _setup_input() -> void:
 	_add_key_action("move_forward", KEY_W)
+	_add_key_action("move_forward", KEY_UP)
 	_add_key_action("move_back", KEY_S)
+	_add_key_action("move_back", KEY_DOWN)
 	_add_key_action("move_left", KEY_A)
+	_add_key_action("move_left", KEY_LEFT)
 	_add_key_action("move_right", KEY_D)
+	_add_key_action("move_right", KEY_RIGHT)
 	_add_key_action("jump", KEY_SPACE)
 
 func _add_key_action(action_name: String, key_code: Key) -> void:
@@ -169,8 +173,36 @@ func _create_hud() -> void:
 	course_label.position = Vector2(22, 18)
 	course_label.add_theme_font_size_override("font_size", 22)
 	course_label.add_theme_color_override("font_color", Color.WHITE)
-	course_label.text = "CREEK CROSSING  |  WASD MOVE  |  SPACE JUMP"
+	course_label.text = "CREEK CROSSING  |  WASD / ARROWS MOVE  |  SPACE JUMP"
 	layer.add_child(course_label)
+	if DisplayServer.is_touchscreen_available():
+		_create_touch_controls(layer)
+
+func _create_touch_controls(layer: CanvasLayer) -> void:
+	var controls := Control.new()
+	controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	controls.mouse_filter = Control.MOUSE_FILTER_PASS
+	layer.add_child(controls)
+	_make_touch_button(controls, "◀", "move_left", Vector2(22, -112), Vector2(76, 76), Vector2(0, 1))
+	_make_touch_button(controls, "▶", "move_right", Vector2(184, -112), Vector2(76, 76), Vector2(0, 1))
+	_make_touch_button(controls, "▲", "move_forward", Vector2(103, -193), Vector2(76, 76), Vector2(0, 1))
+	_make_touch_button(controls, "▼", "move_back", Vector2(103, -112), Vector2(76, 76), Vector2(0, 1))
+	_make_touch_button(controls, "JUMP", "jump", Vector2(-116, -112), Vector2(96, 76), Vector2(1, 1))
+
+func _make_touch_button(parent: Control, caption: String, action_name: String, offset: Vector2, button_size: Vector2, anchor: Vector2) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.position = offset
+	button.size = button_size
+	button.anchor_left = anchor.x
+	button.anchor_right = anchor.x
+	button.anchor_top = anchor.y
+	button.anchor_bottom = anchor.y
+	button.add_theme_font_size_override("font_size", 20)
+	button.modulate = Color(1, 1, 1, 0.82)
+	parent.add_child(button)
+	button.button_down.connect(func(): Input.action_press(action_name))
+	button.button_up.connect(func(): Input.action_release(action_name))
 
 func _update_hud() -> void:
 	if not checkpoint_reached and player.global_position.z <= 2.5:
