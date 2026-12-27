@@ -41,7 +41,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       gym:gymName(row.gym||defaultGym),gymAwards:Array.isArray(row.gymAwards)?row.gymAwards.filter(id=>typeof id==='string').slice(-500):[],world:normalizeWorld(row.world),
       friends:new Set(row.friends),requests:new Set(row.requests),
       invites:(row.invites||[]).filter(invite=>invite.expires>now()),presence:new Map(),
-      lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false,gymPosition:null};
+      lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false,gymPosition:null,explorePosition:null};
     accounts.set(account.id,account);
     credentials.set(account.token,account);
   }
@@ -729,6 +729,14 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
           hair:Number.isInteger(data.hair)?clamp(data.hair,0,3):0,updatedAt:now()};
         break;
       }
+      case 'explore-position':{
+        if(![data.x,data.y,data.z,data.yaw].every(Number.isFinite))throw problem('Invalid Explore the Gym position.');
+        account.explorePosition={x:clamp(data.x,-250,250),y:clamp(data.y,-5,40),z:clamp(data.z,-250,250),
+          yaw:((data.yaw%6.28318530718)+6.28318530718)%6.28318530718,
+          color:/^#[0-9a-f]{6}$/i.test(data.color||'')?data.color:'#e8e8e8',
+          skin:/^#[0-9a-f]{6}$/i.test(data.skin||'')?data.skin:'#b77b54',updatedAt:now()};
+        break;
+      }
       case 'world-obstacle':{
         const id=String(data.id||''),next=worldObstacles[account.world.obstacles.length];
         if(!next||id!==next)throw problem('Complete the next obstacle in the world route first.');
@@ -860,6 +868,10 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     return {
       me:{id:account.id,name:account.name,rank:memberRank,rating:account.matches>0||account.world.completedGyms.length?account.rating:0,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
         losses:account.losses,draws:account.draws,matches:account.matches,submissions:account.submissions,world:account.world},
+      explorePlayers:[...accounts.values()].filter(player=>player.id!==account.id&&player.explorePosition&&
+        now()-player.explorePosition.updatedAt<5000&&now()-player.lastSeen<=liveFor).map(player=>({
+          id:player.id,name:player.name,...player.explorePosition
+        })).slice(0,40),
       leaderboard,
       allPlayers,
       gymLeaderboard:[...gyms.values()].sort((a,b)=>b.reputation-a.reputation||a.name.localeCompare(b.name)).slice(0,10).map((gym,index)=>({rank:index+1,name:gym.name,reputation:gym.reputation})),
