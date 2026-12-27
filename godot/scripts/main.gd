@@ -704,6 +704,10 @@ func _create_player() -> void:
 	_add_player_box(player, "GiRightSleeve", Vector3(0.48, 1.02, 0), Vector3(0.28, 0.66, 0.3), gi)
 	_add_player_box(player, "GiLeftPants", Vector3(-0.2, 0.38, 0), Vector3(0.3, 0.72, 0.34), gi)
 	_add_player_box(player, "GiRightPants", Vector3(0.2, 0.38, 0), Vector3(0.3, 0.72, 0.34), gi)
+	# Raised gi lapels, stitched collar and tied belt ends make the player read as a grappler.
+	_add_player_box(player, "GiLeftLapels", Vector3(-0.19, 1.18, -0.225), Vector3(0.18, 0.62, 0.055), gi)
+	_add_player_box(player, "GiRightLapels", Vector3(0.19, 1.18, -0.225), Vector3(0.18, 0.62, 0.055), gi)
+	_add_player_box(player, "GiCollar", Vector3(0, 1.39, -0.18), Vector3(0.48, 0.13, 0.12), gi)
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
 	head_mesh.radius = 0.22
@@ -724,6 +728,13 @@ func _create_player() -> void:
 	belt_mat.albedo_color = Color(0.08, 0.09, 0.12)
 	belt.material_override = belt_mat
 	player.add_child(belt)
+	_add_player_box(player, "BeltKnot", Vector3(0, 0.83, -0.27), Vector3(0.2, 0.16, 0.12), belt_mat)
+	_add_player_box(player, "BeltTailLeft", Vector3(-0.2, 0.72, -0.28), Vector3(0.13, 0.42, 0.1), belt_mat)
+	_add_player_box(player, "BeltTailRight", Vector3(0.2, 0.72, -0.28), Vector3(0.13, 0.32, 0.1), belt_mat)
+	var foot_mat := StandardMaterial3D.new()
+	foot_mat.albedo_color = Color(0.16, 0.17, 0.18)
+	_add_player_box(player, "LeftFoot", Vector3(-0.2, 0.08, -0.12), Vector3(0.34, 0.16, 0.5), foot_mat)
+	_add_player_box(player, "RightFoot", Vector3(0.2, 0.08, -0.12), Vector3(0.34, 0.16, 0.5), foot_mat)
 
 	camera_pivot = Node3D.new()
 	camera_pivot.position = player.position + Vector3(0, 1.5, 0)
