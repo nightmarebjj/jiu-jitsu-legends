@@ -22,6 +22,7 @@ var dojo_spar_exchanges := 0
 var prototype_rating := 0
 var checkpoint_saved := false
 var explored_cells: Dictionary = {}
+var last_map_center := ""
 var explorer_map
 
 func _ready() -> void:
@@ -133,11 +134,20 @@ func _update_exploration_map() -> void:
 	# Reveal a 48 m diameter around the player; everything else stays black.
 	var center_x := int(floor(player.global_position.x / 4.0))
 	var center_z := int(floor(player.global_position.z / 4.0))
-	for x in range(center_x - 6, center_x + 7):
-		for z in range(center_z - 6, center_z + 7):
-			var world_center := Vector2((x + 0.5) * 4.0, (z + 0.5) * 4.0)
-			if world_center.distance_to(Vector2(player.global_position.x, player.global_position.z)) <= 24.0:
-				explored_cells["%d:%d" % [x, z]] = true
+	var center_key := "%d:%d" % [center_x, center_z]
+	if center_key != last_map_center:
+		last_map_center = center_key
+		var changed := false
+		for x in range(center_x - 6, center_x + 7):
+			for z in range(center_z - 6, center_z + 7):
+				var world_center := Vector2((x + 0.5) * 4.0, (z + 0.5) * 4.0)
+				if world_center.distance_to(Vector2(player.global_position.x, player.global_position.z)) <= 24.0:
+					var key := "%d:%d" % [x, z]
+					if not explored_cells.has(key):
+						explored_cells[key] = true
+						changed = true
+		if changed:
+			_save_progress()
 	if explorer_map:
 		explorer_map.queue_redraw()
 
