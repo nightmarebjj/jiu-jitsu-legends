@@ -1116,6 +1116,27 @@ function worldExpedition(){
  refresh();
  void sync();
 }
+function openGodotOnlineRoom(roomCode){
+ const code=String(roomCode||'').trim().toUpperCase();
+ if(!/^\\d{5,6}$/.test(code)){network.error='This room code is invalid. Rejoin the room and try again.';network.screenSignature='';renderNetworkLobby();return;}
+ const main=$('#detail');
+ const build='ca790371660fc1a783f13185f3fa211370f8ea35';
+ const url='/godot/?build='+build+'&worldId='+encodeURIComponent(activeGameId||'')+'&roomCode='+encodeURIComponent(code);
+ main.innerHTML=`<section class="gym3d-shell" style="max-width:1500px;margin:0 auto;padding:18px">
+  <header class="gym3d-head" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+   <div><small>ONLINE PLAY · PUBLIC / ROOM SESSION</small><h1>JIU-JITSU VILLAGE</h1><p>Shared 3D room · Code ${code} · Your room membership stays active.</p></div>
+   <button id="godotOnlineBack" type="button">BACK TO ONLINE ROOM</button>
+  </header>
+  <div style="width:100%;height:min(78vh,900px);min-height:520px;background:#080b13;border:1px solid #53648e;border-radius:14px;overflow:hidden">
+   <iframe id="jjGodotOnlineWorld" title="JJ Legends shared online 3D room" src="${url}" allow="fullscreen; gamepad; autoplay" style="display:block;width:100%;height:100%;border:0;background:#080b13"></iframe>
+  </div>
+ </section>`;
+ $('#godotOnlineBack').onclick=()=>{
+  const frame=$('#jjGodotOnlineWorld');if(frame)frame.src='about:blank';
+  network.screenSignature='';
+  renderNetworkLobby();
+ };
+}
 function openGodotExplore(){
  show('detail');
  const d=$('#detail');
@@ -3074,7 +3095,7 @@ function renderNetworkLobby(){
   }else if(room){
     const member=room.players.find(player=>player.id===view.me.id);
     const hosts=room.host===view.me.id;
-    content+='<section class="online-card"><h2>Online Room <span class="online-code">'+e(room.code)+'</span></h2><button type="button" id="enterExploreGym" class="gold">ENTER EXPLORE THE GYM</button>'+
+    content+='<section class="online-card"><h2>Online Room <span class="online-code">'+e(room.code)+'</span></h2><button type="button" id="enterExploreGym" class="gold">ENTER 3D ONLINE ROOM</button>'+
       '<p>'+modeName(room.mode)+' · '+inputName(room.inputMode)+'</p>'+
       '<ul class="online-list">'+room.players.map(player=>{
         let friendAction='';
@@ -3176,7 +3197,7 @@ function renderNetworkLobby(){
     }
   });
   $('#networkBack').onclick=()=>{if(room)onlineAction('leave');page('home');};
-  $('#enterExploreGym')?.addEventListener('click',()=>gymWalk());
+  $('#enterExploreGym')?.addEventListener('click',()=>openGodotOnlineRoom(room.code));
   for(const button of main.querySelectorAll('[data-enter-room]'))button.addEventListener('click',()=>{
     button.disabled=true;
     onlineAction('enter-room',{kind:button.dataset.enterRoom});
