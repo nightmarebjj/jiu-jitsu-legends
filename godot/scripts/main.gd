@@ -205,6 +205,7 @@ func _build_village() -> void:
 	dojo_opponent.name = "FirstDojoOpponent"
 	dojo_opponent.position = Vector3(33, 0, -20)
 	add_child(dojo_opponent)
+	_add_character_collision(dojo_opponent)
 	_create_opponent_visual(dojo_opponent)
 
 func _build_house(house_name: String, center: Vector3, wall_color: Color, roof_color: Color) -> void:
@@ -303,6 +304,18 @@ func _add_tree(position: Vector3) -> void:
 	canopy_body.add_child(canopy_shape)
 	add_child(crown)
 
+func _add_character_collision(parent: Node3D) -> void:
+	var body := StaticBody3D.new()
+	body.name = "CharacterCollision"
+	parent.add_child(body)
+	var collision := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.38
+	capsule.height = 1.8
+	collision.shape = capsule
+	collision.position.y = 0.9
+	body.add_child(collision)
+
 func _create_opponent_visual(parent: Node3D) -> void:
 	var gi := StandardMaterial3D.new()
 	gi.albedo_color = Color(0.18, 0.28, 0.58)
@@ -330,6 +343,7 @@ func _create_villager(npc_name: String, position: Vector3, gi_color: Color, patr
 	npc.name = npc_name
 	npc.position = position
 	add_child(npc)
+	_add_character_collision(npc)
 	var gi := StandardMaterial3D.new()
 	gi.albedo_color = gi_color
 	gi.roughness = 0.9
@@ -369,9 +383,17 @@ func _build_street_furniture() -> void:
 	_add_box("ParkBenchBack", Vector3(14, 1.25, 8.3), Vector3(3.2, 0.9, 0.18), Color(0.38, 0.24, 0.13))
 
 func _toggle_village() -> void:
+	if inside_building and current_building_root:
+		var roof_name := "DojoRoof" if nearby_building == "NeighborhoodDojo" else "Roof"
+		var roof := current_building_root.get_node_or_null(roof_name) as StaticBody3D
+		if roof:
+			roof.visible = true
+			roof.collision_layer = 1
+			roof.collision_mask = 1
 	in_village = not in_village
 	inside_building = false
 	nearby_building = ""
+	current_building_root = null
 	player.velocity = Vector3.ZERO
 	player.global_position = Vector3(30, 1.2, 10) if in_village else Vector3(0, 1.2, 3)
 	camera_pivot.global_position = player.global_position + Vector3(0, 1.5, 0)
