@@ -1635,7 +1635,7 @@ function gymWalk(startAt=null){
    const parts=key.split(':');if(parts.length!==2)continue;
    const wx=(Number(parts[0])+.5)*cell,wz=(Number(parts[1])+.5)*cell,dx=wx-player.x,dz=wz-player.z;
    if(Math.hypot(dx,dz)>radius)continue;
-   mapCtx.fillStyle=Math.abs(wx)<4&&wz>18?'#737b83':'#426b43';
+   mapCtx.fillStyle=Math.abs(wx)<10&&wz>58&&wz<74?'#496b9b':Math.abs(wx)<4&&wz>18?'#737b83':'#426b43';
    mapCtx.fillRect(90+dx*scale-cell*scale/2,90+dz*scale-cell*scale/2,cell*scale+.5,cell*scale+.5);
   }
   mapCtx.save();mapCtx.translate(90,90);mapCtx.rotate(player.yaw);mapCtx.fillStyle='#5bc7ff';mapCtx.beginPath();mapCtx.moveTo(0,-7);mapCtx.lineTo(5,6);mapCtx.lineTo(0,3);mapCtx.lineTo(-5,6);mapCtx.closePath();mapCtx.fill();mapCtx.restore();mapCtx.fillStyle='#081321';mapCtx.fillRect(0,0,180,18);mapCtx.fillStyle='#eaf3ff';mapCtx.font='bold 10px system-ui';mapCtx.fillText('EXPLORED · 48m',8,13);
