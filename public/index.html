@@ -1118,7 +1118,7 @@ function worldExpedition(){
 }
 function openGodotOnlineRoom(roomCode){
  const code=String(roomCode||'').trim().toUpperCase();
- if(!/^\\d{5,6}$/.test(code)){network.error='This room code is invalid. Rejoin the room and try again.';network.screenSignature='';renderNetworkLobby();return;}
+ if(!/^\d{5,6}$/.test(code)){network.error='This room code is invalid. Rejoin the room and try again.';network.screenSignature='';renderNetworkLobby();return;}
  const main=$('#detail');
  const build='ef78f5ca397421fb74fe73dd13933bb7b774ff66';
  const url='/godot/?build='+build+'&worldId='+encodeURIComponent(activeGameId||'')+'&roomCode='+encodeURIComponent(code);
