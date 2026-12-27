@@ -15,6 +15,9 @@ var inside_building := false
 var nearby_building := ""
 var current_building_root: Node3D
 var villagers: Array[Dictionary] = []
+var dojo_opponent: Node3D
+var dojo_challenge_started := false
+var dojo_challenge_complete := false
 
 func _ready() -> void:
 	_setup_input()
@@ -164,6 +167,11 @@ func _build_village() -> void:
 	_create_villager("GiStudentBlue", Vector3(26, 0, 9), Color(0.86, 0.9, 0.98), 2.8, 0.0)
 	_create_villager("GiStudentWhite", Vector3(34, 0, -5), Color(0.92, 0.92, 0.86), 3.2, 1.7)
 	_create_villager("Coach", Vector3(29, 0, -13), Color(0.25, 0.34, 0.56), 1.8, 3.1)
+	dojo_opponent = Node3D.new()
+	dojo_opponent.name = "FirstDojoOpponent"
+	dojo_opponent.position = Vector3(33, 0, -20)
+	add_child(dojo_opponent)
+	_create_opponent_visual(dojo_opponent)
 
 func _build_house(house_name: String, center: Vector3, wall_color: Color, roof_color: Color) -> void:
 	var root := Node3D.new()
@@ -261,6 +269,28 @@ func _add_tree(position: Vector3) -> void:
 	canopy_body.add_child(canopy_shape)
 	add_child(crown)
 
+func _create_opponent_visual(parent: Node3D) -> void:
+	var gi := StandardMaterial3D.new()
+	gi.albedo_color = Color(0.18, 0.28, 0.58)
+	_add_player_box(parent, "BlueGiBody", Vector3(0, 1.0, 0), Vector3(0.72, 0.78, 0.42), gi)
+	_add_player_box(parent, "BlueGiLeftSleeve", Vector3(-0.46, 1.0, 0), Vector3(0.27, 0.66, 0.3), gi)
+	_add_player_box(parent, "BlueGiRightSleeve", Vector3(0.46, 1.0, 0), Vector3(0.27, 0.66, 0.3), gi)
+	_add_player_box(parent, "BlueGiLeftLeg", Vector3(-0.2, 0.38, 0), Vector3(0.3, 0.72, 0.34), gi)
+	_add_player_box(parent, "BlueGiRightLeg", Vector3(0.2, 0.38, 0), Vector3(0.3, 0.72, 0.34), gi)
+	var head := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.22
+	mesh.height = 0.44
+	head.mesh = mesh
+	head.position.y = 1.62
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.7, 0.51, 0.38)
+	head.material_override = skin
+	parent.add_child(head)
+	var belt := StandardMaterial3D.new()
+	belt.albedo_color = Color(0.12, 0.25, 0.72)
+	_add_player_box(parent, "BlueBelt", Vector3(0, 0.82, 0), Vector3(0.78, 0.12, 0.48), belt)
+
 func _create_villager(npc_name: String, position: Vector3, gi_color: Color, patrol_range: float, phase: float) -> void:
 	var npc := Node3D.new()
 	npc.name = npc_name
@@ -316,6 +346,17 @@ func _toggle_village() -> void:
 	course_label.text = "JIUJITSU VILLAGE  |  E ENTER HOUSE / DOJO  |  V RETURN TO COURSE" if in_village else "CREEK CROSSING  |  WASD MOVE  |  SPACE JUMP  |  V VILLAGE"
 
 func _interact_with_building() -> void:
+	if inside_building and nearby_building == "NeighborhoodDojo" and course_complete and not dojo_challenge_complete:
+		if not dojo_challenge_started:
+			dojo_challenge_started = true
+			course_label.text = "FIRST DOJO CHALLENGE: Walk up to the blue-belt opponent and press E to finish the spar!"
+			return
+		if dojo_opponent and player.global_position.distance_to(dojo_opponent.global_position) < 2.8:
+			dojo_challenge_complete = true
+			course_label.text = "DOJO CHALLENGE WON! +20 RATING  |  NEIGHBORHOOD DOJO COMPLETE"
+			return
+		course_label.text = "Get close to your opponent on the mat, then press E to finish the spar."
+		return
 	if inside_building:
 		var exit_x := 30.0 if nearby_building == "NeighborhoodDojo" else (18.0 if nearby_building == "BlueHouse" else 42.0)
 		var exit_z := -12.0 if nearby_building == "NeighborhoodDojo" else 9.0
@@ -355,7 +396,7 @@ func _interact_with_building() -> void:
 		var npc: Node3D = villager.node
 		if Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(npc.global_position.x, npc.global_position.z)) < 2.8:
 			if npc.name == "Coach":
-				course_label.text = "COACH: Finish Creek Crossing, then come back for your first dojo challenge!"
+				course_label.text = "COACH: Your first dojo challenge is unlocked! Enter the dojo and talk to your opponent." if course_complete else "COACH: Finish Creek Crossing, then come back for your first dojo challenge!"
 			elif npc.name == "GiStudentBlue":
 				course_label.text = "STUDENT: We train jiu-jitsu every day in this village. Want to practice?"
 			else:
