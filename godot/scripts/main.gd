@@ -274,6 +274,37 @@ func _build_course() -> void:
 	_add_box("CheckpointMarker", Vector3(0, 1.3, 2.0), Vector3(4.0, 2.6, 0.18), Color(0.95, 0.78, 0.22), false)
 	_add_log(Vector3(0.0, 0.58, 0.0))
 	_add_box("FinishMarker", Vector3(0, 1.4, -34.0), Vector3(6.0, 2.8, 0.22), Color(0.95, 0.72, 0.18), false)
+	# Creek-side forest dressing: trees, stones and reeds frame the actual jump route.
+	for tree_z in [-4.0, -12.0, -20.0, -28.0, -36.0]:
+		_add_tree(Vector3(-8.6, 0, tree_z))
+		_add_tree(Vector3(8.6, 0, tree_z - 2.0))
+	for bank_z in [-6.0, -11.0, -16.0, -22.0, -27.0]:
+		for bank_x in [-7.3, 7.3]:
+			var creek_rock := MeshInstance3D.new()
+			var creek_rock_mesh := SphereMesh.new()
+			creek_rock_mesh.radius = 0.65
+			creek_rock_mesh.height = 0.55
+			creek_rock.mesh = creek_rock_mesh
+			creek_rock.position = Vector3(bank_x, 0.05, bank_z)
+			creek_rock.scale = Vector3(1.25, 0.7, 0.85)
+			var creek_rock_mat := StandardMaterial3D.new()
+			creek_rock_mat.albedo_color = Color(0.39, 0.43, 0.4)
+			creek_rock_mat.roughness = 1.0
+			creek_rock.material_override = creek_rock_mat
+			add_child(creek_rock)
+	for reed_z in [-7.0, -10.0, -14.0, -18.0, -23.0]:
+		for reed_x in [-6.8, 6.8]:
+			var reed := MeshInstance3D.new()
+			var reed_mesh := CylinderMesh.new()
+			reed_mesh.top_radius = 0.035
+			reed_mesh.bottom_radius = 0.075
+			reed_mesh.height = 1.0
+			reed.mesh = reed_mesh
+			reed.position = Vector3(reed_x, 0.5, reed_z)
+			var reed_mat := StandardMaterial3D.new()
+			reed_mat.albedo_color = Color(0.48, 0.55, 0.29)
+			reed.material_override = reed_mat
+			add_child(reed)
 
 func _build_village() -> void:
 	_add_box("VillageGrass", Vector3(30, -0.35, 4), Vector3(70, 0.7, 70), Color(0.24, 0.43, 0.22))
