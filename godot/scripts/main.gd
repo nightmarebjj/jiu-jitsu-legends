@@ -82,7 +82,6 @@ func _process(delta: float) -> void:
 			opponent_left.rotation.z = sin(opponent_phase) * 0.18
 			opponent_right.rotation.z = -sin(opponent_phase) * 0.18
 
-	# Vehicle controls are active only while seated in a car.
 func _physics_process(delta: float) -> void:
 	if player == null:
 		return
