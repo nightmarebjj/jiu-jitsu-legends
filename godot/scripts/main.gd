@@ -270,7 +270,9 @@ func _toggle_village() -> void:
 
 func _interact_with_building() -> void:
 	if inside_building:
-		player.global_position = Vector3(nearby_building == "NeighborhoodDojo" ? 30 : (nearby_building == "BlueHouse" ? 18 : 42), 1.2, nearby_building == "NeighborhoodDojo" ? -12 : 9)
+		var exit_x := 30.0 if nearby_building == "NeighborhoodDojo" else (18.0 if nearby_building == "BlueHouse" else 42.0)
+		var exit_z := -12.0 if nearby_building == "NeighborhoodDojo" else 9.0
+		player.global_position = Vector3(exit_x, 1.2, exit_z)
 		inside_building = false
 		course_label.text = "JIUJITSU VILLAGE  |  E ENTER  |  V COURSE"
 		return
@@ -366,6 +368,26 @@ func _create_touch_controls(layer: CanvasLayer) -> void:
 	_make_touch_button(controls, "▲", "move_forward", Vector2(103, -193), Vector2(76, 76), Vector2(0, 1))
 	_make_touch_button(controls, "▼", "move_back", Vector2(103, -112), Vector2(76, 76), Vector2(0, 1))
 	_make_touch_button(controls, "JUMP", "jump", Vector2(-116, -112), Vector2(96, 76), Vector2(1, 1))
+	var village_button := Button.new()
+	village_button.text = "VILLAGE"
+	village_button.position = Vector2(-116, -198)
+	village_button.size = Vector2(96, 72)
+	village_button.anchor_left = 1.0
+	village_button.anchor_right = 1.0
+	village_button.anchor_top = 1.0
+	village_button.anchor_bottom = 1.0
+	village_button.pressed.connect(_toggle_village)
+	controls.add_child(village_button)
+	var interact_button := Button.new()
+	interact_button.text = "ENTER"
+	interact_button.position = Vector2(-116, -278)
+	interact_button.size = Vector2(96, 72)
+	interact_button.anchor_left = 1.0
+	interact_button.anchor_right = 1.0
+	interact_button.anchor_top = 1.0
+	interact_button.anchor_bottom = 1.0
+	interact_button.pressed.connect(_interact_with_building)
+	controls.add_child(interact_button)
 
 func _make_touch_button(parent: Control, caption: String, action_name: String, offset: Vector2, button_size: Vector2, anchor: Vector2) -> void:
 	var button := Button.new()
