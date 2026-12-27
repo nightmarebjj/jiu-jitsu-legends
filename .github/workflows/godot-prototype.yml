@@ -61,6 +61,7 @@ jobs:
             mkdir -p public/godot
             cp -R ../godot/build/web/. public/godot/
             sed -i -E "s|(src=\"/godot/[?]build=)[^&\"]*|\\1${GITHUB_SHA}|" public/index.html
+            sed -i -E "s|(const build=')[0-9a-f]+(')|\\1${GITHUB_SHA}\\2|" public/index.html
             git add public/godot public/index.html
             git commit -m "Publish Godot 3D game to live site" || exit 0
             if git push origin main; then exit 0; fi
