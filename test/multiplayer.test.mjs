@@ -659,6 +659,7 @@ test('world expedition obstacles unlock in order and the final launch course unl
 test('each gym challenge can only be attempted once and harder wins award more rating',()=>{
   const f=fixture(['Explorer']);
   const [player]=f.members;
+  f.send(player,'world-obstacle',{id:'creek-crossing'});
   f.send(player,'world-gym-start',{gymId:'neighborhood-dojo'});
   assert.throws(()=>f.send(player,'world-gym-start',{gymId:'neighborhood-dojo'}),/one challenge/i);
   assert.throws(()=>f.send(player,'world-gym-finish',{gymId:'neighborhood-dojo',result:'win'}),/not complete/i);
