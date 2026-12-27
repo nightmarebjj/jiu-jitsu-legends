@@ -1014,6 +1014,7 @@ function worldExpedition(){
  }
  function runCourse(id){
   const course=courses.find(c=>c.id===id);if(!course)return;
+  if(id==='creek-crossing'){runPhysicalCreek(course);return;}
   let hits=0,tries=0,started=performance.now(),raf=0,active=true;
   d.innerHTML=`<section class="panel" style="max-width:850px;margin:auto;padding:24px;text-align:center"><small>OBSTACLE COURSE · ${course.difficulty}</small><h1>${course.name}</h1><p>${course.desc}</p><p>Hit JUMP when the moving marker enters the green zone. Get 3 clean jumps within 5 tries.</p><div style="height:28px;background:#26354e;border-radius:20px;position:relative;overflow:hidden;margin:30px 0"><div style="position:absolute;left:43%;width:14%;height:100%;background:#28a66b"></div><div id="worldMarker" style="position:absolute;left:0;top:0;width:9px;height:100%;background:#fff;box-shadow:0 0 12px #fff"></div></div><h2 id="worldHits">CLEAN JUMPS: 0 / 3</h2><p id="worldTries">TRIES: 0 / 5</p><button id="worldJump" class="gold" style="font-size:22px;padding:16px 38px">JUMP!</button> <button id="worldCancel">LEAVE COURSE</button><p id="worldCourseMessage" role="status"></p></section>`;
   const marker=$('#worldMarker'),hitLabel=$('#worldHits'),tryLabel=$('#worldTries'),message=$('#worldCourseMessage');
@@ -1027,6 +1028,49 @@ function worldExpedition(){
    else if(tries>=5){active=false;cancelAnimationFrame(raf);message.textContent='Course failed. Try again when you are ready.';const retry=document.createElement('button');retry.textContent='TRY AGAIN';retry.onclick=()=>runCourse(id);message.after(retry);}
   };
  }
+ async function runPhysicalCreek(course){
+  d.innerHTML=`<section class="panel" style="max-width:1100px;margin:auto;padding:16px;background:linear-gradient(150deg,#102a3e,#172a43);color:#f4f7fb">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><small>PHYSICAL 3D OBSTACLE COURSE · EASY</small><h1 style="margin:5px 0">CREEK CROSSING</h1><p style="margin:0;color:#c9d8e8">Jump the fallen log, leap from stone to stone, and reach the far bank.</p></div><button id="creekLeave">LEAVE COURSE</button></div>
+   <div style="position:relative;margin-top:14px;border:1px solid #536d83;border-radius:14px;overflow:hidden;background:#8db8c5">
+    <canvas id="creek3dCanvas" tabindex="0" aria-label="Three-dimensional Creek Crossing obstacle course" style="display:block;width:100%;height:clamp(340px,58vh,590px);touch-action:none;outline:none"></canvas>
+    <div style="position:absolute;left:12px;top:12px;padding:8px 11px;border-radius:9px;background:#071a2dcc;color:#fff;font-weight:700" id="creekStatus">REACH THE CHECKPOINT</div>
+    <div style="position:absolute;right:12px;top:12px;padding:8px 11px;border-radius:9px;background:#071a2dcc;color:#fff" id="creekProgress">0 / 34 m</div>
+   </div>
+   <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><span style="color:#d4e1ed">PC: WASD / arrows to move · Space to jump</span><span style="color:#d4e1ed">Mobile: hold direction buttons and tap JUMP</span></div>
+   <div style="display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:12px">
+    <button type="button" data-creek-move="left" style="min-width:68px;min-height:48px">◀ LEFT</button>
+    <button type="button" data-creek-move="forward" style="min-width:88px;min-height:48px">▲ FORWARD</button>
+    <button type="button" data-creek-move="right" style="min-width:68px;min-height:48px">RIGHT ▶</button>
+    <button type="button" id="creekJump" class="gold" style="min-width:105px;min-height:48px">JUMP</button>
+   </div><p id="creekMessage" role="status" style="min-height:24px;color:#ffe49a"></p>
+  </section>`;
+  let active=true,game=null,completed=false;
+  const canvas=$('#creek3dCanvas'),status=$('#creekStatus'),progress=$('#creekProgress'),message=$('#creekMessage');
+  const input={forward:false,back:false,left:false,right:false};
+  const updateInput=()=>game?.setInput(input);
+  const cleanup=()=>{if(!active)return;active=false;document.removeEventListener('keydown',onKeyDown);document.removeEventListener('keyup',onKeyUp);window.removeEventListener('blur',onBlur);game?.dispose();};
+  const onBlur=()=>{for(const k of Object.keys(input))input[k]=false;updateInput();};
+  const onKeyDown=e=>{if(!active)return;const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;const k=e.key.toLowerCase();let used=true;if(k==='w'||k==='arrowup')input.forward=true;else if(k==='s'||k==='arrowdown')input.back=true;else if(k==='a'||k==='arrowleft')input.left=true;else if(k==='d'||k==='arrowright')input.right=true;else if(k===' '){game?.jump();}else used=false;if(used)e.preventDefault();updateInput();};
+  const onKeyUp=e=>{const k=e.key.toLowerCase();if(k==='w'||k==='arrowup')input.forward=false;else if(k==='s'||k==='arrowdown')input.back=false;else if(k==='a'||k==='arrowleft')input.left=false;else if(k==='d'||k==='arrowright')input.right=false;updateInput();};
+  document.addEventListener('keydown',onKeyDown);document.addEventListener('keyup',onKeyUp);window.addEventListener('blur',onBlur);
+  $('#creekLeave').onclick=()=>{cleanup();refresh();};
+  $('#creekJump').onclick=()=>game?.jump();
+  d.querySelectorAll('[data-creek-move]').forEach(button=>{
+   const key=button.dataset.creekMove;
+   const release=()=>{input[key]=false;updateInput();};
+   button.addEventListener('pointerdown',e=>{e.preventDefault();input[key]=true;updateInput();button.setPointerCapture?.(e.pointerId);});
+   button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
+  });
+  try{
+   if(typeof window.jjCreateCreekCourse!=='function')throw new Error('The 3D course renderer is still loading. Please leave and enter the course again.');
+   game=window.jjCreateCreekCourse(canvas,{
+    onStatus:data=>{if(!active)return;progress.textContent=Math.min(34,Math.max(0,Math.floor(data.z)))+' / 34 m';if(data.checkpoint)status.textContent='CHECKPOINT REACHED';else if(data.airborne)status.textContent='JUMP!';else status.textContent='CROSS THE CREEK';if(data.fell)message.textContent='You fell! Returning to the last safe bank...';},
+    onComplete:async()=>{if(!active||completed)return;completed=true;status.textContent='COURSE COMPLETE';message.textContent='You made it across! Saving your progress...';for(const k of Object.keys(input))input[k]=false;updateInput();try{const result=await networkRequest('world-obstacle',{id:course.id},true);world=result?.me?.world||world;cleanup();refresh();}catch(error){message.textContent='Course complete, but saving failed: '+error.message;const retry=document.createElement('button');retry.textContent='RETRY SAVE';retry.onclick=async()=>{try{const result=await networkRequest('world-obstacle',{id:course.id},true);world=result?.me?.world||world;cleanup();refresh();}catch(e){message.textContent=e.message;}};message.after(retry);}}
+   });
+   canvas.focus();
+  }catch(error){cleanup();message.textContent=error.message;const retry=document.createElement('button');retry.textContent='TRY AGAIN';retry.onclick=()=>runPhysicalCreek(course);message.after(retry);}
+ }
+
  function spaceDestination(){
   d.innerHTML=`<section class="panel" style="max-width:1050px;margin:auto;padding:26px;text-align:center;background:radial-gradient(ellipse at 50% 20%,#465b9b,#11152f 55%,#070b1d)"><small>JJ LEGENDS · BEYOND EARTH</small><h1 style="font-size:clamp(34px,6vw,70px)">🚀 SPACE STATION</h1><p>You completed the hidden launch-site obstacle course and reached orbit.</p><div style="font-size:64px;margin:24px">🌎　🛰️　🌙</div><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button id="spaceMoon">EXPLORE THE MOON</button><button id="spaceStation">VISIT ORBITAL GYM</button><button id="spaceReturn">RETURN TO EXPEDITION</button></div><p id="spaceMessage" role="status"></p></section>`;
   $('#spaceReturn').onclick=refresh;
@@ -4391,7 +4435,75 @@ window.jjThreeReady=(async()=>{
     const armPivot=new THREE.Group();armPivot.position.set(side*.48,1.68,0);g.add(armPivot);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,8),cloth);arm.position.y=-.28;arm.rotation.z=side*-.18;armPivot.add(arm);const hand=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),skinMat);hand.position.set(0,-.57,-.015);armPivot.add(hand);limbs.arms.push(armPivot);
    }
    g.userData.limbs=limbs;addContactShadow(g,1.65,1.9,.018);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);return g;}
-  const movingCars=[];
+  const movingCars=[
+window.jjCreateCreekCourse=function(canvas,callbacks={}){
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x91c7e3);scene.fog=new THREE.Fog(0x91c7e3,38,90);
+ const camera=new THREE.PerspectiveCamera(66,1,.1,120);
+ scene.add(new THREE.HemisphereLight(0xdff3ff,0x526d43,2.1));
+ const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-12,24,8);sun.castShadow=false;scene.add(sun);
+ const mat=(color,roughness=.9,extra={})=>new THREE.MeshStandardMaterial({color,roughness,...extra});
+ const grass=mat(0x6f9e59),bank=mat(0x82ad66),water=mat(0x2f9fba,.22,{metalness:.08,transparent:true,opacity:.88}),riverBed=mat(0x355c55),stoneMat=mat(0x858b82),stoneTop=mat(0xa7aa9c),bark=mat(0x68442c),barkLight=mat(0x92633d),white=mat(0xf1f0e9),belt=mat(0x252a32),skin=mat(0xb77b55),leaf=[mat(0x356d43),mat(0x4a8549),mat(0x659653)];
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(25,64),grass);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.12,16);scene.add(ground);
+ const bankLeft=new THREE.Mesh(new THREE.BoxGeometry(4,.22,64),bank);bankLeft.position.set(-9,.02,16);scene.add(bankLeft);
+ const bankRight=new THREE.Mesh(new THREE.BoxGeometry(4,.22,64),bank);bankRight.position.set(9,.02,16);scene.add(bankRight);
+ const bed=new THREE.Mesh(new THREE.PlaneGeometry(15,20.4),riverBed);bed.rotation.x=-Math.PI/2;bed.position.set(0,-.04,19.3);scene.add(bed);
+ const stream=new THREE.Mesh(new THREE.PlaneGeometry(15,20.4),water);stream.rotation.x=-Math.PI/2;stream.position.set(0,.045,19.3);scene.add(stream);
+ const stones=[];
+ const stonePositions=[[-.35,10.55],[.45,14.55],[-.55,18.55],[.55,22.55],[0,26.55]];
+ for(let i=0;i<stonePositions.length;i++){
+  const [x,z]=stonePositions[i],rock=new THREE.Mesh(new THREE.CylinderGeometry(1.22,1.34,.72,8),stoneMat);rock.position.set(x,.35,z);rock.rotation.y=i*.31;rock.scale.set(1,.92,1.06);scene.add(rock);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(1.12,1.18,.08,8),stoneTop);cap.position.set(x,.73,z);cap.rotation.y=i*.31;scene.add(cap);
+  const pebble=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),stoneMat);pebble.scale.set(1,.48,.75);pebble.position.set(x+.62,.79,z-.25);scene.add(pebble);
+  stones.push({x,z,top:.78});
+ }
+ const log=new THREE.Group();log.position.set(0,.48,5.15);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.34,.42,5.2,12),bark);trunk.rotation.z=Math.PI/2;log.add(trunk);for(const x of [-2.42,2.42]){const end=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.08,12),barkLight);end.rotation.z=Math.PI/2;end.position.x=x;log.add(end);}for(let i=0;i<8;i++){const knot=new THREE.Mesh(new THREE.SphereGeometry(.045,7,6),barkLight);knot.position.set(-2.1+i*.6,.31,Math.sin(i*1.8)*.12);log.add(knot);}scene.add(log);
+ const trees=[];for(const [x,z,scale] of [[-8,-4,1.25],[8,-1,1.15],[-8,5,.9],[8,7,1.05],[-8,31,1.1],[8,33,1.25],[-7,39,.95],[7,40,1.05],[-9,17,.9],[9,21,.9]]){
+  const g=new THREE.Group();g.position.set(x,0,z);const t=new THREE.Mesh(new THREE.CylinderGeometry(.18*scale,.28*scale,2.8*scale,9),bark);t.position.y=1.4*scale;g.add(t);for(let i=0;i<5;i++){const crown=new THREE.Mesh(new THREE.SphereGeometry((.75+(i%3)*.13)*scale,13,10),leaf[i%leaf.length]);crown.position.set(Math.sin(i*2.2)*.55*scale,2.8*scale+(i%3)*.35*scale,Math.cos(i*2.2)*.48*scale);crown.scale.set(1,.85,1.05);g.add(crown);}scene.add(g);trees.push(g);
+ }
+ const markerMat=mat(0xf3d277),markerPost=mat(0xe9e3d2);
+ function arch(z,color){
+  const g=new THREE.Group();g.position.z=z;for(const x of [-3.2,3.2]){const post=new THREE.Mesh(new THREE.BoxGeometry(.22,3.3,.22),markerPost);post.position.set(x,1.65,0);g.add(post);}const beam=new THREE.Mesh(new THREE.BoxGeometry(6.6,.24,.28),markerMat);beam.position.y=3.25;g.add(beam);const flag=new THREE.Mesh(new THREE.BoxGeometry(1.25,.6,.08),mat(color));flag.position.set(0,2.82,0);g.add(flag);scene.add(g);
+ }
+ arch(8.2,0x3b9c70);arch(34.2,0xe4ad42);
+ const player=new THREE.Group();const gi=white;
+ const torso=new THREE.Mesh(new THREE.BoxGeometry(.78,.95,.43),gi);torso.position.y=1.42;player.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),skin);head.position.y=2.12;player.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.255,14,10),mat(0x302820));hair.scale.set(1,.55,1);hair.position.set(0,2.28,-.015);player.add(hair);
+ const beltMesh=new THREE.Mesh(new THREE.BoxGeometry(.83,.12,.47),belt);beltMesh.position.y=1.05;player.add(beltMesh);
+ const limbs=[];for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,4,8),gi);arm.position.set(side*.52,1.42,0);arm.rotation.z=side*-.12;player.add(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.63,4,8),gi);leg.position.set(side*.2,.48,0);player.add(leg);limbs.push({arm,leg});}
+ scene.add(player);
+ const playerState={x:0,z:0,y:0,vy:0};let input={forward:false,back:false,left:false,right:false},raf=0,last=performance.now(),statusAt=0,fallTimer=0,checkpoint=8.05,done=false,disposed=false;
+ function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
+ function surfaceAt(x,z){if(z>9.2&&z<29.3){const stone=stones.find(s=>Math.abs(x-s.x)<1.02&&Math.abs(z-s.z)<1.08);return stone?stone.top:null;}return 0;}
+ function jump(){if(disposed||done)return;const surface=surfaceAt(playerState.x,playerState.z);if(surface!==null&&playerState.y<=surface+.06&&playerState.vy<=0){playerState.vy=8.9;}}
+ function setInput(next){input={...input,...next};}
+ function fall(){fallTimer+=1/60;if(fallTimer>.52){playerState.x=0;playerState.z=checkpoint;playerState.y=0;playerState.vy=0;fallTimer=0;callbacks.onStatus?.({z:checkpoint,checkpoint:true,fell:true});}}
+ function frame(now){
+  if(disposed)return;const dt=Math.min(.04,Math.max(.001,(now-last)/1000));last=now;
+  const speed=5.1,sideSpeed=4.8;
+  if(input.forward)playerState.z+=speed*dt;if(input.back)playerState.z-=speed*.72*dt;if(input.left)playerState.x-=sideSpeed*dt;if(input.right)playerState.x+=sideSpeed*dt;
+  playerState.x=THREE.MathUtils.clamp(playerState.x,-5.6,5.6);player.position.x=playerState.x;
+  if(playerState.z<checkpoint)checkpoint=0;
+  if(playerState.z>=7.65&&playerState.z<9.2&&playerState.y<=.05){checkpoint=8.05;}
+  if(playerState.z>4.65&&playerState.z<5.75&&Math.abs(playerState.x)<2.65&&playerState.y<.93){playerState.z=4.35;playerState.vy=0;playerState.y=0;callbacks.onStatus?.({z:playerState.z,checkpoint:false,airborne:false,blocked:true});}
+  const surface=surfaceAt(playerState.x,playerState.z);
+  if(playerState.vy!==0||playerState.y>0){playerState.vy-=18*dt;playerState.y+=playerState.vy*dt;if(surface!==null&&playerState.y<=surface&&playerState.vy<0){playerState.y=surface;playerState.vy=0;fallTimer=0;}else if(surface===null&&playerState.y<=0){playerState.y=0;fall();}}
+  else if(surface===null){fall();}else{playerState.y=surface;fallTimer=0;}
+  player.position.set(playerState.x,playerState.y,playerState.z);player.rotation.y=0;
+  const moving=input.forward||input.back||input.left||input.right;const gait=now*.012;limbs.forEach((limb,i)=>{const swing=moving?Math.sin(gait+i*Math.PI)*.48:0;limb.leg.rotation.x=swing;limb.arm.rotation.x=-swing*.75;});
+  camera.position.lerp(new THREE.Vector3(playerState.x,playerState.y+5.0,playerState.z-8.6),1-Math.pow(.001,dt));camera.lookAt(playerState.x,playerState.y+1.05,playerState.z+3.1);
+  stream.position.y=.045+Math.sin(now*.0018)*.012;stream.material.opacity=.82+Math.sin(now*.0013)*.05;
+  if(now-statusAt>180){callbacks.onStatus?.({z:playerState.z,checkpoint:playerState.z>=checkpoint&&checkpoint>0,airborne:playerState.y>.12});statusAt=now;}
+  if(playerState.z>=34&&!done){done=true;callbacks.onComplete?.();}
+  renderer.render(scene,camera);raf=requestAnimationFrame(frame);
+ }
+ raf=requestAnimationFrame(frame);
+ return {setInput,jump,dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);observer.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});renderer.dispose();}};
+};
+];
   const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.72,7,14),gi);torso.position.y=1.55;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.32,24,16),skin);head.position.set(0,2.45,0);player.add(head);const backHair=new THREE.Mesh(new THREE.SphereGeometry(.325,24,16),hair);backHair.scale.set(1,1.02,.8);backHair.position.set(0,2.48,.08);player.add(backHair);const waist=new THREE.Mesh(new THREE.BoxGeometry(1.02,.14,.52),belt);waist.position.y=.98;player.add(waist);
   const playerLimbJoints={legs:[],arms:[],lastX:0,lastZ:0};
   for(const x of [-.28,.28]){const legPivot=new THREE.Group();legPivot.position.set(x,.78,0);player.add(legPivot);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.62,5,10),gi);leg.position.y=-.3;legPivot.add(leg);playerLimbJoints.legs.push(legPivot);const armPivot=new THREE.Group();armPivot.position.set(x*1.72,1.9,0);player.add(armPivot);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.72,5,10),gi);arm.position.y=-.36;arm.rotation.z=x>0?-.08:.08;armPivot.add(arm);playerLimbJoints.arms.push(armPivot);}
