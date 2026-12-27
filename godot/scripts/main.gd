@@ -305,6 +305,16 @@ func _interact_with_building() -> void:
 			inside_building = true
 			course_label.text = option.name + "  |  E EXIT  |  V COURSE"
 			return
+	for villager in villagers:
+		var npc: Node3D = villager.node
+		if Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(npc.global_position.x, npc.global_position.z)) < 2.8:
+			if npc.name == "Coach":
+				course_label.text = "COACH: Finish Creek Crossing, then come back for your first dojo challenge!"
+			elif npc.name == "GiStudentBlue":
+				course_label.text = "STUDENT: We train jiu-jitsu every day in this village. Want to practice?"
+			else:
+				course_label.text = "STUDENT: The dojo is where everyone in town comes to train!"
+			return
 	course_label.text = "Walk up to a house or the dojo door and press E."
 
 func _update_village_hud() -> void:
@@ -314,8 +324,18 @@ func _update_village_hud() -> void:
 	var nearest := 999.0
 	for door in doors:
 		nearest = min(nearest, Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(door.x, door.z)))
+	var nearest_person := 999.0
+	var person_name := ""
+	for villager in villagers:
+		var npc: Node3D = villager.node
+		var distance: float = Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(npc.global_position.x, npc.global_position.z))
+		if distance < nearest_person:
+			nearest_person = distance
+			person_name = npc.name
 	if nearest < 3.5:
 		course_label.text = "PRESS E TO ENTER  |  V TO RETURN TO CREEK COURSE"
+	elif nearest_person < 2.8:
+		course_label.text = "PRESS E TO TALK TO " + person_name.to_upper()
 	elif course_label.text.begins_with("PRESS E"):
 		course_label.text = "JIUJITSU VILLAGE  |  EXPLORE THE NEIGHBORHOOD"
 
