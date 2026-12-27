@@ -1,0 +1,27 @@
+# JJ Legends — Godot 3D prototype
+
+This is a separate Godot 4 project being built alongside the current browser game. It is **not yet the live game** and does not replace the Render deployment.
+
+## Open it
+
+1. Install the free Godot 4.x Standard editor from https://godotengine.org/download/.
+2. In Godot, choose **Import** and select this folder's `project.godot`.
+3. Open the project and press **F6** (or **F5** to run the main scene).
+
+## Current prototype
+
+- Third-person 3D character with a gi-like placeholder model.
+- WASD movement and jumping.
+- Mouse rotates the camera horizontally; vertical camera look is intentionally disabled.
+- Creek Crossing scene with physical stepping stones, water, a jump log, checkpoint, and finish marker.
+- Simple lighting with shadows disabled.
+
+## Next migration stages
+
+1. Replace placeholder geometry with authored models and animations.
+2. Add reliable fall/retry and course-completion triggers.
+3. Rebuild JiuJitsu Village, enterable houses, cars, NPCs, and the dojo.
+4. Port gym progression, save data, leaderboards, and online play.
+5. Export a Web build and compare performance/mobile controls before deciding whether to replace the current live browser version.
+
+The existing browser game remains the live version until the Godot build passes feature and device testing.
