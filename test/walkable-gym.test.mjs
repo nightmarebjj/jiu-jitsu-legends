@@ -46,10 +46,11 @@ test('the three unwanted standalone training buttons are removed while Explore t
   assert.doesNotMatch(html,/id="groundTraining"/);
 });
 
-test('online room menu displays all four requested room choices',()=>{
-  for(const label of ['Only You','Everyone Online','Friends That Are Online','Start a Private Room']){
+test('online room menu offers joining public rooms and existing private rooms without hosting',()=>{
+  for(const label of ['Everyone Online','Friends That Are Online','Have a Room Code','Join Private Room']){
     assert.ok(html.includes(label),label+' choice is missing');
   }
+  assert.doesNotMatch(html,/Only You|Start a Private Room/);
 });
 
 
@@ -137,5 +138,5 @@ test('car interaction enters the active free-roam loop instead of cleaning it up
 test('near-camera world geometry uses a safer clip distance and follow distance',()=>{
   assert.match(html,/const NEAR_CLIP=2\.2/);
   assert.match(html,/scale=Math\.min\(100,560\/Math\.max\(NEAR_CLIP,dep\)\)/);
-  assert.match(html,/driving\?20:15\.5/);
+  assert.match(html,/desiredX=p\.x-Math\.sin\(p\.yaw\)\*8\.5/);\n  assert.match(html,/camera\.lookAt\(p\.x,p\.y\+1\.35,p\.z\)/);
 });
