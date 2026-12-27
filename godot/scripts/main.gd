@@ -22,7 +22,7 @@ var dojo_spar_exchanges := 0
 var prototype_rating := 0
 var checkpoint_saved := false
 var explored_cells: Dictionary = {}
-var explorer_map: Control
+var explorer_map
 
 func _ready() -> void:
 	_setup_input()
