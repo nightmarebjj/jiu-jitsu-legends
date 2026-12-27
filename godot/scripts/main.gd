@@ -1,0 +1,516 @@
+extends Node3D
+
+const MOVE_SPEED := 6.0
+const JUMP_VELOCITY := 7.8
+const MOUSE_SENSITIVITY := 0.0025
+
+var player: CharacterBody3D
+var camera_pivot: Node3D
+var camera: Camera3D
+var course_label: Label
+var checkpoint_reached := false
+var course_complete := false
+var in_village := false
+var inside_building := false
+var nearby_building := ""
+var current_building_root: Node3D
+var villagers: Array[Dictionary] = []
+
+func _ready() -> void:
+	_setup_input()
+	_build_environment()
+	_build_course()
+	_build_village()
+	_create_player()
+	_create_hud()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		camera_pivot.rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_V:
+			_toggle_village()
+		elif event.physical_keycode == KEY_E and in_village:
+			_interact_with_building()
+	if event.is_action_pressed("ui_cancel"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _process(delta: float) -> void:
+	for villager in villagers:
+		var npc: Node3D = villager.node
+		var phase: float = villager.phase
+		npc.position.x = villager.origin.x + sin(Time.get_ticks_msec() / 1800.0 + phase) * villager.range
+		npc.position.z = villager.origin.z + cos(Time.get_ticks_msec() / 2300.0 + phase) * 1.2
+		if abs(cos(Time.get_ticks_msec() / 1800.0 + phase)) > 0.15:
+			npc.rotation.y = PI / 2.0 if cos(Time.get_ticks_msec() / 1800.0 + phase) > 0 else -PI / 2.0
+
+func _physics_process(delta: float) -> void:
+	if player == null:
+		return
+	if not player.is_on_floor():
+		player.velocity.y -= 22.0 * delta
+	elif Input.is_action_just_pressed("jump"):
+		player.velocity.y = JUMP_VELOCITY
+
+	var input_2d := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var forward := -camera_pivot.global_basis.z
+	var right := camera_pivot.global_basis.x
+	var direction := (right * input_2d.x + forward * -input_2d.y).normalized()
+	if direction.length() > 0.01:
+		player.velocity.x = direction.x * MOVE_SPEED
+		player.velocity.z = direction.z * MOVE_SPEED
+		player.rotation.y = lerp_angle(player.rotation.y, atan2(-direction.x, -direction.z), delta * 10.0)
+	else:
+		player.velocity.x = move_toward(player.velocity.x, 0.0, MOVE_SPEED * 5.0 * delta)
+		player.velocity.z = move_toward(player.velocity.z, 0.0, MOVE_SPEED * 5.0 * delta)
+
+	player.move_and_slide()
+	camera_pivot.global_position = camera_pivot.global_position.lerp(player.global_position + Vector3(0, 1.5, 0), 1.0 - exp(-8.0 * delta))
+	if not in_village:
+		_update_hud()
+	else:
+		_update_village_hud()
+
+	if player.global_position.y < -3.0:
+		player.global_position = Vector3(0, 1.2, 3.0) if not checkpoint_reached else Vector3(0, 1.2, 2.0)
+		player.velocity = Vector3.ZERO
+		course_label.text = "You fell! Back to the last checkpoint."
+
+func _setup_input() -> void:
+	_add_key_action("move_forward", KEY_W)
+	_add_key_action("move_forward", KEY_UP)
+	_add_key_action("move_back", KEY_S)
+	_add_key_action("move_back", KEY_DOWN)
+	_add_key_action("move_left", KEY_A)
+	_add_key_action("move_left", KEY_LEFT)
+	_add_key_action("move_right", KEY_D)
+	_add_key_action("move_right", KEY_RIGHT)
+	_add_key_action("jump", KEY_SPACE)
+
+func _add_key_action(action_name: String, key_code: Key) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	var event := InputEventKey.new()
+	event.physical_keycode = key_code
+	InputMap.action_add_event(action_name, event)
+
+func _build_environment() -> void:
+	var world_env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = Sky.new()
+	environment.sky.sky_material = ProceduralSkyMaterial.new()
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.72, 0.82, 0.91)
+	environment.ambient_light_energy = 0.8
+	world_env.environment = environment
+	add_child(world_env)
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-48, -25, 0)
+	sun.light_energy = 1.2
+	sun.shadow_enabled = false
+	add_child(sun)
+
+func _build_course() -> void:
+	_add_box("StartBank", Vector3(0, -0.25, 5), Vector3(20, 0.5, 18), Color(0.30, 0.48, 0.24))
+	_add_box("FinishBank", Vector3(0, -0.25, -31), Vector3(20, 0.5, 20), Color(0.30, 0.48, 0.24))
+	_add_box("CreekBed", Vector3(0, -0.65, -13), Vector3(17, 0.2, 20), Color(0.18, 0.30, 0.28))
+	var water := MeshInstance3D.new()
+	var water_mesh := BoxMesh.new()
+	water_mesh.size = Vector3(16.5, 0.08, 19.5)
+	water.mesh = water_mesh
+	water.position = Vector3(0, -0.38, -13)
+	var water_mat := StandardMaterial3D.new()
+	water_mat.albedo_color = Color(0.08, 0.48, 0.63, 0.82)
+	water_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water_mat.roughness = 0.18
+	water.material_override = water_mat
+	add_child(water)
+
+	var stones := [
+		Vector3(-0.5, 0.25, -5.0),
+		Vector3(0.6, 0.25, -9.0),
+		Vector3(-0.55, 0.25, -13.0),
+		Vector3(0.55, 0.25, -17.0),
+		Vector3(0.0, 0.25, -21.0)
+	]
+	for index in stones.size():
+		_add_stone("CreekStone%d" % index, stones[index])
+
+	_add_box("CheckpointMarker", Vector3(0, 1.3, 2.0), Vector3(4.0, 2.6, 0.18), Color(0.95, 0.78, 0.22), false)
+	_add_log(Vector3(0.0, 0.58, 0.0))
+	_add_box("FinishMarker", Vector3(0, 1.4, -34.0), Vector3(6.0, 2.8, 0.22), Color(0.95, 0.72, 0.18), false)
+
+func _build_village() -> void:
+	_add_box("VillageGrass", Vector3(30, -0.35, 4), Vector3(70, 0.7, 70), Color(0.24, 0.43, 0.22))
+	_add_box("VillageRoad", Vector3(30, 0.015, 4), Vector3(8, 0.08, 66), Color(0.19, 0.21, 0.23), false)
+	_add_box("SidewalkWest", Vector3(24.5, 0.06, 4), Vector3(2.5, 0.12, 66), Color(0.62, 0.62, 0.57), false)
+	_add_box("SidewalkEast", Vector3(35.5, 0.06, 4), Vector3(2.5, 0.12, 66), Color(0.62, 0.62, 0.57), false)
+	_build_house("BlueHouse", Vector3(18, 0, 2), Color(0.72, 0.79, 0.86), Color(0.22, 0.31, 0.43))
+	_build_house("WarmHouse", Vector3(42, 0, 2), Color(0.86, 0.72, 0.54), Color(0.42, 0.25, 0.18))
+	_build_dojo(Vector3(30, 0, -20))
+	_add_tree(Vector3(12, 0, -8))
+	_add_tree(Vector3(48, 0, -8))
+	_add_tree(Vector3(12, 0, 17))
+	_add_tree(Vector3(48, 0, 17))
+	_create_villager("GiStudentBlue", Vector3(26, 0, 9), Color(0.86, 0.9, 0.98), 2.8, 0.0)
+	_create_villager("GiStudentWhite", Vector3(34, 0, -5), Color(0.92, 0.92, 0.86), 3.2, 1.7)
+	_create_villager("Coach", Vector3(29, 0, -13), Color(0.25, 0.34, 0.56), 1.8, 3.1)
+
+func _build_house(house_name: String, center: Vector3, wall_color: Color, roof_color: Color) -> void:
+	var root := Node3D.new()
+	root.name = house_name
+	root.position = center
+	add_child(root)
+	_house_box(root, "Floor", Vector3(0, 0.1, 0), Vector3(10, 0.35, 10), Color(0.48, 0.39, 0.29))
+	_house_box(root, "BackWall", Vector3(0, 2.7, -4.85), Vector3(10, 5.2, 0.3), wall_color)
+	_house_box(root, "LeftWall", Vector3(-4.85, 2.7, 0), Vector3(0.3, 5.2, 10), wall_color)
+	_house_box(root, "RightWall", Vector3(4.85, 2.7, 0), Vector3(0.3, 5.2, 10), wall_color)
+	_house_box(root, "FrontLeftWall", Vector3(-3.65, 2.7, 4.85), Vector3(2.4, 5.2, 0.3), wall_color)
+	_house_box(root, "FrontRightWall", Vector3(3.65, 2.7, 4.85), Vector3(2.4, 5.2, 0.3), wall_color)
+	_house_box(root, "Roof", Vector3(0, 5.45, 0), Vector3(11, 0.5, 11), roof_color)
+	_house_box(root, "Door", Vector3(0, 1.45, 4.88), Vector3(2.2, 2.9, 0.12), Color(0.28, 0.16, 0.09), false)
+	_house_box(root, "WindowLeft", Vector3(-3.1, 3.0, 5.02), Vector3(1.1, 1.2, 0.06), Color(0.22, 0.62, 0.77), false)
+	_house_box(root, "WindowRight", Vector3(3.1, 3.0, 5.02), Vector3(1.1, 1.2, 0.06), Color(0.22, 0.62, 0.77), false)
+	_house_box(root, "InteriorRug", Vector3(0, 0.31, -0.6), Vector3(4.2, 0.05, 3.2), Color(0.55, 0.22, 0.18), false)
+	_house_box(root, "InteriorTable", Vector3(0, 0.85, -2.4), Vector3(2.2, 0.12, 1.1), Color(0.35, 0.22, 0.13), false)
+	_house_box(root, "InteriorTableLegs", Vector3(0, 0.55, -2.4), Vector3(0.12, 0.65, 0.12), Color(0.25, 0.16, 0.1), false)
+	_house_box(root, "FrontStep", Vector3(0, 0.15, 5.65), Vector3(3.4, 0.3, 1.5), Color(0.55, 0.55, 0.5))
+	_house_box(root, "RoofTrim", Vector3(0, 5.12, 0), Vector3(11.2, 0.18, 11.2), roof_color, false)
+
+func _build_dojo(center: Vector3) -> void:
+	var root := Node3D.new()
+	root.name = "NeighborhoodDojo"
+	root.position = center
+	add_child(root)
+	_house_box(root, "DojoFloor", Vector3(0, 0.1, 0), Vector3(16, 0.35, 12), Color(0.35, 0.32, 0.27))
+	_house_box(root, "DojoBack", Vector3(0, 3, -5.85), Vector3(16, 5.8, 0.3), Color(0.76, 0.75, 0.68))
+	_house_box(root, "DojoLeft", Vector3(-7.85, 3, 0), Vector3(0.3, 5.8, 12), Color(0.76, 0.75, 0.68))
+	_house_box(root, "DojoRight", Vector3(7.85, 3, 0), Vector3(0.3, 5.8, 12), Color(0.76, 0.75, 0.68))
+	_house_box(root, "DojoFrontLeft", Vector3(-5.2, 3, 5.85), Vector3(5.6, 5.8, 0.3), Color(0.76, 0.75, 0.68))
+	_house_box(root, "DojoFrontRight", Vector3(5.2, 3, 5.85), Vector3(5.6, 5.8, 0.3), Color(0.76, 0.75, 0.68))
+	_house_box(root, "DojoRoof", Vector3(0, 6.0, 0), Vector3(16.5, 0.5, 12.5), Color(0.18, 0.2, 0.25))
+	_house_box(root, "MainMat", Vector3(0, 0.31, -0.5), Vector3(9.5, 0.12, 6.8), Color(0.78, 0.77, 0.69), false)
+	_house_box(root, "BlueMatEdge", Vector3(0, 0.39, -0.5), Vector3(9.7, 0.04, 0.12), Color(0.12, 0.27, 0.62), false)
+	_house_box(root, "DojoSign", Vector3(0, 5.2, 6.06), Vector3(7, 1.0, 0.12), Color(0.08, 0.16, 0.24), false)
+	_house_box(root, "DojoDoor", Vector3(0, 1.6, 5.9), Vector3(3.2, 3.2, 0.12), Color(0.2, 0.13, 0.08), false)
+
+func _house_box(parent: Node3D, object_name: String, position: Vector3, size: Vector3, color: Color, solid := true) -> void:
+	var root: Node3D = StaticBody3D.new() if solid else Node3D.new()
+	root.name = object_name
+	root.position = position
+	parent.add_child(root)
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_instance.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	mesh_instance.material_override = material
+	root.add_child(mesh_instance)
+	if solid:
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		collision.shape = shape
+		root.add_child(collision)
+
+func _add_tree(position: Vector3) -> void:
+	_add_box("TreeTrunk", position + Vector3(0, 1.2, 0), Vector3(0.7, 2.4, 0.7), Color(0.31, 0.2, 0.12))
+	var crown := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 2.0
+	mesh.height = 4.0
+	crown.mesh = mesh
+	crown.position = position + Vector3(0, 3.4, 0)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.13, 0.34, 0.16)
+	crown.material_override = material
+	add_child(crown)
+
+func _create_villager(npc_name: String, position: Vector3, gi_color: Color, patrol_range: float, phase: float) -> void:
+	var npc := Node3D.new()
+	npc.name = npc_name
+	npc.position = position
+	add_child(npc)
+	var body := MeshInstance3D.new()
+	var mesh := CapsuleMesh.new()
+	mesh.radius = 0.36
+	mesh.height = 1.7
+	body.mesh = mesh
+	body.position.y = 0.85
+	var material := StandardMaterial3D.new()
+	material.albedo_color = gi_color
+	body.material_override = material
+	npc.add_child(body)
+	var belt := MeshInstance3D.new()
+	var belt_mesh := BoxMesh.new()
+	belt_mesh.size = Vector3(0.74, 0.1, 0.44)
+	belt.mesh = belt_mesh
+	belt.position.y = 0.75
+	var belt_material := StandardMaterial3D.new()
+	belt_material.albedo_color = Color(0.06, 0.07, 0.09)
+	belt.material_override = belt_material
+	npc.add_child(belt)
+	villagers.append({"node": npc, "origin": position, "range": patrol_range, "phase": phase})
+
+func _toggle_village() -> void:
+	in_village = not in_village
+	inside_building = false
+	nearby_building = ""
+	player.velocity = Vector3.ZERO
+	player.global_position = Vector3(30, 1.2, 10) if in_village else Vector3(0, 1.2, 3)
+	camera_pivot.global_position = player.global_position + Vector3(0, 1.5, 0)
+	camera_pivot.rotation.y = 0
+	course_complete = false if not in_village else course_complete
+	course_label.text = "JIUJITSU VILLAGE  |  E ENTER HOUSE / DOJO  |  V RETURN TO COURSE" if in_village else "CREEK CROSSING  |  WASD MOVE  |  SPACE JUMP  |  V VILLAGE"
+
+func _interact_with_building() -> void:
+	if inside_building:
+		var exit_x := 30.0 if nearby_building == "NeighborhoodDojo" else (18.0 if nearby_building == "BlueHouse" else 42.0)
+		var exit_z := -12.0 if nearby_building == "NeighborhoodDojo" else 9.0
+		player.global_position = Vector3(exit_x, 1.2, exit_z)
+		if current_building_root:
+			var roof_name := "DojoRoof" if nearby_building == "NeighborhoodDojo" else "Roof"
+			var roof := current_building_root.get_node_or_null(roof_name) as StaticBody3D
+			if roof:
+				roof.visible = true
+				roof.collision_layer = 1
+				roof.collision_mask = 1
+		current_building_root = null
+		inside_building = false
+		course_label.text = "JIUJITSU VILLAGE  |  E ENTER  |  V COURSE"
+		return
+	var options := [
+		{"name": "BlueHouse", "door": Vector3(18, 0, 8), "inside": Vector3(18, 0, 0)},
+		{"name": "WarmHouse", "door": Vector3(42, 0, 8), "inside": Vector3(42, 0, 0)},
+		{"name": "NeighborhoodDojo", "door": Vector3(30, 0, -13), "inside": Vector3(30, 0, -20)}
+	]
+	for option in options:
+		if Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(option.door.x, option.door.z)) < 3.2:
+			nearby_building = option.name
+			current_building_root = get_node_or_null(nearby_building) as Node3D
+			if current_building_root:
+				var roof_name := "DojoRoof" if nearby_building == "NeighborhoodDojo" else "Roof"
+				var roof := current_building_root.get_node_or_null(roof_name) as StaticBody3D
+				if roof:
+					roof.visible = false
+					roof.collision_layer = 0
+					roof.collision_mask = 0
+			player.global_position = option.inside + Vector3(0, 1.2, 2.8)
+			inside_building = true
+			course_label.text = option.name + "  |  E EXIT  |  V COURSE"
+			return
+	for villager in villagers:
+		var npc: Node3D = villager.node
+		if Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(npc.global_position.x, npc.global_position.z)) < 2.8:
+			if npc.name == "Coach":
+				course_label.text = "COACH: Finish Creek Crossing, then come back for your first dojo challenge!"
+			elif npc.name == "GiStudentBlue":
+				course_label.text = "STUDENT: We train jiu-jitsu every day in this village. Want to practice?"
+			else:
+				course_label.text = "STUDENT: The dojo is where everyone in town comes to train!"
+			return
+	course_label.text = "Walk up to a house or the dojo door and press E."
+
+func _update_village_hud() -> void:
+	if inside_building:
+		return
+	var doors := [Vector3(18, 0, 8), Vector3(42, 0, 8), Vector3(30, 0, -13)]
+	var nearest := 999.0
+	for door in doors:
+		nearest = min(nearest, Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(door.x, door.z)))
+	var nearest_person := 999.0
+	var person_name := ""
+	for villager in villagers:
+		var npc: Node3D = villager.node
+		var distance: float = Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(npc.global_position.x, npc.global_position.z))
+		if distance < nearest_person:
+			nearest_person = distance
+			person_name = npc.name
+	if nearest < 3.5:
+		course_label.text = "PRESS E TO ENTER  |  V TO RETURN TO CREEK COURSE"
+	elif nearest_person < 2.8:
+		course_label.text = "PRESS E TO TALK TO " + person_name.to_upper()
+	elif course_label.text.begins_with("PRESS E"):
+		course_label.text = "JIUJITSU VILLAGE  |  EXPLORE THE NEIGHBORHOOD"
+
+func _create_player() -> void:
+	player = CharacterBody3D.new()
+	player.name = "Player"
+	player.position = Vector3(0, 1.2, 3.0)
+	add_child(player)
+
+	var collision := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.38
+	capsule.height = 1.8
+	collision.shape = capsule
+	collision.position.y = 0.9
+	player.add_child(collision)
+
+	var body := MeshInstance3D.new()
+	var body_mesh := CapsuleMesh.new()
+	body_mesh.radius = 0.38
+	body_mesh.height = 1.8
+	body.mesh = body_mesh
+	body.position.y = 0.9
+	var gi := StandardMaterial3D.new()
+	gi.albedo_color = Color(0.92, 0.92, 0.88)
+	body.material_override = gi
+	player.add_child(body)
+
+	var belt := MeshInstance3D.new()
+	var belt_mesh := BoxMesh.new()
+	belt_mesh.size = Vector3(0.78, 0.11, 0.48)
+	belt.mesh = belt_mesh
+	belt.position.y = 0.82
+	var belt_mat := StandardMaterial3D.new()
+	belt_mat.albedo_color = Color(0.08, 0.09, 0.12)
+	belt.material_override = belt_mat
+	player.add_child(belt)
+
+	camera_pivot = Node3D.new()
+	camera_pivot.position = player.position + Vector3(0, 1.5, 0)
+	add_child(camera_pivot)
+	camera = Camera3D.new()
+	camera.position = Vector3(0, 3.8, 7.2)
+	camera.look_at_from_position(camera.position, Vector3(0, 0.5, -2), Vector3.UP)
+	camera_pivot.add_child(camera)
+	camera.current = true
+
+func _create_hud() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	course_label = Label.new()
+	course_label.position = Vector2(22, 18)
+	course_label.add_theme_font_size_override("font_size", 22)
+	course_label.add_theme_color_override("font_color", Color.WHITE)
+	course_label.text = "CREEK CROSSING  |  WASD / ARROWS MOVE  |  SPACE JUMP"
+	layer.add_child(course_label)
+	if DisplayServer.is_touchscreen_available() or OS.has_feature("web"):
+		_create_touch_controls(layer)
+
+func _create_touch_controls(layer: CanvasLayer) -> void:
+	var controls := Control.new()
+	controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	controls.mouse_filter = Control.MOUSE_FILTER_PASS
+	layer.add_child(controls)
+	_make_touch_button(controls, "◀", "move_left", Vector2(22, -112), Vector2(76, 76), Vector2(0, 1))
+	_make_touch_button(controls, "▶", "move_right", Vector2(184, -112), Vector2(76, 76), Vector2(0, 1))
+	_make_touch_button(controls, "▲", "move_forward", Vector2(103, -193), Vector2(76, 76), Vector2(0, 1))
+	_make_touch_button(controls, "▼", "move_back", Vector2(103, -112), Vector2(76, 76), Vector2(0, 1))
+	_make_touch_button(controls, "JUMP", "jump", Vector2(-116, -112), Vector2(96, 76), Vector2(1, 1))
+	var village_button := Button.new()
+	village_button.text = "VILLAGE"
+	village_button.position = Vector2(-116, -198)
+	village_button.size = Vector2(96, 72)
+	village_button.anchor_left = 1.0
+	village_button.anchor_right = 1.0
+	village_button.anchor_top = 1.0
+	village_button.anchor_bottom = 1.0
+	village_button.pressed.connect(_toggle_village)
+	controls.add_child(village_button)
+	var interact_button := Button.new()
+	interact_button.text = "ENTER"
+	interact_button.position = Vector2(-116, -278)
+	interact_button.size = Vector2(96, 72)
+	interact_button.anchor_left = 1.0
+	interact_button.anchor_right = 1.0
+	interact_button.anchor_top = 1.0
+	interact_button.anchor_bottom = 1.0
+	interact_button.pressed.connect(_interact_with_building)
+	controls.add_child(interact_button)
+
+func _make_touch_button(parent: Control, caption: String, action_name: String, offset: Vector2, button_size: Vector2, anchor: Vector2) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.position = offset
+	button.size = button_size
+	button.anchor_left = anchor.x
+	button.anchor_right = anchor.x
+	button.anchor_top = anchor.y
+	button.anchor_bottom = anchor.y
+	button.add_theme_font_size_override("font_size", 20)
+	button.modulate = Color(1, 1, 1, 0.82)
+	parent.add_child(button)
+	button.button_down.connect(func(): Input.action_press(action_name))
+	button.button_up.connect(func(): Input.action_release(action_name))
+
+func _update_hud() -> void:
+	if not checkpoint_reached and player.global_position.z <= 2.5:
+		checkpoint_reached = true
+		course_label.text = "CHECKPOINT REACHED  |  KEEP GOING"
+	elif player.global_position.z <= -34.0 and not course_complete:
+		course_complete = true
+		course_label.text = "COURSE COMPLETE!"
+
+func _add_box(object_name: String, position: Vector3, size: Vector3, color: Color, solid := true) -> void:
+	var root: Node3D = StaticBody3D.new() if solid else Node3D.new()
+	root.name = object_name
+	root.position = position
+	add_child(root)
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_instance.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	mesh_instance.material_override = material
+	root.add_child(mesh_instance)
+	if solid:
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		collision.shape = shape
+		root.add_child(collision)
+
+func _add_stone(object_name: String, position: Vector3) -> void:
+	var root := StaticBody3D.new()
+	root.name = object_name
+	root.position = position
+	add_child(root)
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 1.05
+	mesh.bottom_radius = 1.2
+	mesh.height = 0.7
+	mesh.radial_segments = 8
+	mesh_instance.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.49, 0.52, 0.48)
+	mesh_instance.material_override = material
+	root.add_child(mesh_instance)
+	var collision := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = 1.08
+	shape.height = 0.7
+	collision.shape = shape
+	root.add_child(collision)
+
+func _add_log(position: Vector3) -> void:
+	var root := StaticBody3D.new()
+	root.name = "JumpLog"
+	root.position = position
+	add_child(root)
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.42
+	mesh.bottom_radius = 0.42
+	mesh.height = 5.2
+	mesh.radial_segments = 12
+	mesh_instance.mesh = mesh
+	mesh_instance.rotation.z = PI / 2.0
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.34, 0.21, 0.12)
+	mesh_instance.material_override = material
+	root.add_child(mesh_instance)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(5.2, 0.84, 0.84)
+	collision.shape = shape
+	root.add_child(collision)
