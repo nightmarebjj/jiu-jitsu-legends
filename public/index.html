@@ -1062,9 +1062,45 @@ function worldExpedition(){
 
  function spaceDestination(){
   d.innerHTML=`<section class="panel" style="max-width:1050px;margin:auto;padding:26px;text-align:center;background:radial-gradient(ellipse at 50% 20%,#465b9b,#11152f 55%,#070b1d)"><small>JJ LEGENDS · BEYOND EARTH</small><h1 style="font-size:clamp(34px,6vw,70px)">🚀 SPACE STATION</h1><p>You completed the hidden launch-site obstacle course and reached orbit.</p><div style="font-size:64px;margin:24px">🌎　🛰️　🌙</div><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button id="spaceMoon">EXPLORE THE MOON</button><button id="spaceStation">VISIT ORBITAL GYM</button><button id="spaceReturn">RETURN TO EXPEDITION</button></div><p id="spaceMessage" role="status"></p></section>`;
-  $('#spaceReturn').onclick=refresh;
-  $('#spaceMoon').onclick=()=>{$('#spaceMessage').textContent='Moon exploration area discovered. More space activities are coming in the next world-building pass.';};
-  $('#spaceStation').onclick=()=>{$('#spaceMessage').textContent='Orbital Gym is the toughest gym challenge. Its fight and one-time rating reward are being connected next.';};
+  let moonTimer=null;
+  let moonKeyHandler=null;
+  const stopMoon=()=>{
+   if(moonTimer!==null){clearInterval(moonTimer);moonTimer=null;}
+   if(moonKeyHandler){window.removeEventListener('keydown',moonKeyHandler);moonKeyHandler=null;}
+  };
+  $('#spaceReturn').onclick=()=>{stopMoon();refresh();};
+  $('#spaceMoon').onclick=()=>{
+   stopMoon();
+   $('#spaceMessage').innerHTML=`<div style="margin:16px auto;max-width:820px;padding:14px;border:1px solid #8ba9d7;border-radius:14px;background:#090f25">
+    <h2 style="margin:0 0 6px">🌙 LUNAR EXPLORATION</h2><p id="moonStatus">Move with WASD or the arrows. Find and collect all 3 lunar samples.</p>
+    <canvas id="moonCanvas" width="800" height="380" style="display:block;width:100%;height:auto;border:1px solid #687da7;border-radius:10px;background:#10182c;touch-action:none"></canvas>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+     <button type="button" data-moon-move="left">◀</button><button type="button" data-moon-move="up">▲</button><button type="button" data-moon-move="down">▼</button><button type="button" data-moon-move="right">▶</button><button id="moonCollect" class="gold">COLLECT NEARBY SAMPLE</button><button id="moonBack">BACK TO STATION</button>
+    </div></div>`;
+   const canvas=$('#moonCanvas'),ctx=canvas.getContext('2d');
+   const astronaut={x:90,y:285},rocks=[{x:230,y:265,found:false},{x:465,y:185,found:false},{x:680,y:290,found:false}];
+   const drawMoon=()=>{
+    const sky=ctx.createLinearGradient(0,0,0,380);sky.addColorStop(0,'#10172d');sky.addColorStop(1,'#42465b');ctx.fillStyle=sky;ctx.fillRect(0,0,800,380);
+    ctx.fillStyle='#e9edf4';for(let i=0;i<55;i++){const x=(i*137)%800,y=(i*71)%155;ctx.globalAlpha=.25+(i%4)*.12;ctx.fillRect(x,y,2,2);}ctx.globalAlpha=1;
+    ctx.fillStyle='#858b9a';ctx.beginPath();ctx.moveTo(0,280);ctx.quadraticCurveTo(180,225,330,280);ctx.quadraticCurveTo(560,210,800,270);ctx.lineTo(800,380);ctx.lineTo(0,380);ctx.fill();
+    for(const crater of [{x:120,y:325,r:30},{x:350,y:315,r:45},{x:585,y:330,r:36},{x:740,y:290,r:22}]){ctx.fillStyle='#697181';ctx.beginPath();ctx.ellipse(crater.x,crater.y,crater.r,crater.r*.38,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#aeb4c0';ctx.lineWidth=3;ctx.stroke();}
+    for(const rock of rocks)if(!rock.found){ctx.fillStyle='#ffcf70';ctx.beginPath();ctx.arc(rock.x,rock.y,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff1b5';ctx.fillRect(rock.x-2,rock.y-13,4,5);}
+    ctx.fillStyle='#dbe8f7';ctx.beginPath();ctx.arc(astronaut.x,astronaut.y-15,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6aa4ce';ctx.fillRect(astronaut.x-9,astronaut.y-6,18,23);ctx.fillStyle='#e8edf4';ctx.fillRect(astronaut.x-12,astronaut.y+15,8,10);ctx.fillRect(astronaut.x+4,astronaut.y+15,8,10);ctx.fillStyle='#9dd5ed';ctx.fillRect(astronaut.x-6,astronaut.y-18,12,5);
+   };
+   const moveMoon=direction=>{const step=22;if(direction==='left')astronaut.x-=step;if(direction==='right')astronaut.x+=step;if(direction==='up')astronaut.y-=step;if(direction==='down')astronaut.y+=step;astronaut.x=Math.max(20,Math.min(780,astronaut.x));astronaut.y=Math.max(130,Math.min(345,astronaut.y));drawMoon();};
+   moonKeyHandler=e=>{const key=e.key.toLowerCase();const map={a:'left',arrowleft:'left',d:'right',arrowright:'right',w:'up',arrowup:'up',s:'down',arrowdown:'down'};if(map[key]){e.preventDefault();moveMoon(map[key]);}};
+   window.addEventListener('keydown',moonKeyHandler);
+   d.querySelectorAll('[data-moon-move]').forEach(button=>button.onclick=()=>moveMoon(button.dataset.moonMove));
+   $('#moonCollect').onclick=()=>{
+    const target=rocks.find(rock=>!rock.found&&Math.hypot(rock.x-astronaut.x,rock.y-astronaut.y)<48);
+    if(target){target.found=true;const count=rocks.filter(rock=>rock.found).length;$('#moonStatus').textContent=count===3?'MISSION COMPLETE — all 3 lunar samples collected!':'Lunar samples collected: '+count+'/3. Find the remaining samples.';drawMoon();}
+    else $('#moonStatus').textContent='Move closer to a glowing lunar sample before collecting it.';
+   };
+   $('#moonBack').onclick=()=>{stopMoon();spaceDestination();};
+   drawMoon();
+   moonTimer=setInterval(drawMoon,1000);
+  };
+  $('#spaceStation').onclick=()=>{stopMoon();challengeGym('orbital-gym');};
  }
  refresh();
  void sync();
