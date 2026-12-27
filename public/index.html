@@ -1117,16 +1117,9 @@ function worldExpedition(){
  void sync();
 }
 function openGodotExplore(){
- show('detail');
- const d=$('#detail');
- d.innerHTML=`<section style="max-width:1500px;margin:0 auto;padding:12px">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-   <div><small>JIU-JITSU LEGENDS · EXPLORE THE GYM</small><h1 style="margin:4px 0">JIU-JITSU VILLAGE</h1><p style="margin:0;color:#c8d9ee">Free roam, find gym entrances, take on obstacle trials, drive around and explore.</p></div>
-   <button id="exploreGodotBack" type="button">BACK TO LOBBY</button>
-  </div>
-  <iframe title="Explore the Gym 3D world" src="/godot/" allow="fullscreen; gamepad; autoplay" style="display:block;width:100%;height:min(82vh,900px);min-height:520px;border:2px solid #526a9c;border-radius:14px;background:#070b1d"></iframe>
- </section>`;
- $('#exploreGodotBack').onclick=()=>page('home');
+ // Reuse the original JiuJitsu Village world, now rendered by the site's
+ // Three.js WebGL engine. This keeps its original layout and interactions.
+ gymWalk({x:0,z:5,yaw:0});
 }
 function gymWalk(startAt=null){
  gymWalkCleanup?.();show('detail');
