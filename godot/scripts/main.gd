@@ -33,9 +33,12 @@ func _ready() -> void:
 	_build_environment()
 	_build_course()
 	_build_village()
-	# Explore the Gym starts at the Neighborhood Dojo; the village is open immediately.
+	# Spawn in the familiar gym interior; the village remains freely explorable.
 	in_village = true
+	inside_building = true
+	nearby_building = "NeighborhoodDojo"
 	_create_player()
+	current_building_root = get_node_or_null("NeighborhoodDojo")
 	_create_hud()
 	_load_progress()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -678,15 +681,6 @@ func _interact_with_building() -> void:
 	]
 	for option in options:
 		if Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(option.door.x, option.door.z)) < 3.2:
-			if option.name == "NeighborhoodDojo" and not course_complete:
-				# Discovering the first gym entrance starts its obstacle approach.
-				in_village = false
-				inside_building = false
-				player.global_position = Vector3(0, 1.2, 3.0)
-				player.velocity = Vector3.ZERO
-				camera_pivot.global_position = player.global_position + Vector3(0, 1.5, 0)
-				course_label.text = "NEIGHBORHOOD DOJO TRIAL  |  COMPLETE THE OBSTACLE APPROACH TO ENTER"
-				return
 			nearby_building = option.name
 			current_building_root = get_node_or_null(nearby_building) as Node3D
 			if current_building_root:
@@ -737,7 +731,7 @@ func _update_village_hud() -> void:
 func _create_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
-	player.position = Vector3(30, 1.2, -10.0)
+	player.position = Vector3(30, 1.2, -20.0)
 	add_child(player)
 
 	var collision := CollisionShape3D.new()
@@ -815,7 +809,7 @@ func _create_hud() -> void:
 	course_label.position = Vector2(22, 18)
 	course_label.add_theme_font_size_override("font_size", 22)
 	course_label.add_theme_color_override("font_color", Color.WHITE)
-	course_label.text = "JIU-JITSU VILLAGE  |  EXPLORE FREELY  |  FIND THE DOJO TO START ITS TRIAL"
+	course_label.text = "JIU-JITSU VILLAGE  |  SPAWNED IN THE GYM  |  E EXIT TO EXPLORE"
 	layer.add_child(course_label)
 	explorer_map = ExplorerMap.new()
 	explorer_map.name = "ExplorationMap"
