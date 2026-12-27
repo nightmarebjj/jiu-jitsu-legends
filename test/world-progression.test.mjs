@@ -35,4 +35,5 @@ test('all five expedition routes use physical Three.js obstacle courses',()=>{
   assert.match(html,/function surfaceAt\(x,z\)/);
   assert.match(html,/callbacks\.onComplete\?\.\(\)/);
   assert.match(html,/data-creek-move="forward"/);
+  assert.match(html,/data-creek-move="back"/);
 });
