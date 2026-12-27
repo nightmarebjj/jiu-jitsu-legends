@@ -225,6 +225,12 @@ func _build_environment() -> void:
 	var world_env := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_SKY
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.fog_enabled = true
+	environment.fog_light_color = Color(0.63, 0.73, 0.78)
+	environment.fog_density = 0.0018
+	environment.adjustment_enabled = true
+	environment.adjustment_saturation = 1.08
 	environment.sky = Sky.new()
 	environment.sky.sky_material = ProceduralSkyMaterial.new()
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -282,6 +288,7 @@ func _build_village() -> void:
 	_add_tree(Vector3(12, 0, 17))
 	_add_tree(Vector3(48, 0, 17))
 	_build_street_furniture()
+	_build_neighborhood_details()
 	_create_villager("GiStudentBlue", Vector3(26, 0, 9), Color(0.86, 0.9, 0.98), 2.8, 0.0)
 	_create_villager("GiStudentWhite", Vector3(34, 0, -5), Color(0.92, 0.92, 0.86), 3.2, 1.7)
 	_create_villager("Coach", Vector3(29, 0, -13), Color(0.25, 0.34, 0.56), 1.8, 3.1)
@@ -303,10 +310,25 @@ func _build_house(house_name: String, center: Vector3, wall_color: Color, roof_c
 	_house_box(root, "RightWall", Vector3(4.85, 2.7, 0), Vector3(0.3, 5.2, 10), wall_color)
 	_house_box(root, "FrontLeftWall", Vector3(-3.65, 2.7, 4.85), Vector3(2.4, 5.2, 0.3), wall_color)
 	_house_box(root, "FrontRightWall", Vector3(3.65, 2.7, 4.85), Vector3(2.4, 5.2, 0.3), wall_color)
-	_house_box(root, "Roof", Vector3(0, 5.45, 0), Vector3(11, 0.5, 11), roof_color)
+	var roof_root := StaticBody3D.new()
+	roof_root.name = "Roof"
+	root.add_child(roof_root)
+	_roof_panel(roof_root, "LeftRoofSlope", Vector3(-2.72, 6.08, 0), Vector3(6.2, 0.28, 11.2), 0.32, roof_color)
+	_roof_panel(roof_root, "RightRoofSlope", Vector3(2.72, 6.08, 0), Vector3(6.2, 0.28, 11.2), -0.32, roof_color)
+	_house_box(root, "FrontGableTrim", Vector3(0, 5.75, 5.03), Vector3(10.4, 0.18, 0.18), roof_color, false)
+	_house_box(root, "BackGableTrim", Vector3(0, 5.75, -5.03), Vector3(10.4, 0.18, 0.18), roof_color, false)
 	_house_box(root, "Door", Vector3(0, 1.45, 4.88), Vector3(2.2, 2.9, 0.12), Color(0.28, 0.16, 0.09), false)
 	_house_box(root, "WindowLeft", Vector3(-3.1, 3.0, 5.02), Vector3(1.1, 1.2, 0.06), Color(0.22, 0.62, 0.77), false)
 	_house_box(root, "WindowRight", Vector3(3.1, 3.0, 5.02), Vector3(1.1, 1.2, 0.06), Color(0.22, 0.62, 0.77), false)
+	for window_x in [-3.1, 3.1]:
+		_house_box(root, "WindowFrame", Vector3(window_x, 3.0, 5.08), Vector3(1.28, 1.38, 0.08), Color(0.91, 0.88, 0.77), false)
+		_house_box(root, "WindowMullionVertical", Vector3(window_x, 3.0, 5.14), Vector3(0.07, 1.2, 0.06), Color(0.91, 0.88, 0.77), false)
+		_house_box(root, "WindowMullionHorizontal", Vector3(window_x, 3.0, 5.14), Vector3(1.15, 0.07, 0.06), Color(0.91, 0.88, 0.77), false)
+	for post_x in [-2.0, 2.0]:
+		_house_box(root, "PorchPost", Vector3(post_x, 1.55, 5.9), Vector3(0.18, 3.1, 0.18), Color(0.9, 0.86, 0.73))
+	_house_box(root, "PorchCanopy", Vector3(0, 3.2, 5.9), Vector3(5.0, 0.22, 2.0), roof_color)
+	_house_box(root, "DoorFrame", Vector3(0, 1.5, 5.08), Vector3(2.45, 3.12, 0.12), Color(0.92, 0.87, 0.73), false)
+	_house_box(root, "DoorHandle", Vector3(0.72, 1.45, 5.0), Vector3(0.08, 0.08, 0.08), Color(0.82, 0.65, 0.24), false)
 	_house_box(root, "InteriorRug", Vector3(0, 0.31, -0.6), Vector3(4.2, 0.05, 3.2), Color(0.55, 0.22, 0.18), false)
 	_house_box(root, "InteriorTable", Vector3(0, 0.85, -2.4), Vector3(2.2, 0.12, 1.1), Color(0.35, 0.22, 0.13), false)
 	_house_box(root, "InteriorTableLegs", Vector3(0, 0.55, -2.4), Vector3(0.12, 0.65, 0.12), Color(0.25, 0.16, 0.1), false)
@@ -320,6 +342,48 @@ func _build_house(house_name: String, center: Vector3, wall_color: Color, roof_c
 	_house_box(root, "Bookcase", Vector3(4.0, 1.4, -1.4), Vector3(0.65, 2.6, 2.3), Color(0.35, 0.22, 0.13), false)
 	_house_box(root, "FrontStep", Vector3(0, 0.15, 5.65), Vector3(3.4, 0.3, 1.5), Color(0.55, 0.55, 0.5))
 	_house_box(root, "RoofTrim", Vector3(0, 5.12, 0), Vector3(11.2, 0.18, 11.2), roof_color, false)
+
+func _roof_panel(parent: Node3D, panel_name: String, position: Vector3, dimensions: Vector3, angle: float, color: Color) -> void:
+	var panel := MeshInstance3D.new()
+	panel.name = panel_name
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	panel.mesh = mesh
+	panel.position = position
+	panel.rotation.z = angle
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.78
+	panel.material_override = material
+	parent.add_child(panel)
+
+func _build_neighborhood_details() -> void:
+	# Layered street surfaces, curbs, driveways and garden edges give the block depth.
+	for z in range(-26, 35, 4):
+		_add_box("RoadCenterDash", Vector3(30, 0.075, float(z)), Vector3(0.12, 0.025, 1.8), Color(0.91, 0.79, 0.38), false)
+		_add_box("WestCurb", Vector3(25.7, 0.13, float(z)), Vector3(0.22, 0.18, 3.9), Color(0.72, 0.72, 0.67), false)
+		_add_box("EastCurb", Vector3(34.3, 0.13, float(z)), Vector3(0.22, 0.18, 3.9), Color(0.72, 0.72, 0.67), false)
+	for house_x in [18.0, 42.0]:
+		_add_box("Driveway", Vector3(house_x, 0.035, 10.1), Vector3(5.2, 0.07, 5.2), Color(0.43, 0.45, 0.44), false)
+		_add_box("FrontGardenBed", Vector3(house_x - 4.0, 0.16, 6.2), Vector3(1.8, 0.28, 3.8), Color(0.22, 0.28, 0.15), false)
+		_add_box("GardenStoneEdge", Vector3(house_x - 4.0, 0.28, 6.2), Vector3(2.0, 0.12, 4.0), Color(0.56, 0.52, 0.43), false)
+		for flower_index in range(5):
+			var flower := MeshInstance3D.new()
+			var flower_mesh := SphereMesh.new()
+			flower_mesh.radius = 0.18
+			flower_mesh.height = 0.28
+			flower.mesh = flower_mesh
+			flower.position = Vector3(house_x - 4.0 + sin(float(flower_index) * 1.3) * 0.5, 0.48, 4.9 + float(flower_index) * 0.62)
+			var flower_material := StandardMaterial3D.new()
+			flower_material.albedo_color = [Color(0.9, 0.35, 0.38), Color(0.96, 0.72, 0.22), Color(0.78, 0.56, 0.86)][flower_index % 3]
+			flower.material_override = flower_material
+			add_child(flower)
+	# Extra canopy clusters and planted street edges, not flat billboard scenery.
+	for tree_position in [Vector3(9, 0, -19), Vector3(51, 0, -19), Vector3(9, 0, 27), Vector3(51, 0, 27), Vector3(16, 0, -28), Vector3(44, 0, -28)]:
+		_add_tree(tree_position)
+	for z in [-20.0, -4.0, 12.0, 28.0]:
+		_add_box("SidewalkExpansionJoint", Vector3(24.5, 0.125, z), Vector3(2.4, 0.015, 0.035), Color(0.43, 0.45, 0.42), false)
+		_add_box("SidewalkExpansionJoint", Vector3(35.5, 0.125, z), Vector3(2.4, 0.015, 0.035), Color(0.43, 0.45, 0.42), false)
 
 func _build_dojo(center: Vector3) -> void:
 	var root := Node3D.new()
@@ -383,7 +447,21 @@ func _add_tree(position: Vector3) -> void:
 	crown.position = position + Vector3(0, 3.4, 0)
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.13, 0.34, 0.16)
+	material.roughness = 0.92
 	crown.material_override = material
+	# Three overlapping crowns create a fuller, irregular leafy silhouette.
+	for cluster in [Vector3(-0.9, 0.1, 0.35), Vector3(0.85, -0.05, -0.3), Vector3(0.1, 0.75, 0.15)]:
+		var leaf := MeshInstance3D.new()
+		var leaf_mesh := SphereMesh.new()
+		leaf_mesh.radius = 1.45
+		leaf_mesh.height = 2.9
+		leaf.mesh = leaf_mesh
+		leaf.position = crown.position + cluster
+		var leaf_material := StandardMaterial3D.new()
+		leaf_material.albedo_color = Color(0.12, 0.31, 0.14) if cluster.y < 0.5 else Color(0.17, 0.39, 0.18)
+		leaf_material.roughness = 0.96
+		leaf.material_override = leaf_material
+		add_child(leaf)
 	# Solid trunk and canopy keep the village from feeling like a walk-through diorama.
 	var canopy_body := StaticBody3D.new()
 	canopy_body.name = "TreeCanopyCollision"
