@@ -5,6 +5,9 @@ const JUMP_VELOCITY := 7.8
 const MOUSE_SENSITIVITY := 0.0025
 
 var player: CharacterBody3D
+var current_vehicle: CharacterBody3D
+var vehicle_speed := 0.0
+var vehicle_crash_count := 0
 var camera_pivot: Node3D
 var camera: Camera3D
 var course_label: Label
@@ -30,6 +33,8 @@ func _ready() -> void:
 	_build_environment()
 	_build_course()
 	_build_village()
+	# Explore the Gym starts at the Neighborhood Dojo; the village is open immediately.
+	in_village = true
 	_create_player()
 	_create_hud()
 	_load_progress()
@@ -77,8 +82,12 @@ func _process(delta: float) -> void:
 			opponent_left.rotation.z = sin(opponent_phase) * 0.18
 			opponent_right.rotation.z = -sin(opponent_phase) * 0.18
 
+	# Vehicle controls are active only while seated in a car.
 func _physics_process(delta: float) -> void:
 	if player == null:
+		return
+	if current_vehicle:
+		_update_vehicle_drive(delta)
 		return
 	if not player.is_on_floor():
 		player.velocity.y -= 22.0 * delta
@@ -624,6 +633,11 @@ func _toggle_village() -> void:
 	course_label.text = "JIUJITSU VILLAGE  |  E ENTER HOUSE / DOJO  |  V RETURN TO COURSE" if in_village else "CREEK CROSSING  |  WASD MOVE  |  SPACE JUMP  |  V VILLAGE"
 
 func _interact_with_building() -> void:
+	if current_vehicle:
+		_exit_vehicle()
+		return
+	if _try_enter_vehicle():
+		return
 	if inside_building and nearby_building == "NeighborhoodDojo" and course_complete and not dojo_challenge_complete:
 		if not dojo_challenge_started:
 			dojo_challenge_started = true
@@ -665,6 +679,15 @@ func _interact_with_building() -> void:
 	]
 	for option in options:
 		if Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(option.door.x, option.door.z)) < 3.2:
+			if option.name == "NeighborhoodDojo" and not course_complete:
+				# Discovering the first gym entrance starts its obstacle approach.
+				in_village = false
+				inside_building = false
+				player.global_position = Vector3(0, 1.2, 3.0)
+				player.velocity = Vector3.ZERO
+				camera_pivot.global_position = player.global_position + Vector3(0, 1.5, 0)
+				course_label.text = "NEIGHBORHOOD DOJO TRIAL  |  COMPLETE THE OBSTACLE APPROACH TO ENTER"
+				return
 			nearby_building = option.name
 			current_building_root = get_node_or_null(nearby_building) as Node3D
 			if current_building_root:
@@ -715,7 +738,7 @@ func _update_village_hud() -> void:
 func _create_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
-	player.position = Vector3(0, 1.2, 3.0)
+	player.position = Vector3(30, 1.2, -10.0)
 	add_child(player)
 
 	var collision := CollisionShape3D.new()
@@ -793,7 +816,7 @@ func _create_hud() -> void:
 	course_label.position = Vector2(22, 18)
 	course_label.add_theme_font_size_override("font_size", 22)
 	course_label.add_theme_color_override("font_color", Color.WHITE)
-	course_label.text = "CREEK CROSSING  |  WASD / ARROWS MOVE  |  SPACE JUMP"
+	course_label.text = "JIU-JITSU VILLAGE  |  EXPLORE FREELY  |  FIND THE DOJO TO START ITS TRIAL"
 	layer.add_child(course_label)
 	explorer_map = ExplorerMap.new()
 	explorer_map.name = "ExplorationMap"
@@ -862,7 +885,12 @@ func _update_hud() -> void:
 	elif player.global_position.z <= -34.0 and not course_complete:
 		course_complete = true
 		_save_progress()
-		course_label.text = "COURSE COMPLETE!"
+		# Return to the discovered gym entrance after the obstacle approach.
+		in_village = true
+		player.global_position = Vector3(30, 1.2, -10)
+		player.velocity = Vector3.ZERO
+		camera_pivot.global_position = player.global_position + Vector3(0, 1.5, 0)
+		course_label.text = "OBSTACLE APPROACH COMPLETE  |  RETURN TO THE DOJO ENTRANCE"
 
 func _add_box(object_name: String, position: Vector3, size: Vector3, color: Color, solid := true) -> void:
 	var root: Node3D = StaticBody3D.new() if solid else Node3D.new()
@@ -992,8 +1020,65 @@ func _build_parked_vehicles() -> void:
 	_build_parked_car("BlueHatchback", Vector3(20.8, 0.08, 11.0), Color(0.12, 0.31, 0.62), 0.0)
 	_build_parked_car("WhiteSUV", Vector3(39.2, 0.08, 11.0), Color(0.78, 0.8, 0.78), PI)
 
+
+func _try_enter_vehicle() -> bool:
+	for car_name in ["BlueHatchback", "WhiteSUV"]:
+		var car := get_node_or_null(car_name) as CharacterBody3D
+		if car and player.global_position.distance_to(car.global_position) < 3.8:
+			current_vehicle = car
+			vehicle_speed = 0.0
+			player.visible = false
+			player.collision_layer = 0
+			player.collision_mask = 0
+			course_label.text = "DRIVING  |  W ACCELERATE  S REVERSE  A/D STEER  E EXIT"
+			return true
+	return false
+
+func _exit_vehicle() -> void:
+	if current_vehicle == null:
+		return
+	player.global_position = current_vehicle.global_position + current_vehicle.global_basis.x * 2.3 + Vector3(0, 0.2, 0)
+	player.velocity = Vector3.ZERO
+	player.visible = true
+	player.collision_layer = 1
+	player.collision_mask = 1
+	camera_pivot.global_position = player.global_position + Vector3(0, 1.5, 0)
+	current_vehicle = null
+	vehicle_speed = 0.0
+	course_label.text = "JIU-JITSU VILLAGE  |  EXPLORE FREELY"
+
+func _update_vehicle_drive(delta: float) -> void:
+	var car := current_vehicle
+	if car == null:
+		return
+	var throttle := Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
+	var steering := Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
+	var target_speed := throttle * 17.0
+	vehicle_speed = move_toward(vehicle_speed, target_speed, (12.0 if abs(throttle) > 0.01 else 7.0) * delta)
+	if abs(vehicle_speed) > 0.35:
+		car.rotation.y -= steering * delta * 1.45 * sign(vehicle_speed)
+	car.velocity.x = -car.global_basis.z.x * vehicle_speed
+	car.velocity.z = -car.global_basis.z.z * vehicle_speed
+	car.velocity.y -= 22.0 * delta
+	car.move_and_slide()
+	for index in range(car.get_slide_collision_count()):
+		var impact := car.get_slide_collision(index)
+		var obstacle := impact.get_collider() as Node3D
+		if obstacle and (obstacle.name.contains("Wall") or obstacle.name.contains("Door")):
+			obstacle.visible = false
+			var obstacle_shape := obstacle.get_node_or_null("CollisionShape3D") as CollisionShape3D
+			if obstacle_shape:
+				obstacle_shape.set_deferred("disabled", true)
+			vehicle_crash_count += 1
+			vehicle_speed *= -0.18
+			course_label.text = "CRASH! HOUSE DAMAGE %d  |  KEEP EXPLORING" % vehicle_crash_count
+	player.global_position = car.global_position
+	camera_pivot.global_position = camera_pivot.global_position.lerp(car.global_position + Vector3(0, 1.7, 0), 1.0 - exp(-7.0 * delta))
+	camera_pivot.rotation.y = car.rotation.y
+	_update_exploration_map()
+
 func _build_parked_car(car_name: String, position: Vector3, paint: Color, heading: float) -> void:
-	var car := StaticBody3D.new()
+	var car := CharacterBody3D.new()
 	car.name = car_name
 	car.position = position
 	car.rotation.y = heading
@@ -1072,3 +1157,4 @@ func _build_parked_car(car_name: String, position: Vector3, paint: Color, headin
 	collision.shape = collision_shape
 	collision.position.y = 0.9
 	car.add_child(collision)
+	car.set_meta("driveable", true)
