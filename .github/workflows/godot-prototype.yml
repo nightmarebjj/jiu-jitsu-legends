@@ -40,7 +40,7 @@ jobs:
       - name: Export playable Web build
         run: |
           mkdir -p godot/build/web
-          godot --headless --path godot --export-release "Web" godot/build/web/index.html
+          godot --headless --path godot --export-release "Web" build/web/index.html
           test -s godot/build/web/index.html
           find godot/build/web -maxdepth 1 -type f -printf '%f %s bytes\\n'
       - name: Publish Godot build to existing live site
