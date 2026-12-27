@@ -156,7 +156,7 @@ const server=createServer(async(req,res)=>{
       if(!existsSync(assetPath)){json(res,404,{error:'3D build is not published yet.'});return;}
       const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.wasm':'application/wasm','.pck':'application/octet-stream','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8'};
       const content=readFileSync(assetPath);
-      res.writeHead(200,{'content-type':types[extname(assetPath)]||'application/octet-stream','cache-control':extname(assetPath)==='.html'?'no-cache':'public, max-age=31536000, immutable','x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin','cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'require-corp','cross-origin-resource-policy':'same-origin'});
+      res.writeHead(200,{'content-type':types[extname(assetPath)]||'application/octet-stream','cache-control':'no-cache, no-store, must-revalidate','x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin','cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'require-corp','cross-origin-resource-policy':'same-origin'});
       res.end(req.method==='HEAD'?'':content);
       return;
     }
