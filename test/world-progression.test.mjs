@@ -24,6 +24,15 @@ test('Neighborhood Dojo stays locked until Creek Crossing is completed',()=>{
   );
 });
 
+test('the first Neighborhood Dojo is a physical outdoor building with a door-triggered challenge',()=>{
+  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+  assert.match(html,/function drawNeighborhoodDojo\(x,z\)/);
+  assert.match(html,/drawNeighborhoodDojo\(0,66\)/);
+  assert.match(html,/name:'NEIGHBORHOOD DOJO',[\s\S]*?action:'CHALLENGE GYM'/);
+  assert.match(html,/startNeighborhoodDojoChallenge/);
+  assert.match(html,/world-gym-start/);
+});
+
 test('all five expedition routes use physical Three.js obstacle courses',()=>{
   const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
   assert.match(html,/function runCourse\(id\)\{const course=courses\.find\(c=>c\.id===id\);if\(course\)runPhysicalCourse\(course\);\}/);
