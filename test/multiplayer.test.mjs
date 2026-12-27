@@ -699,3 +699,15 @@ test('Explore the Gym shares live player positions independently of combat rooms
   assert.equal(f.poll(leo).explorePlayers.length,0);
   assert.equal(f.send(maya,'explore-position',{x:999,y:0,z:-999,yaw:0}).explorePlayers.length,0);
 });
+
+
+test('Explore the Gym presence is isolated to the matching online room',()=>{
+  const f=fixture(['Public A','Public B','Public C']);
+  const [a,b,c]=f.members;
+  f.send(a,'explore-position',{x:1,y:0,z:2,yaw:0,roomCode:'12345'});
+  f.send(b,'explore-position',{x:3,y:0,z:4,yaw:0,roomCode:'12345'});
+  f.send(c,'explore-position',{x:5,y:0,z:6,yaw:0,roomCode:'67890'});
+  assert.deepEqual(f.poll(a).explorePlayers.map(p=>p.id),[b.id]);
+  assert.deepEqual(f.poll(c).explorePlayers.map(p=>p.id),[]);
+  assert.throws(()=>f.send(a,'explore-position',{x:0,y:0,z:0,yaw:0,roomCode:'BAD'}),/room code/i);
+});
