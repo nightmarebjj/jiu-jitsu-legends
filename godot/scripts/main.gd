@@ -150,11 +150,15 @@ func _load_progress() -> void:
 	_apply_saved_gi_style()
 
 func _apply_saved_gi_style() -> void:
-	var gi := player.get_node_or_null("GiJacket") as MeshInstance3D if player else null
-	var gi_material := gi.material_override as StandardMaterial3D if gi else null
+	var gi: MeshInstance3D = null
+	if player:
+		gi = player.get_node_or_null("GiJacket") as MeshInstance3D
+	var gi_material: StandardMaterial3D = null
+	if gi:
+		gi_material = gi.material_override as StandardMaterial3D
 	var gi_colors := [Color(0.92, 0.92, 0.88), Color(0.16, 0.28, 0.68), Color(0.12, 0.12, 0.14), Color(0.68, 0.18, 0.2)]
 	if gi_material:
-		gi_material.albedo_color = gi_colors[clamp(dojo_gi_style, 0, 3)]
+		gi_material.albedo_color = gi_colors[int(clamp(dojo_gi_style, 0, 3))]
 
 func _save_progress() -> void:
 	var save := ConfigFile.new()
