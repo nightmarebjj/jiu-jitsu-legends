@@ -731,8 +731,11 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       }
       case 'explore-position':{
         if(![data.x,data.y,data.z,data.yaw].every(Number.isFinite))throw problem('Invalid Explore the Gym position.');
+        const roomCode=String(data.roomCode||'').trim().toUpperCase();
+        if(roomCode&&!/^\\d{5,6}$/.test(roomCode))throw problem('Invalid Explore room code.');
         account.explorePosition={x:clamp(data.x,-250,250),y:clamp(data.y,-5,40),z:clamp(data.z,-250,250),
           yaw:((data.yaw%6.28318530718)+6.28318530718)%6.28318530718,
+          roomCode,
           color:/^#[0-9a-f]{6}$/i.test(data.color||'')?data.color:'#e8e8e8',
           skin:/^#[0-9a-f]{6}$/i.test(data.skin||'')?data.skin:'#b77b54',updatedAt:now()};
         break;
@@ -869,6 +872,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       me:{id:account.id,name:account.name,rank:memberRank,rating:account.matches>0||account.world.completedGyms.length?account.rating:0,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
         losses:account.losses,draws:account.draws,matches:account.matches,submissions:account.submissions,world:account.world},
       explorePlayers:[...accounts.values()].filter(player=>player.id!==account.id&&player.explorePosition&&
+        player.explorePosition.roomCode===(account.explorePosition?.roomCode||'')&&
         now()-player.explorePosition.updatedAt<5000&&now()-player.lastSeen<=liveFor).map(player=>({
           id:player.id,name:player.name,...player.explorePosition
         })).slice(0,40),
