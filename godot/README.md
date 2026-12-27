@@ -16,7 +16,7 @@ This is a separate Godot 4 project being built alongside the current browser gam
 - Creek Crossing scene with physical stepping stones, water, a jump log, checkpoint, and finish marker.
 - A separate explorable JiuJitsu Village zone (press **V**) with two enterable houses, a furnished dojo interior, street furniture, trees, and gi-wearing residents with collision and conversations.
 - Walking gi-wearing residents with proximity conversations; the coach points players toward the first course.
-- First Creek Crossing checkpoint and water hazard; falling into the creek returns the player to the start or checkpoint.\n- A first Neighborhood Dojo spar challenge unlocked after Creek Crossing; complete three close-range grappling exchanges for 20 rating.\n- Local save data for course completion, checkpoint, one-time dojo attempt, spar progress, and rating.\n- Touchscreen movement, jump, village, enter/interact controls, plus horizontal finger-drag camera control.\n- Simple lighting with shadows disabled.
+- First Creek Crossing checkpoint and water hazard; falling into the creek returns the player to the start or checkpoint.\n- A first Neighborhood Dojo spar challenge unlocked after Creek Crossing; complete three close-range grappling exchanges for 20 rating.\n- Local save data for course completion, checkpoint, one-time dojo attempt, spar progress, rating, and explored map cells.\n- A mini-map that reveals a 48 m diameter around the player and keeps unexplored areas black.\n- Touchscreen movement, jump, village, enter/interact controls, plus horizontal finger-drag camera control.\n- Simple lighting with shadows disabled.
 
 ## Next migration stages
 
