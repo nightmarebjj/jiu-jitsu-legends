@@ -46,6 +46,7 @@ test('outdoor free roam has a persistent black-fog map limited to twice eyesight
   assert.match(html,/exploredMapStorageKey/);
   assert.match(html,/Math\.hypot\(wx-player\.x,wz-player\.z\)<=radius/);
   assert.match(html,/EXPLORED · 48m/);
+  assert.match(html,/Math\.abs\(wx\)<10&&wz>58&&wz<74\?'#496b9b'/);
 });
 
 test('the three unwanted standalone training buttons are removed while Explore the Gym remains',()=>{
