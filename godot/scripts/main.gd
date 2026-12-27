@@ -31,14 +31,18 @@ var explorer_map
 func _ready() -> void:
 	_setup_input()
 	_build_environment()
-	_build_course()
 	_build_village()
-	# Spawn in the familiar gym interior; the village remains freely explorable.
+	# Spawn inside the original dojo; this scene is village-only.
 	in_village = true
 	inside_building = true
 	nearby_building = "NeighborhoodDojo"
 	_create_player()
 	current_building_root = get_node_or_null("NeighborhoodDojo")
+	var starting_roof := current_building_root.get_node_or_null("DojoRoof") as StaticBody3D if current_building_root else null
+	if starting_roof:
+		starting_roof.visible = false
+		starting_roof.collision_layer = 0
+		starting_roof.collision_mask = 0
 	_create_hud()
 	_load_progress()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -50,9 +54,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Finger-drag rotates only horizontally; there is deliberately no vertical look.
 		camera_pivot.rotate_y(-event.relative.x * MOUSE_SENSITIVITY * 1.8)
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_V:
-			_toggle_village()
-		elif event.physical_keycode == KEY_E and in_village:
+		if event.physical_keycode == KEY_E and in_village:
 			_interact_with_building()
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -117,13 +119,10 @@ func _physics_process(delta: float) -> void:
 		_update_village_hud()
 
 	if player.global_position.y < -3.0:
-		if in_village:
-			player.global_position = Vector3(30, 1.2, 10)
-			inside_building = false
-			nearby_building = ""
-			current_building_root = null
-		else:
-			player.global_position = Vector3(0, 1.2, -3.0) if checkpoint_reached else Vector3(0, 1.2, 3.0)
+		player.global_position = Vector3(0, 1.2, 58) if inside_building else Vector3(0, 1.2, 48)
+		inside_building = false
+		nearby_building = ""
+		current_building_root = null
 		player.velocity = Vector3.ZERO
 		course_label.text = "You fell! Back to the last checkpoint."
 
@@ -318,35 +317,60 @@ func _build_course() -> void:
 			add_child(reed)
 
 func _build_village() -> void:
-	_add_box("VillageGrass", Vector3(30, -0.35, 4), Vector3(70, 0.7, 70), Color(0.24, 0.43, 0.22))
-	_add_box("VillageRoad", Vector3(30, 0.015, 4), Vector3(8, 0.08, 66), Color(0.19, 0.21, 0.23), false)
-	_add_box("SidewalkWest", Vector3(24.5, 0.06, 4), Vector3(2.5, 0.12, 66), Color(0.62, 0.62, 0.57), false)
-	_add_box("SidewalkEast", Vector3(35.5, 0.06, 4), Vector3(2.5, 0.12, 66), Color(0.62, 0.62, 0.57), false)
-	_build_house("BlueHouse", Vector3(18, 0, 2), Color(0.72, 0.79, 0.86), Color(0.22, 0.31, 0.43))
-	_build_house("WarmHouse", Vector3(42, 0, 2), Color(0.86, 0.72, 0.54), Color(0.42, 0.25, 0.18))
-	_build_dojo(Vector3(30, 0, -20))
-	_add_tree(Vector3(12, 0, -8))
-	_add_tree(Vector3(48, 0, -8))
-	_add_tree(Vector3(12, 0, 17))
-	_add_tree(Vector3(48, 0, 17))
+	# Original JiuJitsu Village footprint: central dojo, town square, market,
+	# park/pond, main streets and the same twelve residential plots.
+	_add_box("VillageGrass", Vector3(0, -0.35, 48), Vector3(230, 0.7, 190), Color(0.36, 0.53, 0.30))
+	_add_box("MainRoadNorth", Vector3(0, 0.015, 27), Vector3(220, 0.08, 13), Color(0.19, 0.21, 0.23), false)
+	_add_box("MainRoadSouth", Vector3(0, 0.015, 60), Vector3(220, 0.08, 11), Color(0.19, 0.21, 0.23), false)
+	_add_box("AcademyAvenue", Vector3(-5, 0.015, 45), Vector3(10, 0.08, 95), Color(0.19, 0.21, 0.23), false)
+	for road_z in [35.0, 54.0, 86.0, 118.0]:
+		_add_box("ResidentialSidewalk", Vector3(0, 0.06, road_z), Vector3(220, 0.12, 2.25), Color(0.65, 0.64, 0.59), false)
+	_add_box("VillageGreen", Vector3(-34, 0.02, 91), Vector3(42, 0.12, 36), Color(0.25, 0.48, 0.27), false)
+	_add_box("VillagePond", Vector3(-34, 0.12, 91), Vector3(18, 0.16, 11), Color(0.10, 0.43, 0.56), false)
+	_add_box("TownSquare", Vector3(0, 0.02, 47), Vector3(24, 0.12, 13), Color(0.65, 0.61, 0.52), false)
+	_add_box("MarketHall", Vector3(0, 0.8, 47), Vector3(9, 1.5, 5), Color(0.55, 0.29, 0.20), false)
+	_add_box("MarketRoof", Vector3(0, 1.75, 47), Vector3(10, 0.45, 5.8), Color(0.28, 0.20, 0.16), false)
+	var homes := [
+		["YourHouse", Vector3(-18, 0, 44), Color(0.82, 0.64, 0.43), Color(0.42, 0.22, 0.18)],
+		["OakHouse", Vector3(18, 0, 44), Color(0.82, 0.78, 0.65), Color(0.25, 0.34, 0.43)],
+		["BlueHouse", Vector3(-39, 0, 77), Color(0.55, 0.72, 0.81), Color(0.20, 0.30, 0.42)],
+		["BrickHouse", Vector3(39, 0, 77), Color(0.72, 0.43, 0.34), Color(0.38, 0.21, 0.19)],
+		["RanchHouse", Vector3(-30, 0, 99), Color(0.80, 0.71, 0.50), Color(0.48, 0.38, 0.23)],
+		["ModernHouse", Vector3(31, 0, 99), Color(0.62, 0.70, 0.72), Color(0.20, 0.29, 0.34)],
+		["GardenCottage", Vector3(-80, 0, 35), Color(0.81, 0.75, 0.61), Color(0.55, 0.30, 0.22)],
+		["LakeHouse", Vector3(80, 0, 35), Color(0.62, 0.73, 0.77), Color(0.26, 0.40, 0.48)],
+		["SunnyHouse", Vector3(-80, 0, 67), Color(0.84, 0.73, 0.42), Color(0.46, 0.29, 0.20)],
+		["Townhouse", Vector3(80, 0, 67), Color(0.72, 0.67, 0.63), Color(0.31, 0.34, 0.39)],
+		["FarmHouse", Vector3(-80, 0, 99), Color(0.74, 0.66, 0.50), Color(0.38, 0.29, 0.23)],
+		["GlassHouse", Vector3(80, 0, 99), Color(0.68, 0.78, 0.77), Color(0.29, 0.39, 0.42)]
+	]
+	for home in homes:
+		_build_house(home[0], home[1], home[2], home[3])
+	_build_dojo(Vector3(0, 0, 66))
+	for tree_z in [8.0, 52.0, 112.0, 132.0]:
+		for tree_x in [-104.0, -72.0, -40.0, 40.0, 72.0, 104.0]:
+			_add_tree(Vector3(tree_x, 0, tree_z))
+	for park_x in [-55.0, -13.0]:
+		_add_tree(Vector3(park_x, 0, 83))
+		_add_tree(Vector3(park_x, 0, 104))
 	_build_street_furniture()
 	_build_neighborhood_details()
 	_build_landscape_details()
 	_build_parked_vehicles()
-	_create_villager("GiStudentBlue", Vector3(26, 0, 9), Color(0.86, 0.9, 0.98), 2.8, 0.0)
-	_create_villager("GiStudentWhite", Vector3(34, 0, -5), Color(0.92, 0.92, 0.86), 3.2, 1.7)
-	_create_villager("Coach", Vector3(29, 0, -13), Color(0.25, 0.34, 0.56), 1.8, 3.1)
-	dojo_opponent = Node3D.new()
-	dojo_opponent.name = "FirstDojoOpponent"
-	dojo_opponent.position = Vector3(33, 0, -20)
-	add_child(dojo_opponent)
-	_add_character_collision(dojo_opponent)
-	_create_opponent_visual(dojo_opponent)
+	_create_villager("Maya", Vector3(-12, 0, 32), Color(0.74, 0.45, 0.58), 3.0, 0.0)
+	_create_villager("CoachRivera", Vector3(8, 0, 48), Color(0.88, 0.89, 0.91), 2.4, 1.0)
+	_create_villager("Leo", Vector3(38, 0, 48), Color(0.85, 0.68, 0.25), 3.0, 2.0)
+	_create_villager("Sam", Vector3(-42, 0, 83), Color(0.32, 0.60, 0.55), 3.2, 3.0)
+	_create_villager("Jordan", Vector3(10, 0, 83), Color(0.62, 0.50, 0.78), 3.0, 4.0)
+	_create_villager("MrPark", Vector3(53, 0, 83), Color(0.35, 0.48, 0.68), 2.8, 5.0)
+	dojo_opponent = null
+
 
 func _build_house(house_name: String, center: Vector3, wall_color: Color, roof_color: Color) -> void:
 	var root := Node3D.new()
 	root.name = house_name
 	root.position = center
+	root.rotation.y = PI
 	add_child(root)
 	_house_box(root, "Floor", Vector3(0, 0.1, 0), Vector3(10, 0.35, 10), Color(0.48, 0.39, 0.29))
 	_house_box(root, "BackWall", Vector3(0, 2.7, -4.85), Vector3(10, 5.2, 0.3), wall_color)
@@ -617,22 +641,9 @@ func _build_street_furniture() -> void:
 	_add_box("ParkBenchBack", Vector3(14, 1.25, 8.3), Vector3(3.2, 0.9, 0.18), Color(0.38, 0.24, 0.13))
 
 func _toggle_village() -> void:
-	if inside_building and current_building_root:
-		var roof_name := "DojoRoof" if nearby_building == "NeighborhoodDojo" else "Roof"
-		var roof := current_building_root.get_node_or_null(roof_name) as StaticBody3D
-		if roof:
-			roof.visible = true
-			roof.collision_layer = 1
-			roof.collision_mask = 1
-	in_village = not in_village
-	inside_building = false
-	nearby_building = ""
-	current_building_root = null
-	player.velocity = Vector3.ZERO
-	player.global_position = Vector3(30, 1.2, 10) if in_village else Vector3(0, 1.2, 3)
-	camera_pivot.global_position = player.global_position + Vector3(0, 1.5, 0)
-	camera_pivot.rotation.y = 0
-	course_label.text = "JIUJITSU VILLAGE  |  E ENTER HOUSE / DOJO  |  V RETURN TO COURSE" if in_village else "CREEK CROSSING  |  WASD MOVE  |  SPACE JUMP  |  V VILLAGE"
+	# The village is the entire Explore scene; no obstacle-course switch.
+	return
+
 
 func _interact_with_building() -> void:
 	if current_vehicle:
@@ -640,28 +651,9 @@ func _interact_with_building() -> void:
 		return
 	if _try_enter_vehicle():
 		return
-	if inside_building and nearby_building == "NeighborhoodDojo" and course_complete and not dojo_challenge_complete:
-		if not dojo_challenge_started:
-			dojo_challenge_started = true
-			_save_progress()
-			course_label.text = "FIRST DOJO CHALLENGE: Walk up to the blue-belt opponent and press E to finish the spar!"
-			return
-		if dojo_opponent and player.global_position.distance_to(dojo_opponent.global_position) < 2.8:
-			dojo_spar_exchanges += 1
-			if dojo_spar_exchanges >= 3:
-				dojo_challenge_complete = true
-				prototype_rating += 20
-				_save_progress()
-				course_label.text = "SPAR WON! +20 RATING  |  TOTAL RATING: %d" % prototype_rating
-			else:
-				_save_progress()
-				course_label.text = "SPAR EXCHANGE %d/3! Keep grappling — press E again nearby." % dojo_spar_exchanges
-			return
-		course_label.text = "Get close to your opponent on the mat, then press E to complete a grappling exchange."
-		return
 	if inside_building:
-		var exit_x := 30.0 if nearby_building == "NeighborhoodDojo" else (18.0 if nearby_building == "BlueHouse" else 42.0)
-		var exit_z := -12.0 if nearby_building == "NeighborhoodDojo" else 9.0
+		var exit_x := 0.0 if nearby_building == "NeighborhoodDojo" else player.global_position.x
+		var exit_z := 58.0 if nearby_building == "NeighborhoodDojo" else player.global_position.z - 7.0
 		player.global_position = Vector3(exit_x, 1.2, exit_z)
 		if current_building_root:
 			var roof_name := "DojoRoof" if nearby_building == "NeighborhoodDojo" else "Roof"
@@ -675,9 +667,19 @@ func _interact_with_building() -> void:
 		course_label.text = "JIUJITSU VILLAGE  |  E ENTER  |  V COURSE"
 		return
 	var options := [
-		{"name": "BlueHouse", "door": Vector3(18, 0, 8), "inside": Vector3(18, 0, 0)},
-		{"name": "WarmHouse", "door": Vector3(42, 0, 8), "inside": Vector3(42, 0, 0)},
-		{"name": "NeighborhoodDojo", "door": Vector3(30, 0, -13), "inside": Vector3(30, 0, -20)}
+		{"name": "YourHouse", "door": Vector3(-18, 0, 37), "inside": Vector3(-18, 0, 44)},
+		{"name": "OakHouse", "door": Vector3(18, 0, 37), "inside": Vector3(18, 0, 44)},
+		{"name": "BlueHouse", "door": Vector3(-39, 0, 70), "inside": Vector3(-39, 0, 77)},
+		{"name": "BrickHouse", "door": Vector3(39, 0, 70), "inside": Vector3(39, 0, 77)},
+		{"name": "RanchHouse", "door": Vector3(-30, 0, 92), "inside": Vector3(-30, 0, 99)},
+		{"name": "ModernHouse", "door": Vector3(31, 0, 92), "inside": Vector3(31, 0, 99)},
+		{"name": "GardenCottage", "door": Vector3(-80, 0, 28), "inside": Vector3(-80, 0, 35)},
+		{"name": "LakeHouse", "door": Vector3(80, 0, 28), "inside": Vector3(80, 0, 35)},
+		{"name": "SunnyHouse", "door": Vector3(-80, 0, 60), "inside": Vector3(-80, 0, 67)},
+		{"name": "Townhouse", "door": Vector3(80, 0, 60), "inside": Vector3(80, 0, 67)},
+		{"name": "FarmHouse", "door": Vector3(-80, 0, 92), "inside": Vector3(-80, 0, 99)},
+		{"name": "GlassHouse", "door": Vector3(80, 0, 92), "inside": Vector3(80, 0, 99)},
+		{"name": "NeighborhoodDojo", "door": Vector3(0, 0, 59), "inside": Vector3(0, 0, 66)}
 	]
 	for option in options:
 		if Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(option.door.x, option.door.z)) < 3.2:
@@ -709,29 +711,20 @@ func _interact_with_building() -> void:
 func _update_village_hud() -> void:
 	if inside_building:
 		return
-	var doors := [Vector3(18, 0, 8), Vector3(42, 0, 8), Vector3(30, 0, -13)]
+	var doors := [Vector3(-18, 0, 37), Vector3(18, 0, 37), Vector3(-39, 0, 70), Vector3(39, 0, 70), Vector3(-30, 0, 92), Vector3(31, 0, 92), Vector3(-80, 0, 28), Vector3(80, 0, 28), Vector3(-80, 0, 60), Vector3(80, 0, 60), Vector3(-80, 0, 92), Vector3(80, 0, 92), Vector3(0, 0, 59)]
 	var nearest := 999.0
 	for door in doors:
 		nearest = min(nearest, Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(door.x, door.z)))
-	var nearest_person := 999.0
-	var person_name := ""
-	for villager in villagers:
-		var npc: Node3D = villager.node
-		var distance: float = Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(npc.global_position.x, npc.global_position.z))
-		if distance < nearest_person:
-			nearest_person = distance
-			person_name = npc.name
 	if nearest < 3.5:
-		course_label.text = "PRESS E TO START THE GYM OBSTACLE TRIAL" if not course_complete else "PRESS E TO ENTER THE GYM"
-	elif nearest_person < 2.8:
-		course_label.text = "PRESS E TO TALK TO " + person_name.to_upper()
+		course_label.text = "PRESS E TO ENTER"
 	elif course_label.text.begins_with("PRESS E"):
-		course_label.text = "JIUJITSU VILLAGE  |  EXPLORE THE NEIGHBORHOOD"
+		course_label.text = "JIUJITSU VILLAGE  |  EXPLORE FREELY"
+
 
 func _create_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
-	player.position = Vector3(30, 1.2, -20.0)
+	player.position = Vector3(0, 1.2, 66.0)
 	add_child(player)
 
 	var collision := CollisionShape3D.new()
@@ -833,16 +826,6 @@ func _create_touch_controls(layer: CanvasLayer) -> void:
 	_make_touch_button(controls, "▲", "move_forward", Vector2(103, -193), Vector2(76, 76), Vector2(0, 1))
 	_make_touch_button(controls, "▼", "move_back", Vector2(103, -112), Vector2(76, 76), Vector2(0, 1))
 	_make_touch_button(controls, "JUMP", "jump", Vector2(-116, -112), Vector2(96, 76), Vector2(1, 1))
-	var village_button := Button.new()
-	village_button.text = "VILLAGE"
-	village_button.position = Vector2(-116, -198)
-	village_button.size = Vector2(96, 72)
-	village_button.anchor_left = 1.0
-	village_button.anchor_right = 1.0
-	village_button.anchor_top = 1.0
-	village_button.anchor_bottom = 1.0
-	village_button.pressed.connect(_toggle_village)
-	controls.add_child(village_button)
 	var interact_button := Button.new()
 	interact_button.text = "ENTER"
 	interact_button.position = Vector2(-116, -278)
