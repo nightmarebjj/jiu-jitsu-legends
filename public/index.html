@@ -1051,7 +1051,7 @@ function worldExpedition(){
    const courseLength=course.id==='creek-crossing'?34:course.id==='forest-course'?44:course.id==='mountain-climb'?38:course.id==='wilderness-gauntlet'?42:46;
    progress.textContent='0 / '+courseLength+' m';
    game=window.jjCreateCreekCourse(canvas,{
-    onStatus:data=>{if(!active)return;progress.textContent=Math.min(courseLength,Math.max(0,Math.floor(data.z)))+' / '+courseLength+' m';if(data.checkpoint)status.textContent='CHECKPOINT REACHED';else if(data.airborne)status.textContent='JUMP!';else status.textContent='COMPLETE THE COURSE';if(data.fell)message.textContent='You fell! Returning to the last checkpoint...';},
+    onStatus:data=>{if(!active)return;progress.textContent=Math.min(courseLength,Math.max(0,Math.floor(data.z)))+' / '+courseLength+' m';if(data.checkpoint)status.textContent='CHECKPOINT REACHED';else if(data.airborne)status.textContent='JUMP!';else status.textContent='COURSE IN PROGRESS';if(data.fell)message.textContent='You fell! Returning to the last checkpoint...';if(data.blocked)message.textContent='Jump over the obstacle or move around it.';},
     onComplete:async()=>{if(!active||completed)return;completed=true;status.textContent='COURSE COMPLETE';message.textContent='You made it across! Saving your progress...';for(const k of Object.keys(input))input[k]=false;updateInput();try{const result=await networkRequest('world-obstacle',{id:course.id},true);world=result?.me?.world||world;cleanup();refresh();}catch(error){message.textContent='Course complete, but saving failed: '+error.message;const retry=document.createElement('button');retry.textContent='RETRY SAVE';retry.onclick=async()=>{try{const result=await networkRequest('world-obstacle',{id:course.id},true);world=result?.me?.world||world;cleanup();refresh();}catch(e){message.textContent=e.message;}};message.after(retry);}}
    },course.id);
    canvas.focus();
@@ -4492,7 +4492,7 @@ window.jjCreateCreekCourse=function(canvas,callbacks={},courseId='creek-crossing
  const beltMesh=new THREE.Mesh(new THREE.BoxGeometry(.83,.12,.47),belt);beltMesh.position.y=1.05;player.add(beltMesh);
  const limbs=[];for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.55,4,8),white);arm.position.set(side*.52,1.42,0);arm.rotation.z=side*-.12;player.add(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.63,4,8),white);leg.position.set(side*.2,.48,0);player.add(leg);limbs.push({arm,leg});}
  scene.add(player);
- const playerState={x:0,z:0,y:0,vy:0};let input={forward:false,back:false,left:false,right:false},raf=0,last=performance.now(),statusAt=0,fallTimer=0,checkpoint=8.05,done=false,disposed=false;
+ const playerState={x:0,z:0,y:0,vy:0};let input={forward:false,back:false,left:false,right:false},raf=0,last=performance.now(),statusAt=0,fallTimer=0,checkpoint=0,checkpointSet=false,done=false,disposed=false;
  function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
  const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
  function inGap(z){return cfg.gap.some(g=>z>g[0]&&z<g[1]);}
@@ -4504,7 +4504,7 @@ window.jjCreateCreekCourse=function(canvas,callbacks={},courseId='creek-crossing
   if(disposed)return;const dt=Math.min(.04,Math.max(.001,(now-last)/1000));last=now;const speed=5.1,sideSpeed=4.8;
   if(fallTimer===0){if(input.forward)playerState.z+=speed*dt;if(input.back)playerState.z-=speed*.72*dt;if(input.left)playerState.x-=sideSpeed*dt;if(input.right)playerState.x+=sideSpeed*dt;}
   playerState.x=THREE.MathUtils.clamp(playerState.x,-5.6,5.6);
-  if(playerState.z<checkpoint)checkpoint=0;if(playerState.z>=7.65&&playerState.z<9.2&&playerState.y<=.05)checkpoint=8.05;
+  if(playerState.z>=7.65&&playerState.z<9.2&&playerState.y<=.05&&!checkpointSet){checkpoint=8.05;checkpointSet=true;callbacks.onStatus?.({z:playerState.z,checkpoint:true});}
   for(const obstacle of logObstacles){if(playerState.z>obstacle.z-.42&&playerState.z<obstacle.z+.42&&Math.abs(playerState.x-obstacle.x)<obstacle.halfW&&playerState.y<obstacle.height){playerState.z=obstacle.z-.82;playerState.vy=0;playerState.y=0;callbacks.onStatus?.({z:playerState.z,blocked:true});}}
   const surface=surfaceAt(playerState.x,playerState.z);
   if(playerState.vy!==0||playerState.y>0){playerState.vy-=18*dt;playerState.y+=playerState.vy*dt;if(surface!==null&&playerState.y<=surface&&playerState.vy<0){playerState.y=surface;playerState.vy=0;fallTimer=0;}else if(surface===null&&playerState.y<=0){playerState.y=0;fall(dt);}}
@@ -4512,7 +4512,7 @@ window.jjCreateCreekCourse=function(canvas,callbacks={},courseId='creek-crossing
   player.position.set(playerState.x,playerState.y,playerState.z);
   const moving=input.forward||input.back||input.left||input.right,gait=now*.012;limbs.forEach((limb,i)=>{const swing=moving?Math.sin(gait+i*Math.PI)*.48:0;limb.leg.rotation.x=swing;limb.arm.rotation.x=-swing*.75;});
   camera.position.lerp(new THREE.Vector3(playerState.x,playerState.y+5,playerState.z-8.6),1-Math.pow(.001,dt));camera.lookAt(playerState.x,playerState.y+1.05,playerState.z+3.1);
-  if(now-statusAt>180){callbacks.onStatus?.({z:playerState.z,checkpoint:playerState.z>=checkpoint&&checkpoint>0,airborne:playerState.y>.12});statusAt=now;}
+  if(now-statusAt>180){callbacks.onStatus?.({z:playerState.z,airborne:playerState.y>.12});statusAt=now;}
   if(playerState.z>=cfg.goal&&!done){done=true;callbacks.onComplete?.();}
   renderer.render(scene,camera);raf=requestAnimationFrame(frame);
  };
