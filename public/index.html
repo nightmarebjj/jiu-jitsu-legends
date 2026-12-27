@@ -2942,9 +2942,7 @@ function renderNetworkLobby(){
         room.champion?'1st Place · '+room.champion:room.roundRobin?'Round Robin complete':'Round complete')+'</h3>'+
         rankingsMarkup(room.ranking)+podiumMarkup(room,view.me.id);
       if(room.players.length>=2)content+='<p>The room stays open. Players who joined during the event can now take part in the next one.</p>'+
-        '<button id="onlineReady" class="gold">'+(member?.ready?'Ready for next event':'Start Next Event')+'</button>'+
-        '<button id="onlineRematch" '+(member?.vote?'disabled':'')+'>'+
-        (member?.vote?'Waiting for their answer':'Create a fresh rematch room')+'</button>';
+        '<button id="onlineReady" class="gold">'+(member?.ready?'Ready for next event':'Start Next Event')+'</button>';
     }
     if(room.lastResult)content+='<p>Your '+tournamentStage(room.lastResult.stage,room.lastResult.round)+' result · '+
       (room.lastResult.winnerId===view.me.id?'Win':'Loss')+'</p>';
@@ -3013,7 +3011,6 @@ function renderNetworkLobby(){
     network.enterNext=ready;
     onlineAction('ready',{ready,loadout:profile.loadout,lookIndex:profile.character||0});
   });
-  $('#onlineRematch')?.addEventListener('click',()=>onlineAction('rematch'));
   $('#lobbyNextMatch')?.addEventListener('click',requestNextMatch);
   $('#onlineLeaveRoom')?.addEventListener('click',()=>onlineAction('leave'));
   $('#returnOnlineMatch')?.addEventListener('click',()=>{
