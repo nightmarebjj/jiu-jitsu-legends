@@ -18,6 +18,7 @@ var villagers: Array[Dictionary] = []
 var dojo_opponent: Node3D
 var dojo_challenge_started := false
 var dojo_challenge_complete := false
+var prototype_rating := 0
 
 func _ready() -> void:
 	_setup_input()
@@ -353,7 +354,8 @@ func _interact_with_building() -> void:
 			return
 		if dojo_opponent and player.global_position.distance_to(dojo_opponent.global_position) < 2.8:
 			dojo_challenge_complete = true
-			course_label.text = "DOJO CHALLENGE WON! +20 RATING  |  NEIGHBORHOOD DOJO COMPLETE"
+			prototype_rating += 20
+			course_label.text = "DOJO CHALLENGE WON! +20 RATING  |  TOTAL RATING: %d" % prototype_rating
 			return
 		course_label.text = "Get close to your opponent on the mat, then press E to finish the spar."
 		return
