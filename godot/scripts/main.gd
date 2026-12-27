@@ -525,6 +525,28 @@ func _build_dojo(center: Vector3) -> void:
 	_house_box(root, "HeavyBag", Vector3(5.7, 2.1, -4.7), Vector3(0.9, 2.8, 0.9), Color(0.20, 0.10, 0.08), false)
 	_house_box(root, "CoachDesk", Vector3(-6.3, 0.7, 2.7), Vector3(1.0, 1.3, 1.4), Color(0.32, 0.22, 0.14), false)
 
+	_add_dojo_station_sign(root, "MAIN MAT  |  SPARRING", Vector3(0, 2.2, -0.5), Color(0.18, 0.34, 0.72))
+	_add_dojo_station_sign(root, "OPEN MAT", Vector3(3.0, 2.0, -0.5), Color(0.75, 0.75, 0.68))
+	_add_dojo_station_sign(root, "STRENGTH", Vector3(-5.2, 2.0, -2.5), Color(0.36, 0.48, 0.58))
+	_add_dojo_station_sign(root, "COACH", Vector3(-5.2, 2.0, 2.6), Color(0.32, 0.62, 0.42))
+	_add_dojo_station_sign(root, "LOCKERS", Vector3(6.0, 2.4, -2.8), Color(0.40, 0.52, 0.70))
+	_add_dojo_station_sign(root, "RECORDS", Vector3(0, 4.6, -5.1), Color(0.88, 0.68, 0.18))
+	_add_dojo_station_sign(root, "GI STUDIO", Vector3(5.0, 2.0, 3.0), Color(0.62, 0.48, 0.82))
+
+
+func _add_dojo_station_sign(parent: Node3D, sign_text: String, sign_position: Vector3, sign_color: Color) -> void:
+	var sign := Label3D.new()
+	sign.text = sign_text
+	sign.position = sign_position
+	sign.font_size = 32
+	sign.pixel_size = 0.008
+	sign.outline_size = 7
+	sign.modulate = sign_color
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sign.no_depth_test = true
+	parent.add_child(sign)
+
+
 func _house_box(parent: Node3D, object_name: String, position: Vector3, size: Vector3, color: Color, solid := true) -> void:
 	var root: Node3D = StaticBody3D.new() if solid else Node3D.new()
 	root.name = object_name
