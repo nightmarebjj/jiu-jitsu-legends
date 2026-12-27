@@ -1079,7 +1079,9 @@ function worldExpedition(){
      <button type="button" data-moon-move="left">◀</button><button type="button" data-moon-move="up">▲</button><button type="button" data-moon-move="down">▼</button><button type="button" data-moon-move="right">▶</button><button id="moonCollect" class="gold">COLLECT NEARBY SAMPLE</button><button id="moonBack">BACK TO STATION</button>
     </div></div>`;
    const canvas=$('#moonCanvas'),ctx=canvas.getContext('2d');
-   const astronaut={x:90,y:285},rocks=[{x:230,y:265,found:false},{x:465,y:185,found:false},{x:680,y:290,found:false}];
+   const missionAlreadyComplete=world.moonMissionComplete===true;
+   const astronaut={x:90,y:285},rocks=[{x:230,y:265,found:missionAlreadyComplete},{x:465,y:185,found:missionAlreadyComplete},{x:680,y:290,found:missionAlreadyComplete}];
+   if(missionAlreadyComplete){$('#moonStatus').textContent='MISSION COMPLETE — your lunar samples are already saved.';$('#moonCollect').disabled=true;}
    const drawMoon=()=>{
     const sky=ctx.createLinearGradient(0,0,0,380);sky.addColorStop(0,'#10172d');sky.addColorStop(1,'#42465b');ctx.fillStyle=sky;ctx.fillRect(0,0,800,380);
     ctx.fillStyle='#e9edf4';for(let i=0;i<55;i++){const x=(i*137)%800,y=(i*71)%155;ctx.globalAlpha=.25+(i%4)*.12;ctx.fillRect(x,y,2,2);}ctx.globalAlpha=1;
@@ -1092,9 +1094,9 @@ function worldExpedition(){
    moonKeyHandler=e=>{const key=e.key.toLowerCase();const map={a:'left',arrowleft:'left',d:'right',arrowright:'right',w:'up',arrowup:'up',s:'down',arrowdown:'down'};if(map[key]){e.preventDefault();moveMoon(map[key]);}};
    window.addEventListener('keydown',moonKeyHandler);
    d.querySelectorAll('[data-moon-move]').forEach(button=>button.onclick=()=>moveMoon(button.dataset.moonMove));
-   $('#moonCollect').onclick=()=>{
+   $('#moonCollect').onclick=async()=>{
     const target=rocks.find(rock=>!rock.found&&Math.hypot(rock.x-astronaut.x,rock.y-astronaut.y)<48);
-    if(target){target.found=true;const count=rocks.filter(rock=>rock.found).length;$('#moonStatus').textContent=count===3?'MISSION COMPLETE — all 3 lunar samples collected!':'Lunar samples collected: '+count+'/3. Find the remaining samples.';drawMoon();}
+    if(target){target.found=true;const count=rocks.filter(rock=>rock.found).length;if(count===3){$('#moonStatus').textContent='All 3 samples collected! Saving your Moon mission...';$('#moonCollect').disabled=true;try{const saved=await networkRequest('world-moon-complete',{},true);world=saved?.me?.world||world;$('#moonStatus').textContent='MISSION COMPLETE — all 3 lunar samples collected and saved!';}catch(error){$('#moonStatus').textContent='Samples collected, but saving failed: '+error.message;$('#moonCollect').disabled=false;}}else $('#moonStatus').textContent='Lunar samples collected: '+count+'/3. Find the remaining samples.';drawMoon();}
     else $('#moonStatus').textContent='Move closer to a glowing lunar sample before collecting it.';
    };
    $('#moonBack').onclick=()=>{stopMoon();spaceDestination();};
