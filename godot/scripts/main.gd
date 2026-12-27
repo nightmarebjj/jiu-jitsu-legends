@@ -34,6 +34,7 @@ var explore_http: HTTPRequest
 var explore_timer: Timer
 var explore_online_token := ""
 var explore_api_url := ""
+var explore_request_pending := false
 var explore_remote_players: Dictionary = {}
 
 func _ready() -> void:
@@ -160,7 +161,7 @@ func _setup_explore_multiplayer() -> void:
 
 
 func _send_explore_position() -> void:
-	if not explore_http or explore_http.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+	if not explore_http or explore_request_pending:
 		return
 	if explore_online_token.is_empty() or not player:
 		return
@@ -178,9 +179,12 @@ func _send_explore_position() -> void:
 	var error := explore_http.request(explore_api_url, headers, HTTPClient.METHOD_POST, JSON.stringify(payload))
 	if error != OK:
 		push_warning("Explore multiplayer request could not start: %s" % error)
+	else:
+		explore_request_pending = true
 
 
 func _on_explore_network_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	explore_request_pending = false
 	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
 		if response_code == 401:
 			explore_online_token = ""
