@@ -4480,18 +4480,18 @@ window.jjCreateCreekCourse=function(canvas,callbacks={}){
  function surfaceAt(x,z){if(z>9.2&&z<29.3){const stone=stones.find(s=>Math.abs(x-s.x)<1.02&&Math.abs(z-s.z)<1.08);return stone?stone.top:null;}return 0;}
  function jump(){if(disposed||done)return;const surface=surfaceAt(playerState.x,playerState.z);if(surface!==null&&playerState.y<=surface+.06&&playerState.vy<=0){playerState.vy=8.9;}}
  function setInput(next){input={...input,...next};}
- function fall(){fallTimer+=1/60;if(fallTimer>.52){playerState.x=0;playerState.z=checkpoint;playerState.y=0;playerState.vy=0;fallTimer=0;callbacks.onStatus?.({z:checkpoint,checkpoint:true,fell:true});}}
+ function fall(dt){fallTimer+=dt;if(fallTimer>.52){playerState.x=0;playerState.z=checkpoint;playerState.y=0;playerState.vy=0;fallTimer=0;callbacks.onStatus?.({z:checkpoint,checkpoint:true,fell:true});}}
  function frame(now){
   if(disposed)return;const dt=Math.min(.04,Math.max(.001,(now-last)/1000));last=now;
   const speed=5.1,sideSpeed=4.8;
-  if(input.forward)playerState.z+=speed*dt;if(input.back)playerState.z-=speed*.72*dt;if(input.left)playerState.x-=sideSpeed*dt;if(input.right)playerState.x+=sideSpeed*dt;
+  if(fallTimer===0){if(input.forward)playerState.z+=speed*dt;if(input.back)playerState.z-=speed*.72*dt;if(input.left)playerState.x-=sideSpeed*dt;if(input.right)playerState.x+=sideSpeed*dt;}
   playerState.x=THREE.MathUtils.clamp(playerState.x,-5.6,5.6);player.position.x=playerState.x;
   if(playerState.z<checkpoint)checkpoint=0;
   if(playerState.z>=7.65&&playerState.z<9.2&&playerState.y<=.05){checkpoint=8.05;}
   if(playerState.z>4.65&&playerState.z<5.75&&Math.abs(playerState.x)<2.65&&playerState.y<.93){playerState.z=4.35;playerState.vy=0;playerState.y=0;callbacks.onStatus?.({z:playerState.z,checkpoint:false,airborne:false,blocked:true});}
   const surface=surfaceAt(playerState.x,playerState.z);
-  if(playerState.vy!==0||playerState.y>0){playerState.vy-=18*dt;playerState.y+=playerState.vy*dt;if(surface!==null&&playerState.y<=surface&&playerState.vy<0){playerState.y=surface;playerState.vy=0;fallTimer=0;}else if(surface===null&&playerState.y<=0){playerState.y=0;fall();}}
-  else if(surface===null){fall();}else{playerState.y=surface;fallTimer=0;}
+  if(playerState.vy!==0||playerState.y>0){playerState.vy-=18*dt;playerState.y+=playerState.vy*dt;if(surface!==null&&playerState.y<=surface&&playerState.vy<0){playerState.y=surface;playerState.vy=0;fallTimer=0;}else if(surface===null&&playerState.y<=0){playerState.y=0;fall(dt);}}
+  else if(surface===null){fall(dt);}else{playerState.y=surface;fallTimer=0;}
   player.position.set(playerState.x,playerState.y,playerState.z);player.rotation.y=0;
   const moving=input.forward||input.back||input.left||input.right;const gait=now*.012;limbs.forEach((limb,i)=>{const swing=moving?Math.sin(gait+i*Math.PI)*.48:0;limb.leg.rotation.x=swing;limb.arm.rotation.x=-swing*.75;});
   camera.position.lerp(new THREE.Vector3(playerState.x,playerState.y+5.0,playerState.z-8.6),1-Math.pow(.001,dt));camera.lookAt(playerState.x,playerState.y+1.05,playerState.z+3.1);
