@@ -996,16 +996,22 @@ func _build_parked_vehicles() -> void:
 
 
 func _try_enter_vehicle() -> bool:
-	for car_name in ["BlueHatchback", "WhiteSUV"]:
-		var car := get_node_or_null(car_name) as CharacterBody3D
-		if car and player.global_position.distance_to(car.global_position) < 3.8:
-			current_vehicle = car
-			vehicle_speed = 0.0
-			player.visible = false
-			player.collision_layer = 0
-			player.collision_mask = 0
-			course_label.text = "DRIVING  |  W ACCELERATE  S REVERSE  A/D STEER  E EXIT"
-			return true
+	var nearest_car: CharacterBody3D
+	var nearest_distance := 3.8
+	for candidate in get_children():
+		if candidate is CharacterBody3D and candidate.get_meta("driveable", false):
+			var distance := player.global_position.distance_to(candidate.global_position)
+			if distance < nearest_distance:
+				nearest_distance = distance
+				nearest_car = candidate
+	if nearest_car:
+		current_vehicle = nearest_car
+		vehicle_speed = 0.0
+		player.visible = false
+		player.collision_layer = 0
+		player.collision_mask = 0
+		course_label.text = "DRIVING " + nearest_car.name + "  |  W ACCELERATE  S REVERSE  A/D STEER  E EXIT"
+		return true
 	return false
 
 func _exit_vehicle() -> void:
