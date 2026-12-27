@@ -778,8 +778,8 @@ func _create_player() -> void:
 	camera_pivot.position = player.position + Vector3(0, 1.5, 0)
 	add_child(camera_pivot)
 	camera = Camera3D.new()
-	camera.position = Vector3(0, 3.8, 7.2)
-	camera.look_at_from_position(camera.position, Vector3(0, 0.5, -2), Vector3.UP)
+	camera.position = Vector3(0, 2.6, 4.2)
+	camera.look_at_from_position(camera.position, Vector3(0, 0.8, -1.8), Vector3.UP)
 	camera_pivot.add_child(camera)
 	camera.current = true
 
