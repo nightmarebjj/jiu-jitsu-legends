@@ -198,6 +198,20 @@ func _build_dojo(center: Vector3) -> void:
 	_house_box(root, "BlueMatEdge", Vector3(0, 0.39, -0.5), Vector3(9.7, 0.04, 0.12), Color(0.12, 0.27, 0.62), false)
 	_house_box(root, "DojoSign", Vector3(0, 5.2, 6.06), Vector3(7, 1.0, 0.12), Color(0.08, 0.16, 0.24), false)
 	_house_box(root, "DojoDoor", Vector3(0, 1.6, 5.9), Vector3(3.2, 3.2, 0.12), Color(0.2, 0.13, 0.08), false)
+	# A lived-in training space: mat lanes, wall pads, lockers, seating and awards.
+	_house_box(root, "MatLaneLeft", Vector3(-2.7, 0.42, -0.5), Vector3(0.12, 0.08, 6.5), Color(0.12, 0.27, 0.62), false)
+	_house_box(root, "MatLaneRight", Vector3(2.7, 0.42, -0.5), Vector3(0.12, 0.08, 6.5), Color(0.12, 0.27, 0.62), false)
+	_house_box(root, "MatLaneFront", Vector3(0, 0.42, 2.9), Vector3(5.5, 0.08, 0.12), Color(0.12, 0.27, 0.62), false)
+	_house_box(root, "MatLaneBack", Vector3(0, 0.42, -3.9), Vector3(5.5, 0.08, 0.12), Color(0.12, 0.27, 0.62), false)
+	_house_box(root, "ReceptionDesk", Vector3(-5.6, 0.75, 3.2), Vector3(3.2, 1.4, 1.0), Color(0.34, 0.22, 0.13))
+	_house_box(root, "LockerBank", Vector3(6.5, 1.45, -2.8), Vector3(1.5, 2.8, 5.2), Color(0.23, 0.31, 0.42))
+	_house_box(root, "Bench", Vector3(5.1, 0.55, 3.4), Vector3(3.4, 0.25, 0.75), Color(0.42, 0.27, 0.14))
+	_house_box(root, "TrophyShelf", Vector3(0, 3.8, -5.55), Vector3(5.5, 0.2, 0.45), Color(0.3, 0.2, 0.12), false)
+	_house_box(root, "TrophyGold", Vector3(-1.6, 4.25, -5.5), Vector3(0.35, 0.7, 0.35), Color(0.95, 0.69, 0.12), false)
+	_house_box(root, "TrophySilver", Vector3(0, 4.15, -5.5), Vector3(0.35, 0.5, 0.35), Color(0.75, 0.8, 0.86), false)
+	_house_box(root, "TrophyBronze", Vector3(1.6, 4.05, -5.5), Vector3(0.35, 0.3, 0.35), Color(0.65, 0.35, 0.15), false)
+	_house_box(root, "WallPadLeft", Vector3(-7.62, 1.4, 0), Vector3(0.12, 2.2, 5.5), Color(0.12, 0.23, 0.48), false)
+	_house_box(root, "WallPadRight", Vector3(7.62, 1.4, 0), Vector3(0.12, 2.2, 5.5), Color(0.12, 0.23, 0.48), false)
 
 func _house_box(parent: Node3D, object_name: String, position: Vector3, size: Vector3, color: Color, solid := true) -> void:
 	var root: Node3D = StaticBody3D.new() if solid else Node3D.new()
@@ -230,6 +244,17 @@ func _add_tree(position: Vector3) -> void:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.13, 0.34, 0.16)
 	crown.material_override = material
+	# Solid trunk and canopy keep the village from feeling like a walk-through diorama.
+	var canopy_body := StaticBody3D.new()
+	canopy_body.name = "TreeCanopyCollision"
+	canopy_body.position = crown.position
+	add_child(canopy_body)
+	var canopy_shape := CollisionShape3D.new()
+	var canopy_sphere := SphereShape3D.new()
+	canopy_sphere.radius = 1.35
+	canopy_shape.shape = canopy_sphere
+	canopy_shape.position.y = 0.2
+	canopy_body.add_child(canopy_shape)
 	add_child(crown)
 
 func _create_villager(npc_name: String, position: Vector3, gi_color: Color, patrol_range: float, phase: float) -> void:
@@ -353,16 +378,25 @@ func _create_player() -> void:
 	collision.position.y = 0.9
 	player.add_child(collision)
 
-	var body := MeshInstance3D.new()
-	var body_mesh := CapsuleMesh.new()
-	body_mesh.radius = 0.38
-	body_mesh.height = 1.8
-	body.mesh = body_mesh
-	body.position.y = 0.9
 	var gi := StandardMaterial3D.new()
 	gi.albedo_color = Color(0.92, 0.92, 0.88)
-	body.material_override = gi
-	player.add_child(body)
+	gi.roughness = 0.88
+	# Separate gi pieces create a readable third-person silhouette instead of a capsule.
+	_add_player_box(player, "GiJacket", Vector3(0, 1.02, 0), Vector3(0.72, 0.78, 0.42), gi)
+	_add_player_box(player, "GiLeftSleeve", Vector3(-0.48, 1.02, 0), Vector3(0.28, 0.66, 0.3), gi)
+	_add_player_box(player, "GiRightSleeve", Vector3(0.48, 1.02, 0), Vector3(0.28, 0.66, 0.3), gi)
+	_add_player_box(player, "GiLeftPants", Vector3(-0.2, 0.38, 0), Vector3(0.3, 0.72, 0.34), gi)
+	_add_player_box(player, "GiRightPants", Vector3(0.2, 0.38, 0), Vector3(0.3, 0.72, 0.34), gi)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.22
+	head_mesh.height = 0.44
+	head.mesh = head_mesh
+	head.position = Vector3(0, 1.62, 0)
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.72, 0.53, 0.39)
+	head.material_override = skin
+	player.add_child(head)
 
 	var belt := MeshInstance3D.new()
 	var belt_mesh := BoxMesh.new()
@@ -382,6 +416,16 @@ func _create_player() -> void:
 	camera.look_at_from_position(camera.position, Vector3(0, 0.5, -2), Vector3.UP)
 	camera_pivot.add_child(camera)
 	camera.current = true
+
+func _add_player_box(parent: Node3D, object_name: String, position: Vector3, size: Vector3, material: Material) -> void:
+	var piece := MeshInstance3D.new()
+	piece.name = object_name
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	piece.mesh = mesh
+	piece.position = position
+	piece.material_override = material
+	parent.add_child(piece)
 
 func _create_hud() -> void:
 	var layer := CanvasLayer.new()
