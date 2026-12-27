@@ -1117,6 +1117,7 @@ function worldExpedition(){
  void sync();
 }
 function openGodotOnlineRoom(roomCode){
+ godotOnlineRoomOpen=true;
  const code=String(roomCode||'').trim().toUpperCase();
  if(!/^\d{5,6}$/.test(code)){network.error='This room code is invalid. Rejoin the room and try again.';network.screenSignature='';renderNetworkLobby();return;}
  const main=$('#detail');
@@ -1133,6 +1134,7 @@ function openGodotOnlineRoom(roomCode){
  </section>`;
  $('#godotOnlineBack').onclick=()=>{
   const frame=$('#jjGodotOnlineWorld');if(frame)frame.src='about:blank';
+  godotOnlineRoomOpen=false;
   network.screenSignature='';
   renderNetworkLobby();
  };
@@ -3070,8 +3072,9 @@ function onlineRatingTier(rating){
   if(score>=850)return 'Rookie';
   return 'Beginner';
 }
+let godotOnlineRoomOpen=false;
 function renderNetworkLobby(){
-  if(!network.roomOpen||network.lobbyPointer!=null)return;
+  if(godotOnlineRoomOpen||!network.roomOpen||network.lobbyPointer!=null)return;
   const view=network.view;
   const room=view?.room;
   const presentation=room?{...room,liveMatch:room.liveMatch?.id||null}:null;
