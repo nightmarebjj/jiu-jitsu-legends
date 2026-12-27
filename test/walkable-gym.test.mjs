@@ -155,7 +155,8 @@ test('car interaction enters the active free-roam loop instead of cleaning it up
 });
 
 test('near-camera world geometry uses a safer clip distance and follow distance',()=>{
-  assert.match(html,/const NEAR_CLIP=\.22/);\n  assert.match(html,/polygon clipping trims only the hidden portions/);
+  assert.match(html,/const NEAR_CLIP=\.22/);
+  assert.match(html,/polygon clipping trims only the hidden portions/);
   assert.match(html,/scale=Math\.min\(100,560\/Math\.max\(NEAR_CLIP,dep\)\)/);
   assert.match(html,/function cameraDepth\(v\)/);
   assert.match(html,/visible:dep>NEAR_CLIP/);
