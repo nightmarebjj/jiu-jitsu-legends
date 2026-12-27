@@ -4436,6 +4436,11 @@ window.jjThreeReady=(async()=>{
    }
    g.userData.limbs=limbs;addContactShadow(g,1.65,1.9,.018);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});scene.add(g);return g;}
   const movingCars=[
+
+  return update;
+ }
+ return init;
+})()
 window.jjCreateCreekCourse=function(canvas,callbacks={}){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
@@ -4528,8 +4533,5 @@ window.jjCreateCreekCourse=function(canvas,callbacks={}){
     residentModels.slice((state.people||[]).length).forEach(m=>m.visible=false);
     (state.cars||[]).forEach((car,i)=>{const model=cars[i];if(model){model.visible=true;model.position.set(car.x,.015,car.z);model.rotation.y=car.yaw||0;const roll=(Number(car.speed)||0)*.035;model.userData.wheels.forEach(wheel=>{wheel.rotation.x-=roll;});model.updateMatrixWorld(true);}});
    }const now=performance.now(),waterPulse=1+Math.sin(now*.0017)*.035;pondRipples.forEach(r=>r.scale.set(1.35*waterPulse,.78*waterPulse,1));fountainJet.scale.y=.9+Math.sin(now*.003)*.1;skyClouds.forEach(cloud=>{cloud.position.x+=.006;if(cloud.position.x>150)cloud.position.x=-150;});swayingTrees.forEach((tree,i)=>{tree.rotation.z=Math.sin(now*.0007+i*1.9)*.006;});renderer.render(scene,camera);}
-  return update;
- }
- return init;
-})();
+;
 </script></body></html>
