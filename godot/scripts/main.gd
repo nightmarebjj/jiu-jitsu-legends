@@ -35,6 +35,7 @@ var explore_timer: Timer
 var explore_online_token := ""
 var explore_api_url := ""
 var explore_request_pending := false
+var explore_room_code := ""
 var explore_remote_players: Dictionary = {}
 
 func _ready() -> void:
@@ -57,7 +58,7 @@ func _ready() -> void:
 	_setup_explore_multiplayer()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		camera_pivot.rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
 	elif event is InputEventScreenDrag:
@@ -143,6 +144,8 @@ func _setup_explore_multiplayer() -> void:
 		return
 	var token_value: Variant = JavaScriptBridge.eval("(()=>{const id=new URLSearchParams(window.location.search).get('worldId');if(id){const exact=localStorage.getItem('jjlOnlineToken:'+id);if(exact)return exact;}for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('jjlOnlineToken:'))return localStorage.getItem(k)||'';}return localStorage.getItem('jjlOnlineToken')||'';})()")
 	var origin_value: Variant = JavaScriptBridge.eval("window.location.origin")
+	var room_value: Variant = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('roomCode')||''")
+	explore_room_code = str(room_value).strip_edges().to_upper()
 	explore_online_token = str(token_value).strip_edges()
 	explore_api_url = str(origin_value).strip_edges() + "/api/online"
 	if explore_online_token.is_empty() or explore_api_url.begins_with("/"):
@@ -171,6 +174,7 @@ func _send_explore_position() -> void:
 		gi_color = (gi_mesh.material_override as StandardMaterial3D).albedo_color.to_html(false)
 	var payload := {
 		"action": "explore-position",
+		"roomCode": explore_room_code,
 		"x": player.global_position.x,
 		"y": player.global_position.y,
 		"z": player.global_position.z,
@@ -981,7 +985,7 @@ func _update_village_hud() -> void:
 func _create_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
-	player.position = Vector3(0, 1.2, 66.0)
+	player.position = Vector3(0, 1.2, 73.0)
 	add_child(player)
 
 	var collision := CollisionShape3D.new()
