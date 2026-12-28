@@ -44,7 +44,7 @@ func _ready() -> void:
 	_setup_input()
 	_build_environment()
 	_build_village()
-	# Spawn directly on the main training mat so the gym is immediately usable.
+	# Spawn inside the dojo so its coach, records, and fighter studio are immediately usable.
 	in_village = true
 	inside_building = true
 	nearby_building = "NeighborhoodDojo"
@@ -94,13 +94,6 @@ func _process(delta: float) -> void:
 		if abs(cos(Time.get_ticks_msec() / 1800.0 + phase)) > 0.15:
 			npc.rotation.y = PI / 2.0 if cos(Time.get_ticks_msec() / 1800.0 + phase) > 0 else -PI / 2.0
 	_update_remote_explore_players(delta)
-	if dojo_opponent and dojo_challenge_started and not dojo_challenge_complete:
-		var opponent_phase := Time.get_ticks_msec() / 360.0
-		var opponent_left := dojo_opponent.get_node_or_null("BlueGiLeftSleeve") as Node3D
-		var opponent_right := dojo_opponent.get_node_or_null("BlueGiRightSleeve") as Node3D
-		if opponent_left and opponent_right:
-			opponent_left.rotation.z = sin(opponent_phase) * 0.18
-			opponent_right.rotation.z = -sin(opponent_phase) * 0.18
 
 func _physics_process(delta: float) -> void:
 	if player == null:
@@ -290,7 +283,6 @@ func _apply_saved_gi_style() -> void:
 
 func _save_progress() -> void:
 	var save := ConfigFile.new()
-	save.set_value("career", "rating", prototype_rating)
 	save.set_value("progress", "creek_complete", course_complete)
 	save.set_value("gyms", "neighborhood_attempted", dojo_challenge_started)
 	save.set_value("gyms", "neighborhood_complete", dojo_challenge_complete)
@@ -909,7 +901,7 @@ func _interact_with_dojo_station() -> bool:
 			course_label.text = "LOCKER ROOM  |  VISIT THE FIGHTER STUDIO TO CHANGE YOUR GI COLOR"
 			_show_gym_notice("LOCKER ROOM", "Your fighter's appearance can be customized in the Fighter Studio.")
 		"CHAMPIONSHIP WALL":
-			course_label.text = "PLAYER RATING %d  |  ONLINE WINS AND FIRST-TIME BOSS VICTORIES ONLY" % prototype_rating
+			course_label.text = "GLOBAL RATING IS EARNED THROUGH ONLINE WINS AND FIRST-TIME BOSS VICTORIES."
 			_show_gym_notice("FIGHTER RECORD", course_label.text)
 		"FIGHTER STUDIO":
 			_open_gi_picker()
