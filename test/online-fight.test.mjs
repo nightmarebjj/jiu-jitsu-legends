@@ -561,7 +561,12 @@ test('the live socket limits repeated held directions but sends a reversal and r
   move(1);
   move(-1);
   move(0);
-  assert.deepEqual(messages.map(message=>message.direction.x),[1,1,-1,0]);
+  assert.deepEqual(messages.map(message=>message.entries[0]),[
+    {kind:'direction',source:'touch',x:1,y:0},
+    {kind:'direction',source:'touch',x:1,y:0},
+    {kind:'direction',source:'touch',x:-1,y:0},
+    {kind:'direction',source:'touch',x:0,y:0}
+  ]);
   assert.deepEqual(messages.map(message=>message.directionSequence),[1,2,3,4]);
 });
 
