@@ -59,9 +59,20 @@ jobs:
             git reset --hard origin/main
             mkdir -p "public/godot/builds/${GITHUB_SHA}"
             cp -R ../godot/build/web/. "public/godot/builds/${GITHUB_SHA}/"
-            sed -i "s|src=\"/godot/?build=[^&\"]*|src=\"/godot/builds/${GITHUB_SHA}/?build=${GITHUB_SHA}|" public/index.html
-            sed -i "s|const build='[0-9a-f]*';|const build='/godot/builds/${GITHUB_SHA}/';|" public/index.html
-            sed -i "s|const url='/godot/?build='+build+|const url=build+'?build='+|" public/index.html
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          path = Path("public/index.html")
+          html = path.read_text()
+          sha = os.environ["GITHUB_SHA"]
+          build = f"/godot/builds/{sha}/"
+          html, build_count = re.subn(r"const build='(?:/godot/builds/)?[0-9a-f]{40}/';", f"const build='{build}';", html)
+          html, iframe_count = re.subn(r'src="/godot/(?:builds/[0-9a-f]{40}/)?\?build=[^&"]*', f'src="{build}?build={sha}', html)
+          html = html.replace("const url=build+'?build='+'&worldId='+", f"const url=build+'?build={sha}'+'&worldId='+")
+          if build_count < 1 or iframe_count < 1:
+              raise SystemExit(f"Expected to update both Godot launch references; build={build_count}, iframe={iframe_count}")
+          path.write_text(html)
+          PY
             git add public/godot public/index.html
             git commit -m "Publish Godot 3D game to live site" || exit 0
             if git push origin main; then exit 0; fi
