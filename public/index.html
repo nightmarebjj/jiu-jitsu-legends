@@ -1180,12 +1180,33 @@ function openGodotOnlineRoom(roomCode){
   </div>
  </section>`;
  const worldFrame=$('#jjGodotOnlineWorld');
- const focusGodotWorld=()=>{try{worldFrame?.focus();worldFrame?.contentWindow?.focus();worldFrame?.contentDocument?.getElementById('canvas')?.focus();}catch(error){console.warn('Could not focus the online 3D world:',error);}};
- worldFrame?.addEventListener('load',focusGodotWorld,{once:true});
+ const movementKeys=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ']);
+ const focusGodotWorld=()=>{try{const doc=worldFrame?.contentDocument;const canvas=doc?.getElementById('canvas');if(canvas){canvas.setAttribute('tabindex','0');canvas.focus({preventScroll:true});}worldFrame?.focus({preventScroll:true});worldFrame?.contentWindow?.focus();}catch(error){console.warn('Could not focus the online 3D world:',error);}};
+ const forwardOnlineKey=event=>{
+  const key=String(event.key||'').toLowerCase();
+  if(!movementKeys.has(key)||event.ctrlKey||event.altKey||event.metaKey)return;
+  if(event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAreaElement||event.target?.isContentEditable)return;
+  try{
+   const canvas=worldFrame?.contentDocument?.getElementById('canvas');
+   if(!canvas)return;
+   event.preventDefault();
+   const forwarded=new KeyboardEvent(event.type,{key:event.key,code:event.code,keyCode:event.keyCode,which:event.which,bubbles:true,cancelable:true,repeat:event.repeat,shiftKey:event.shiftKey});
+   canvas.dispatchEvent(forwarded);
+   focusGodotWorld();
+  }catch(error){console.warn('Could not forward keyboard input to the online 3D world:',error);}
+ };
+ const removeOnlineKeyForwarding=()=>{
+  window.removeEventListener('keydown',forwardOnlineKey,true);
+  window.removeEventListener('keyup',forwardOnlineKey,true);
+ };
+ window.addEventListener('keydown',forwardOnlineKey,true);
+ window.addEventListener('keyup',forwardOnlineKey,true);
+ worldFrame?.addEventListener('load',focusGodotWorld);
  worldFrame?.addEventListener('pointerdown',focusGodotWorld);
  worldFrame?.addEventListener('click',focusGodotWorld);
  setTimeout(focusGodotWorld,250);
  $('#godotOnlineBack').onclick=()=>{
+  removeOnlineKeyForwarding();
   const frame=$('#jjGodotOnlineWorld');if(frame)frame.src='about:blank';
   godotOnlineRoomOpen=false;
   network.screenSignature='';
