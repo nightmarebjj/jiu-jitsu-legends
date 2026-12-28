@@ -99,6 +99,17 @@
   window.JJL = {
     dpr: () => window.devicePixelRatio || 1,
     start() { if (match?.winner && app) { app.completeMatch(); return; } if (app) match = app.getMatch(); else build(); running = true; },
+    setMovementKey(key, pressed) {
+      const normalized = String(key || "").toLowerCase();
+      if (!movementKeyNames.has(normalized)) return;
+      if (pressed) movementKeys.add(normalized);
+      else movementKeys.delete(normalized);
+      publishKeyboardDirection();
+    },
+    clearMovementKeys() {
+      movementKeys.clear();
+      publishKeyboardDirection();
+    },
     act(slot, source) { if (app) app.actMove(slot, source); else R.act(match, match.players[0], slot); },
     tap() { if (app) app.tapContest(); else R.tapContest(match, match.players[0]); },
     step(dt, x, y) {
