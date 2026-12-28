@@ -623,9 +623,7 @@ func _build_dojo(center: Vector3) -> void:
 	root.add_child(dojo_roof)
 	_roof_panel(dojo_roof, "DojoRoofLeftSlope", Vector3(-4.1, 6.25, 0), Vector3(8.8, 0.32, 13.0), 0.24, Color(0.16, 0.19, 0.25))
 	_roof_panel(dojo_roof, "DojoRoofRightSlope", Vector3(4.1, 6.25, 0), Vector3(8.8, 0.32, 13.0), -0.24, Color(0.16, 0.19, 0.25))
-	_house_box(root, "MainMat", Vector3(0, 0.31, -0.5), Vector3(9.5, 0.12, 6.8), Color(0.78, 0.77, 0.69), false)
-	_house_box(root, "BlueMatEdge", Vector3(0, 0.39, -0.5), Vector3(9.7, 0.04, 0.12), Color(0.12, 0.27, 0.62), false)
-	_house_box(root, "DojoSign", Vector3(0, 5.2, 6.06), Vector3(7, 1.0, 0.12), Color(0.08, 0.16, 0.24), false)
+		_house_box(root, "DojoSign", Vector3(0, 5.2, 6.06), Vector3(7, 1.0, 0.12), Color(0.08, 0.16, 0.24), false)
 	_house_box(root, "DojoSignInset", Vector3(0, 5.2, 6.14), Vector3(6.55, 0.72, 0.06), Color(0.82, 0.77, 0.61), false)
 	_house_box(root, "DojoSignStripe", Vector3(0, 4.72, 6.13), Vector3(7.0, 0.08, 0.08), Color(0.16, 0.35, 0.68), false)
 	for window_x in [-5.4, 5.4]:
@@ -635,10 +633,7 @@ func _build_dojo(center: Vector3) -> void:
 	_house_box(root, "DojoDoorJambLeft", Vector3(-1.62, 1.6, 5.9), Vector3(0.14, 3.2, 0.16), Color(0.2, 0.13, 0.08), false)
 	_house_box(root, "DojoDoorJambRight", Vector3(1.62, 1.6, 5.9), Vector3(0.14, 3.2, 0.16), Color(0.2, 0.13, 0.08), false)
 	# A lived-in training space: mat lanes, wall pads, lockers, seating and awards.
-	_house_box(root, "MatLaneLeft", Vector3(-2.7, 0.42, -0.5), Vector3(0.12, 0.08, 6.5), Color(0.12, 0.27, 0.62), false)
-	_house_box(root, "MatLaneRight", Vector3(2.7, 0.42, -0.5), Vector3(0.12, 0.08, 6.5), Color(0.12, 0.27, 0.62), false)
-	_house_box(root, "MatLaneFront", Vector3(0, 0.42, 2.9), Vector3(5.5, 0.08, 0.12), Color(0.12, 0.27, 0.62), false)
-	_house_box(root, "MatLaneBack", Vector3(0, 0.42, -3.9), Vector3(5.5, 0.08, 0.12), Color(0.12, 0.27, 0.62), false)
+		_house_box(root, "MatLaneBack", Vector3(0, 0.42, -3.9), Vector3(5.5, 0.08, 0.12), Color(0.12, 0.27, 0.62), false)
 	for seam_x in range(-4, 5):
 		_house_box(root, "MatTileSeam", Vector3(float(seam_x), 0.385, -0.5), Vector3(0.025, 0.012, 6.65), Color(0.61, 0.61, 0.55), false)
 	for seam_z in range(-3, 4):
@@ -654,15 +649,12 @@ func _build_dojo(center: Vector3) -> void:
 	_house_box(root, "WallPadRight", Vector3(7.62, 1.4, 0), Vector3(0.12, 2.2, 5.5), Color(0.12, 0.23, 0.48), false)
 	# Clear visual landmarks make each gym activity easy to find from the spawn.
 	_house_box(root, "CoachCornerMat", Vector3(-5.0, 0.22, 2.6), Vector3(3.8, 0.08, 3.0), Color(0.24, 0.38, 0.32), false)
-	_house_box(root, "OpenMat", Vector3(3.0, 0.22, -0.5), Vector3(3.0, 0.08, 4.0), Color(0.68, 0.66, 0.57), false)
-	_house_box(root, "FighterStudioMat", Vector3(5.0, 0.22, 3.0), Vector3(3.0, 0.08, 2.4), Color(0.30, 0.28, 0.42), false)
+		_house_box(root, "FighterStudioMat", Vector3(5.0, 0.22, 3.0), Vector3(3.0, 0.08, 2.4), Color(0.30, 0.28, 0.42), false)
 	# Dumbbell racks and heavy bag are decorative, solidly placed 3D gym equipment.
 	_house_box(root, "HeavyBag", Vector3(5.7, 2.1, -4.7), Vector3(0.9, 2.8, 0.9), Color(0.20, 0.10, 0.08), false)
 	_house_box(root, "CoachDesk", Vector3(-6.3, 0.7, 2.7), Vector3(1.0, 1.3, 1.4), Color(0.32, 0.22, 0.14), false)
 
-	_add_dojo_station_sign(root, "MAIN MAT  |  SPARRING", Vector3(0, 2.2, -0.5), Color(0.18, 0.34, 0.72))
-	_add_dojo_station_sign(root, "OPEN MAT", Vector3(3.0, 2.0, -0.5), Color(0.75, 0.75, 0.68))
-	_add_dojo_station_sign(root, "COACH", Vector3(-5.2, 2.0, 2.6), Color(0.32, 0.62, 0.42))
+		_add_dojo_station_sign(root, "COACH", Vector3(-5.2, 2.0, 2.6), Color(0.32, 0.62, 0.42))
 	_add_dojo_station_sign(root, "LOCKERS", Vector3(6.0, 2.4, -2.8), Color(0.40, 0.52, 0.70))
 	_add_dojo_station_sign(root, "RECORDS", Vector3(0, 4.6, -5.1), Color(0.88, 0.68, 0.18))
 	_add_dojo_station_sign(root, "GI STUDIO", Vector3(5.0, 2.0, 3.0), Color(0.62, 0.48, 0.82))
@@ -892,8 +884,6 @@ func _interact_with_dojo_station() -> bool:
 		return false
 	var local_player := dojo.to_local(player.global_position)
 	var stations := [
-		{"name": "MAIN MAT", "pos": Vector3(0, 0, -0.5), "radius": 3.4},
-		{"name": "OPEN MAT", "pos": Vector3(3.0, 0, -0.5), "radius": 2.5},
 		{"name": "COACH CORNER", "pos": Vector3(-5.2, 0, 2.6), "radius": 2.5},
 		{"name": "LOCKER ROOM", "pos": Vector3(6.0, 0, -2.8), "radius": 2.6},
 		{"name": "CHAMPIONSHIP WALL", "pos": Vector3(0, 0, -5.0), "radius": 2.4},
@@ -907,50 +897,25 @@ func _interact_with_dojo_station() -> bool:
 			selected_station = station
 			selected_distance = distance
 	if selected_station.is_empty():
-		course_label.text = "DOJO  |  WALK ONTO MAIN MAT OR OPEN MAT, THEN PRESS INTERACT"
+		course_label.text = "DOJO  |  EXPLORE THE ROOM AND APPROACH A MARKED AREA"
 		return false
 	match selected_station.name:
-			"MAIN MAT":
-				if dojo_challenge_complete:
-					_show_gym_notice("MAIN MAT COMPLETE", "You have completed this dojo challenge. Your +20 rating is already saved.")
-					return true
-				dojo_spar_exchanges += 1
-				dojo_challenge_started = true
-				if dojo_opponent == null:
-					dojo_opponent = Node3D.new()
-					dojo_opponent.name = "DojoSparringPartner"
-					dojo_opponent.position = dojo.to_global(Vector3(2.0, 0, -0.5))
-					add_child(dojo_opponent)
-					_create_opponent_visual(dojo_opponent)
-				if dojo_spar_exchanges >= 3 and not dojo_challenge_complete:
-					dojo_challenge_complete = true
-					prototype_rating += 20
-					course_label.text = "SPARRING COMPLETE! +20 RATING  |  EXCHANGES: %d" % dojo_spar_exchanges
-					_show_gym_notice("SPARRING COMPLETE!", "You earned +20 rating. Your dojo result has been saved.")
-				else:
-					course_label.text = "MAIN MAT  |  SPARRING ROUND %d/3  |  +20 RATING AT COMPLETION" % min(dojo_spar_exchanges, 3)
-					_show_gym_notice("MAIN MAT — ROUND %d/3" % min(dojo_spar_exchanges, 3), "Sparring exchange recorded. Return to the Main Mat for the next round.")
-			"OPEN MAT":
-				course_label.text = "OPEN MAT  |  FREE PRACTICE  |  MOVE AROUND AND TRAIN"
-				_show_gym_notice("OPEN MAT", "Free practice area. Move around, warm up, and practice without affecting your ranked dojo challenge.")
-			"COACH CORNER":
-				dojo_coach_lessons += 1
-				var tips := ["COACH: Control your posture before advancing position.", "COACH: Keep your elbows close and protect your base.", "COACH: Breathe steadily. Position comes before submission."]
-				course_label.text = tips[(dojo_coach_lessons - 1) % tips.size()]
-				if dojo_coach_lessons % 3 == 0:
-					prototype_rating += 5
-					course_label.text += "  |  LESSON MILESTONE +5 RATING"
-			"LOCKER ROOM":
-				course_label.text = "LOCKER ROOM  |  VISIT THE FIGHTER STUDIO TO CHANGE YOUR GI COLOR"
-			"CHAMPIONSHIP WALL":
-				course_label.text = "ACADEMY RECORD  |  RATING %d  |  SPAR %d  |  LESSONS %d" % [prototype_rating, dojo_spar_exchanges, dojo_coach_lessons]
-			"FIGHTER STUDIO":
-				_open_gi_picker()
-				course_label.text = "FIGHTER STUDIO  |  CHOOSE YOUR GI COLOR"
-		_save_progress()
-		return true
-	course_label.text = "DOJO  |  WALK TO A MARKED AREA TO TRAIN, TALK TO COACH, OR CHANGE YOUR GI"
-	return false
+		"COACH CORNER":
+			dojo_coach_lessons += 1
+			var tips := ["COACH: Control your posture before advancing position.", "COACH: Keep your elbows close and protect your base.", "COACH: Breathe steadily. Position comes before submission."]
+			course_label.text = tips[(dojo_coach_lessons - 1) % tips.size()]
+			_show_gym_notice("COACH TIP", course_label.text)
+		"LOCKER ROOM":
+			course_label.text = "LOCKER ROOM  |  VISIT THE FIGHTER STUDIO TO CHANGE YOUR GI COLOR"
+			_show_gym_notice("LOCKER ROOM", "Your fighter's appearance can be customized in the Fighter Studio.")
+		"CHAMPIONSHIP WALL":
+			course_label.text = "PLAYER RATING %d  |  ONLINE WINS AND FIRST-TIME BOSS VICTORIES ONLY" % prototype_rating
+			_show_gym_notice("FIGHTER RECORD", course_label.text)
+		"FIGHTER STUDIO":
+			_open_gi_picker()
+			course_label.text = "FIGHTER STUDIO  |  CHOOSE YOUR GI COLOR"
+	_save_progress()
+	return true
 
 
 func _update_village_hud() -> void:
@@ -1063,7 +1028,7 @@ func _create_hud() -> void:
 	course_label.position = Vector2(22, 18)
 	course_label.add_theme_font_size_override("font_size", 22)
 	course_label.add_theme_color_override("font_color", Color.WHITE)
-	course_label.text = "NEIGHBORHOOD DOJO  |  MAIN MAT / OPEN MAT  |  PRESS E OR INTERACT"
+	course_label.text = "NEIGHBORHOOD DOJO  |  EXPLORE, TALK, AND CUSTOMIZE YOUR FIGHTER"
 	layer.add_child(course_label)
 	_create_gym_popup(layer)
 	explorer_map = ExplorerMap.new()
@@ -1162,7 +1127,7 @@ func _open_gi_picker() -> void:
 	gym_popup_title.text = "CHOOSE YOUR GI COLOR"
 	gym_popup_body.text = "Pick a color. Your choice is saved automatically."
 	for child in gym_popup.get_child(0).get_children():
-		if child is HBoxContainer:
+		if child is GridContainer:
 			child.visible = true
 	gym_popup.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -1174,7 +1139,7 @@ func _select_gi_color(index: int) -> void:
 	gym_popup_title.text = "GI COLOR UPDATED"
 	gym_popup_body.text = "Your new gi color is saved."
 	for child in gym_popup.get_child(0).get_children():
-		if child is HBoxContainer:
+		if child is GridContainer:
 			child.visible = false
 
 func _close_gym_popup() -> void:
