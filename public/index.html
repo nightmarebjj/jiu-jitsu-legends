@@ -2812,7 +2812,7 @@ function sendDirectionOnSocket(channel,direction,source){
     now-previous.at<directionHeartbeat)return true;
   try{
     channel.socket.send(JSON.stringify({action:'input',matchId:online.matchId,
-      directionSequence:++network.requestNumber,direction:{kind:'direction',source,x:direction.x,y:direction.y}}));
+      directionSequence:++network.requestNumber,entries:[{kind:'direction',source,x:direction.x,y:direction.y}]}));
   }catch{
     // Let updateLiveMovement send this direction through the HTTP fallback.
     return false;
