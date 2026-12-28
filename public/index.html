@@ -1187,12 +1187,17 @@ function openGodotOnlineRoom(roomCode){
   if(!movementKeys.has(key)||event.ctrlKey||event.altKey||event.metaKey)return;
   if(event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAreaElement||event.target?.isContentEditable)return;
   try{
+   event.preventDefault();
+   const relay=worldFrame?.contentWindow?.__JJL_GODOT_ONLINE_KEY__;
+   if(typeof relay==='function'){
+    const modifiers=(event.shiftKey?1:0)|(event.altKey?2:0)|(event.ctrlKey?4:0)|(event.metaKey?8:0);
+    relay(event.type==='keydown'?1:0,event.code||'',event.key||'',event.repeat,modifiers);
+    return;
+   }
    const canvas=worldFrame?.contentDocument?.getElementById('canvas');
    if(!canvas)return;
-   event.preventDefault();
-   const forwarded=new KeyboardEvent(event.type,{key:event.key,code:event.code,keyCode:event.keyCode,which:event.which,bubbles:true,cancelable:true,repeat:event.repeat,shiftKey:event.shiftKey});
+   const forwarded=new KeyboardEvent(event.type,{key:event.key,code:event.code,bubbles:true,cancelable:true,repeat:event.repeat,shiftKey:event.shiftKey});
    canvas.dispatchEvent(forwarded);
-   focusGodotWorld();
   }catch(error){console.warn('Could not forward keyboard input to the online 3D world:',error);}
  };
  const removeOnlineKeyForwarding=()=>{
