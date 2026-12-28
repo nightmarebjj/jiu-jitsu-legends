@@ -38,7 +38,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       draws:Number.isSafeInteger(row.draws)&&row.draws>=0?row.draws:0,
       matches:Number.isSafeInteger(row.matches)&&row.matches>=0?row.matches:0,
       submissions:Number.isSafeInteger(row.submissions)&&row.submissions>=0?row.submissions:0,
-      gym:gymName(row.gym||defaultGym),gymAwards:Array.isArray(row.gymAwards)?row.gymAwards.filter(id=>typeof id==='string').slice(-500):[],world:normalizeWorld(row.world),
+      gym:gymName(row.gym||defaultGym),gymAwards:Array.isArray(row.gymAwards)?row.gymAwards.filter(id=>typeof id==='string').slice(-500):[],bossAwards:Array.isArray(row.bossAwards)?row.bossAwards.filter(id=>typeof id==='string').slice(-500):[],world:normalizeWorld(row.world),
       friends:new Set(row.friends),requests:new Set(row.requests),
       invites:(row.invites||[]).filter(invite=>invite.expires>now()),presence:new Map(),
       lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false,gymPosition:null,explorePosition:null};
@@ -55,8 +55,8 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   function persist(){
     if(!store)return;
     store({
-      accounts:[...accounts.values()].map(({id,token,name,friends,requests,invites,rating,wins,losses,draws,matches,submissions,gym,gymAwards,world})=>
-        ({id,token,name,rating,wins,losses,draws,matches,submissions,gym,gymAwards,
+      accounts:[...accounts.values()].map(({id,token,name,friends,requests,invites,rating,wins,losses,draws,matches,submissions,gym,gymAwards,bossAwards,world})=>
+        ({id,token,name,rating,wins,losses,draws,matches,submissions,gym,gymAwards,bossAwards,
           friends:[...friends],requests:[...requests],invites:invites.filter(entry=>entry.expires>now()),world})),
       gyms:[...gyms.values()].map(gym=>({...gym})),
       waitingRooms:[...rooms.values()].filter(room=>room.phase==='waiting')
@@ -69,7 +69,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     do{id=randomBytes(4).toString('hex').toUpperCase();}while(accounts.has(id));
     const token=randomBytes(32).toString('base64url');
     const account={id,token,name:clean(name,'Fighter'),rating:1000,wins:0,losses:0,draws:0,matches:0,submissions:0,
-      gym:defaultGym,gymAwards:[],world:normalizeWorld(null),friends:new Set(),requests:new Set(),invites:[],presence:new Map(),
+      gym:defaultGym,gymAwards:[],bossAwards:[],world:normalizeWorld(null),friends:new Set(),requests:new Set(),invites:[],presence:new Map(),
       lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false,gymPosition:null,explorePosition:null};
     accounts.set(id,account);
     credentials.set(token,account);
@@ -475,47 +475,10 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     }
     persist();
   }
-  function tournamentPlacementBonus(place){
-    if(place===1)return 100;
-    if(place===2)return 75;
-    if(place===3)return 60;
-    if(place===4)return 45;
-    if(place<=8)return 35;
-    if(place<=16)return 25;
-    if(place<=32)return 15;
-    return 10;
-  }
+  // Rating is awarded only by completed online head-to-head matches.
   function awardTournamentPlacements(room,champion,second){
     if(room.placementRatingsAwarded)return;
     room.placementRatingsAwarded=true;
-    const placements=[];
-    if(room.roundRobin?.standings?.length){
-      for(const row of room.roundRobin.standings)placements.push({id:row.id,place:row.place});
-    }else{
-      if(champion)placements.push({id:champion,place:1});
-      if(second)placements.push({id:second,place:2});
-      if(room.third)placements.push({id:room.third,place:3});
-      const excluded=new Set(placements.map(row=>row.id));
-      const groups=new Map();
-      for(const row of room.eliminated||[]){
-        if(excluded.has(row.id))continue;
-        const key=row.round;
-        if(!groups.has(key))groups.set(key,[]);
-        groups.get(key).push(row);
-      }
-      // The bronze-match loser is fourth. If a bronze match could not be
-      // completed, the remaining eligible eliminated fighter is still third.
-      let place=room.third?4:3;
-      for(const group of [...groups.entries()].sort((a,b)=>b[0]-a[0])){
-        for(const row of group[1])placements.push({id:row.id,place});
-        place+=group[1].length;
-      }
-    }
-    for(const row of placements){
-      const player=accounts.get(row.id);
-      if(!player||!Number.isInteger(row.place)||row.place<1)continue;
-      player.rating=clamp(player.rating+tournamentPlacementBonus(row.place),100,3000);
-    }
     persist();
   }
   function finishTournament(room,champion,second=null){
@@ -712,13 +675,25 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       rooms.delete(room.code);
     }
   }
-  const storedActions=new Set(['host','join','enter-room','find-quick','leave','options','ready','invite','invite-answer','world-obstacle','world-gym-start','world-gym-finish','world-moon-complete',
+  const storedActions=new Set(['host','join','enter-room','find-quick','leave','options','ready','invite','invite-answer','world-obstacle','world-gym-start','world-gym-finish','world-moon-complete','campaign-boss-win',
     'friend-request','friend-answer','display-name','rematch']);
   function dispatch(token,data,{includeView=true}={}){
     const account=requirePlayer(token);
     const action=data?.action;
     if(data)updatePresence(account,data);
     switch(action){
+      case 'delete-account':{
+        leave(account);
+        accounts.delete(account.id);
+        credentials.delete(account.token);
+        for(const other of accounts.values()){
+          other.friends.delete(account.id);
+          other.requests.delete(account.id);
+          other.invites=other.invites.filter(invite=>invite.from!==account.id);
+        }
+        persist();
+        return {deleted:true};
+      }
       case 'poll':
       case 'offline':break;
       case 'gym-position':{
@@ -770,9 +745,20 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
         if(!active||active.gymId!==data.gymId)throw problem('Start this gym challenge before finishing it.');
         if(now()-active.startedAt<20_000)throw problem('The gym challenge is not complete yet.');
         const gym=worldGyms.find(item=>item.id===active.gymId);
-        if(data.result==='win'){account.world.completedGyms.push(gym.id);account.rating=clamp(account.rating+gym.rating,100,3000);}
+        if(data.result==='win'){account.world.completedGyms.push(gym.id);}
         else if(data.result!=='loss'&&data.result!=='draw')throw problem('Invalid gym challenge result.');
         delete account.world.activeGymChallenge;
+        break;
+      }
+      case 'campaign-boss-win':{
+        const rank=Number(data.rank);
+        if(!Number.isSafeInteger(rank)||rank<100||rank>10000||rank%100!==0)throw problem('Only completed boss levels award player rating.');
+        const awardId='campaign-boss-'+rank;
+        if(!account.bossAwards.includes(awardId)){
+          account.bossAwards.push(awardId);
+          if(account.bossAwards.length>500)account.bossAwards.splice(0,account.bossAwards.length-500);
+          account.rating=clamp(account.rating+50,100,3000);
+        }
         break;
       }
       case 'gym-select':{
@@ -855,10 +841,10 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     const selected=own&&!own.state.winner?own:watched||own;
     const champion=accounts.get(room?.champion);
     const sortedAccounts=[...accounts.values()].sort((a,b)=>
-      Number(b.matches>0||b.world?.completedGyms?.length>0)-Number(a.matches>0||a.world?.completedGyms?.length>0)||b.rating-a.rating||b.wins-a.wins||
+      Number(b.matches>0||b.bossAwards?.length>0)-Number(a.matches>0||a.bossAwards?.length>0)||b.rating-a.rating||b.wins-a.wins||
       b.matches-a.matches||a.name.localeCompare(b.name));
     const playerRow=(player,index)=>({
-      rank:index+1,name:player.name,rating:player.matches>0||player.world?.completedGyms?.length?player.rating:0,wins:player.wins,
+      rank:index+1,name:player.name,rating:player.matches>0||player.bossAwards?.length>0?player.rating:0,wins:player.wins,
       losses:player.losses,draws:player.draws,matches:player.matches,submissions:player.submissions
     });
     const allPlayers=sortedAccounts.map(playerRow);
@@ -873,7 +859,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       state:{...selected.state,rules:{mode:selected.state.rules.mode,duration:selected.state.rules.duration}}
     };
     return {
-      me:{id:account.id,name:account.name,rank:memberRank,rating:account.matches>0||account.world.completedGyms.length?account.rating:0,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
+      me:{id:account.id,name:account.name,rank:memberRank,rating:account.matches>0||account.bossAwards.length>0?account.rating:0,bossAwards:account.bossAwards,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
         losses:account.losses,draws:account.draws,matches:account.matches,submissions:account.submissions,world:account.world},
       explorePlayers:[...accounts.values()].filter(player=>player.id!==account.id&&player.explorePosition&&
         player.explorePosition.roomCode===(account.explorePosition?.roomCode||'')&&
