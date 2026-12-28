@@ -1406,7 +1406,7 @@ func _build_landscape_details() -> void:
 	# Real, gently sloped terrain with collision: players can walk up and cars can drive over it.
 	_build_climbable_hill("NorthwestClimbableHill", Vector3(-86, 0, -27), 19.0, 4.6, Color(0.25, 0.39, 0.25))
 	_build_climbable_hill("NortheastClimbableHill", Vector3(86, 0, -27), 19.0, 4.6, Color(0.31, 0.43, 0.28))
-	_build_climbable_hill("SouthLookoutHill", Vector3(0, 0, 132), 23.0, 5.2, Color(0.29, 0.42, 0.27))
+	_build_climbable_hill("SouthLookoutHill", Vector3(0, 0, 120), 23.0, 5.2, Color(0.29, 0.42, 0.27))
 
 
 func _build_climbable_hill(hill_name: String, center: Vector3, radius: float, height: float, color: Color) -> void:
