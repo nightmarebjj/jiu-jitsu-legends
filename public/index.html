@@ -1169,7 +1169,7 @@ function openGodotOnlineRoom(roomCode){
  godotOnlineRoomOpen=true;
  const main=$('#detail');
  const build='/godot/builds/9c0b478847d0a4a41c3aa6853ea19d3b43add0d5/';
- const url=build+'?build=403b49f168ba89a5ce476ea8cf2cf8f0dbaaf2db'+'&worldId='+encodeURIComponent(activeGameId||'')+'&roomCode='+encodeURIComponent(code);
+ const url=build+'?build=403b49f168ba89a5ce476ea8cf2cf8f0dbaaf2db&inputfix=window-keyboard-20261228'+'&worldId='+encodeURIComponent(activeGameId||'')+'&roomCode='+encodeURIComponent(code);
  main.innerHTML=`<section class="gym3d-shell" style="max-width:1500px;margin:0 auto;padding:18px">
   <header class="gym3d-head" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
    <div><small>ONLINE PLAY · PUBLIC / ROOM SESSION</small><h1>JIU-JITSU VILLAGE</h1><p>Shared 3D room · Code ${code} · Your room membership stays active.</p></div>
