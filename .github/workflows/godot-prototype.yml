@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: godot-web-publish
+  group: godot-web-publish-recovered
   cancel-in-progress: false
 
 jobs:
