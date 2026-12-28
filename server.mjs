@@ -160,6 +160,21 @@ const server=createServer(async(req,res)=>{
       res.end(req.method==='HEAD'?'':content);
       return;
     }
+    if((req.method==='GET'||req.method==='HEAD')&&url.pathname.startsWith('/battle/')){
+      let relativePath;
+      try{relativePath=decodeURIComponent(url.pathname.slice('/battle/'.length));}
+      catch{json(res,400,{error:'Invalid asset path.'});return;}
+      if(!relativePath||relativePath.endsWith('/'))relativePath+='index.html';
+      const root=resolve(directory,'public','battle');
+      const assetPath=resolve(root,relativePath);
+      if(!assetPath.startsWith(root+sep)){json(res,404,{error:'Page not found.'});return;}
+      if(!existsSync(assetPath)){json(res,404,{error:'3D battle asset not found.'});return;}
+      const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.pck':'application/octet-stream','.bin':'application/octet-stream','.ttf':'font/ttf'};
+      const content=readFileSync(assetPath);
+      res.writeHead(200,{'content-type':types[extname(assetPath).toLowerCase()]||'application/octet-stream','cache-control':'no-cache, no-store, must-revalidate','x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin','cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'require-corp','cross-origin-resource-policy':'same-origin'});
+      res.end(req.method==='HEAD'?'':content);
+      return;
+    }
     if((req.method==='GET'||req.method==='HEAD')&&url.pathname==='/vendor/three.module.js'){
       const engineFile=readFileSync(resolve(directory,'public','vendor','three.module.js'));
       res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','cache-control':'public, max-age=31536000, immutable','x-content-type-options':'nosniff','x-frame-options':'DENY'});

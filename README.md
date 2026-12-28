@@ -3,6 +3,7 @@
 ## Play
 
 Open `public/index.html` for Campaign and Sparring. Open the same file path you have used before if you want the browser to retain its saved worlds. Each browser and website address has its own local saves.
+On an HTTP or HTTPS game address, Campaign, AI Sparring, and online bouts now use the bundled Godot 3D fight scene. It draws from the current match state and sends move, tap, and movement input through the existing game rules and multiplayer connection. The current browser saves, campaign rewards, loadouts, room flow, and tournament flow stay in the main app. Opening `public/index.html` directly as a `file://` page keeps the classic fight view because WebAssembly assets cannot reliably load from local files.
 
 To play online, install Node.js 22 or newer, open this folder, and run:
 

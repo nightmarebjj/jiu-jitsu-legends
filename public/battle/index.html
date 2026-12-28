@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Jiu-Jitsu Legends Battle</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#07090f;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;outline:none;touch-action:none}
+#status{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#07090f;color:#f4f3ee;font:600 16px system-ui,sans-serif;text-align:center;padding:24px}
+#status progress{width:min(300px,70vw);height:6px;accent-color:#ffbf47}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="status"><span id="notice">Loading the arena</span><progress id="progress" max="1" value="0"></progress></div>
+<script src="rules.js"></script>
+<script src="host.js"></script>
+<script src="index.js"></script>
+<script>
+// The Godot engine is stored compressed; unpack it as it downloads.
+const originalFetch = window.fetch.bind(window);
+window.fetch = async (input, options) => {
+  if (!String(input?.url ?? input).endsWith("index.wasm")) return originalFetch(input, options);
+  const packed = await originalFetch("engine.bin");
+  if (!packed.ok) return packed;
+  return new Response(packed.body.pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": "application/wasm" } });
+};
+const status = document.getElementById("status");
+const fail = (error) => {
+  console.error(error);
+  document.getElementById("progress").remove();
+  document.getElementById("notice").textContent = "The battle could not start: " + (error?.message ?? error);
+};
+const missing = Engine.getMissingFeatures({ threads: false });
+if (missing.length) fail(missing.join(", "));
+else new Engine({
+  args: [], canvasResizePolicy: 2, executable: "index", mainPack: "battle.pck", focusCanvas: true, gdextensionLibs: [],
+  fileSizes: { "index.wasm": 43699190 },
+}).startGame({
+  onProgress: (now, total) => { if (total) document.getElementById("progress").value = now / total; },
+}).then(() => {
+  status.remove();
+  try { window.parent.JJLApp?.presentationReady(); } catch {}
+}, (error) => {
+  fail(error);
+  try { window.parent.JJLApp?.presentationError(String(error?.message ?? error)); } catch {}
+});
+</script>
+</body>
+</html>

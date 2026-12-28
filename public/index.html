@@ -1903,7 +1903,7 @@ if(campaignStage>=10){
 if(b.level>=3&&!b.loadout.includes(22))b.loadout.push(22);
 if(b.level>=4&&!b.loadout.includes(23))b.loadout.push(23);
 if(b.level>=3&&!b.loadout.includes(24))b.loadout.push(24);
-p.max+=profile.energy*5;p.energy=p.max;state=R.create(p,b);if(training&&trainingFocus!=='defense')b.bot=false;begin();if(training){clearTimeout(coachTimer);$('#overlay').classList.add('hidden');setPracticeTip('Move toward Atlas with the joystick or arrow keys.');}}let paused=false;function setPause(v){paused=v;keys={};p2keys={};p2touch={};resetJoystick();document.getElementById('pauseMatch').textContent=v?'▶ RESUME':'Ⅱ PAUSE';document.getElementById('pauseShade').hidden=!v;}function begin(){document.getElementById('welcomeGuide')?.remove();setPause(false);$('#onlineMatchStatus').hidden=true;$('#pauseMatch').hidden=!!online;matchAveragePace=R.averageTapPace(R.recentTapSamples(profile.tapPace));observedPaceContests=0;$('#match').classList.remove('tap-playing');contestPanel.hidden=true;$('#contestRecap').hidden=true;setupSecondPlayer();tutorialHint={range:false,ground:false,energy:false};playing=true;ending=false;keys={};joy={x:0,y:0};show('match');$('#overlay').classList.add('hidden');slots($('#combatSlots'),true);$('#canvas').focus(); coach('Move into range, then use a takedown.'); }
+p.max+=profile.energy*5;p.energy=p.max;state=R.create(p,b);if(training&&trainingFocus!=='defense')b.bot=false;begin();if(training){clearTimeout(coachTimer);$('#overlay').classList.add('hidden');setPracticeTip('Move toward Atlas with the joystick or arrow keys.');}}let paused=false;function setPause(v){paused=v;keys={};p2keys={};p2touch={};resetJoystick();document.getElementById('pauseMatch').textContent=v?'▶ RESUME':'Ⅱ PAUSE';document.getElementById('pauseShade').hidden=!v;}function begin(){document.getElementById('welcomeGuide')?.remove();setPause(false);$('#onlineMatchStatus').hidden=true;$('#pauseMatch').hidden=!!online;matchAveragePace=R.averageTapPace(R.recentTapSamples(profile.tapPace));observedPaceContests=0;$('#match').classList.remove('tap-playing');contestPanel.hidden=true;$('#contestRecap').hidden=true;setupSecondPlayer();tutorialHint={range:false,ground:false,energy:false};playing=true;ending=false;keys={};joy={x:0,y:0};show('match');$('#overlay').classList.add('hidden');slots($('#combatSlots'),true);$('#canvas').focus(); if(!versus&&!practice&&location.protocol!=='file:')startGodotBattle();else coach('Move into range, then use a takedown.'); }
 
 let coachTimer;function coach(text,ms=2200){if(ending)return;clearTimeout(coachTimer);
   const o=$('#overlay');
@@ -2220,7 +2220,7 @@ $('#newGameForm').addEventListener('submit',event=>{
   }
 });
 document.addEventListener('DOMContentLoaded',openGamePicker,{once:true});
-function leave(){clearPractice();setPause(false);clearTimeout(coachTimer);if(online&&playing)onlineAction('leave');playing=false;state=null;ending=false;versus=false;keys={};if(onlineTimer){clearInterval(onlineTimer);onlineTimer=null}online=null}
+function leave(){stopGodotBattle();clearPractice();setPause(false);clearTimeout(coachTimer);if(online&&playing)onlineAction('leave');playing=false;state=null;ending=false;versus=false;keys={};if(onlineTimer){clearInterval(onlineTimer);onlineTimer=null}online=null}
 let map={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'u',w:'u',ArrowDown:'d',s:'d'};addEventListener('keydown',e=>{if(!playing||document.getElementById('controlEditor'))return;if(e.key==='Escape'&&!ending){e.preventDefault();if(!online)setPause(!paused);return}if(paused||ending)return;
 if(state?.contest&&(e.code==='Space'||(versus&&e.key==='Enter'))){
   e.preventDefault();
@@ -2363,6 +2363,7 @@ function leaveOnlineMatchView(){
   stopLiveSnapshot();
   network.liveCommandRequest=null;
   closeMatchStream();
+  stopGodotBattle();
   playing=false;
   ending=false;
   state=null;
@@ -3949,7 +3950,7 @@ function result(){ending=true;if(practice){
   $('#trainingLobby').onclick=()=>page('home');
   $('#trainingLobby').focus();
   return;
-}if(online){showNetworkResult();return;}soundFX('victory');let p=me(),win=state.winner===p.id,draw=state.winner==='draw';const gymChallenge=worldGymChallenge;worldGymChallenge=null;const matchPace=R.tapPaceSamples(state,p.id);let newlyUnlocked=[];
+}if(online){stopGodotBattle();showNetworkResult();return;}soundFX('victory');let p=me(),win=state.winner===p.id,draw=state.winner==='draw';const gymChallenge=worldGymChallenge;worldGymChallenge=null;const matchPace=R.tapPaceSamples(state,p.id);let newlyUnlocked=[];
 if(!online&&!versus){profile.matches=(profile.matches||0)+1;if(win&&state.finish)profile.submissions=(profile.submissions||0)+1;profile.tapPace=R.recentTapSamples([...R.recentTapSamples(profile.tapPace),...matchPace]);recordCampaignResult(p);profile.season=profile.season||{xp:0,claimed:[]};profile.season.xp+=win?(state.finish?100:80):25;profile.wins=(profile.wins||0)+(win?1:0);let day=new Date().toLocaleDateString('en-CA');if(profile.daily?.day!==day)profile.daily={day,matches:0,wins:0,subs:0,claimed:[]};profile.daily.matches++;if(win)profile.daily.wins++;if(win&&state.finish)profile.daily.subs++;profile.streak=win?(profile.streak||0)+1:0;profile.xp+=win?45:15;profile.coins+=win?80:25;if(win){profile.trophies+=25;if(campaignStage===10000)profile.campaignComplete=true;if(campaignStage===profile.stage){profile.stage=Math.min(10000,profile.stage+1)}if(campaignStage){profile.gymRep=Math.min(100000,(profile.gymRep||0)+10);profile.gymPendingAwards=profile.gymPendingAwards||[];profile.gymPendingAwards.push((crypto.randomUUID?.()||('gym-'+Date.now()+'-'+Math.random().toString(36).slice(2))));profile.gymPendingAwards=profile.gymPendingAwards.slice(-500);if(campaignStage%100===0&&!profile.championshipLevels.includes(campaignStage)){profile.championshipLevels.push(campaignStage);profile.championships=Math.min(10000,(profile.championships||0)+1)}}}if(campaignStage){const rival=state.players.find(fighter=>fighter!==p)?.name||'Unknown rival';profile.rivalries=profile.rivalries||{};const record=profile.rivalries[rival]||{wins:0,losses:0};if(win)record.wins++;else if(!draw)record.losses++;profile.rivalries[rival]=record;}newlyUnlocked=evaluateAchievements(profile,level());save()}$('#overlay').classList.remove('hidden');$('#overlay').innerHTML=`<div class="panel match-results"><h1>${versus?(draw?'DRAW':win?'PLAYER 1 WINS':'PLAYER 2 WINS'):win?'🏆 VICTORY':draw?'DRAW':'MATCH OVER'}</h1><p>${state.finish?'Submission: '+state.finish.move+' · TAP OUT':versus?'Local match · no campaign rewards':online?'Online match complete':win?'+25 trophies · +45 XP · +80 coins':'+15 XP · +25 coins'}</p>${newlyUnlocked.length?'<p class="achievement-toast">🏅 Achievement unlocked: '+newlyUnlocked.map(item=>item.name).join(', ')+'</p>':''}<p id="matchTapPace" class="tap-pace-summary" hidden></p><details class="match-history" open><summary>Match history</summary><div id="matchHistory"></div></details><div class="match-result-actions"><button class="gold" id="again">${online?'RETURN TO LOBBY':win&&campaignStage&&campaignStage<10000?'NEXT LEVEL':'REMATCH'}</button><button id="return">LOBBY</button></div></div>`;renderMatchPace(matchPace);renderMatchHistory();
 if(win&&campaignStage>=100&&campaignStage%100===0&&state.players.find(fighter=>fighter!==p)?.campaign?.boss){
  const resultSummary=$('#overlay').querySelector('.match-results>p');
@@ -4237,7 +4238,7 @@ function guidePractice(player,rival){
   setPracticeTip(near?(last?.kind==='throw'&&!last.attackWon?'Atlas defended. Try the takedown again.':'You’re in range. Press Takedown.'):
     'Move toward Atlas with the joystick or arrow keys.',near?document.querySelector('#quick [data-quick="0"]'):null);
 }
-function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(playing&&state){smoothNetworkPositions(dt);let p=me(),b=state.players.find(q=>q!==p);if(p&&b){if(!practice&&!tutorialHint.range && state.time>4 && Math.hypot(p.x-b.x,p.y-b.y)<88){tutorialHint.range=true;coach('You are in range. Try a takedown now!',1800)} if(!practice&&!tutorialHint.ground && (p.ground||b.ground)){tutorialHint.ground=true;coach('Fight for position: pass guard, sweep, or escape.',1800)} if(!practice&&!tutorialHint.energy && p.energy<25){tutorialHint.energy=true;coach('Low energy — give yourself a second to recover.',1800)}if(!online&&!ending&&!paused&&!document.getElementById('controlEditor')){p.input=input();if(versus)b.input={x:p2Direction('r')-p2Direction('l'),y:p2Direction('d')-p2Direction('u')};const resolving=state.contest;
+function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(godotFrame){if(online)smoothNetworkPositions(dt);if(playing&&state?.winner&&!ending)result();requestAnimationFrame(frame);return;}if(playing&&state){smoothNetworkPositions(dt);let p=me(),b=state.players.find(q=>q!==p);if(p&&b){if(!practice&&!tutorialHint.range && state.time>4 && Math.hypot(p.x-b.x,p.y-b.y)<88){tutorialHint.range=true;coach('You are in range. Try a takedown now!',1800)} if(!practice&&!tutorialHint.ground && (p.ground||b.ground)){tutorialHint.ground=true;coach('Fight for position: pass guard, sweep, or escape.',1800)} if(!practice&&!tutorialHint.energy && p.energy<25){tutorialHint.energy=true;coach('Low energy — give yourself a second to recover.',1800)}if(!online&&!ending&&!paused&&!document.getElementById('controlEditor')){p.input=input();if(versus)b.input={x:p2Direction('r')-p2Direction('l'),y:p2Direction('d')-p2Direction('u')};const resolving=state.contest;
 guidePractice(p,b);
 R.tick(state,dt);
 if(!versus&&resolving&&!state.contest&&resolving.attacker===p.id&&resolving.attackTaps>resolving.defenseTaps){
@@ -4782,4 +4783,72 @@ window.jjThreeReady=(async()=>{
  };
  return init;
 })();
-</script></body></html>
+</script><style id="godotBattleIntegration">
+#match.godot-battle-active{position:fixed!important;inset:0!important;z-index:1000!important;display:block!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;overflow:hidden!important;background:#07090f!important}
+#match.godot-battle-active>*:not(#godotBattleFrame):not(#godotLeave){display:none!important}
+#godotBattleFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#07090f;touch-action:none}
+#godotLeave{position:absolute;z-index:1001;top:max(8px,env(safe-area-inset-top));left:8px;min-height:38px;padding:6px 12px;background:#13243ddd;border-color:#8ab8f0;font-size:12px;opacity:.88}
+</style>
+<script>
+let godotFrame=null,godotLoadTimer=null,godotReady=false;
+function stopGodotBattle(){
+  clearTimeout(godotLoadTimer);godotLoadTimer=null;godotReady=false;
+  document.getElementById('godotLeave')?.remove();
+  if(godotFrame){godotFrame.remove();godotFrame=null;}
+  document.getElementById('match')?.classList.remove('godot-battle-active');
+}
+function startGodotBattle(){
+  stopGodotBattle();
+  playing=Boolean(online);
+  const matchScreen=document.getElementById('match');
+  matchScreen.classList.add('godot-battle-active');
+  godotFrame=document.createElement('iframe');
+  godotFrame.id='godotBattleFrame';
+  godotFrame.title='Jiu-Jitsu Legends 3D match';
+  godotFrame.src='battle/index.html';
+  matchScreen.append(godotFrame);
+  godotLoadTimer=setTimeout(()=>{if(godotFrame&&!godotReady)window.JJLApp.presentationError('The 3D arena timed out while loading.');},30000);
+  const exit=document.createElement('button');
+  exit.id='godotLeave';exit.type='button';exit.textContent='BACK TO LOBBY';
+  exit.onclick=()=>{stopGodotBattle();leave();show('home');refresh();};
+  matchScreen.append(exit);
+}
+window.JJLApp={
+  presentationReady(){godotReady=true;clearTimeout(godotLoadTimer);godotLoadTimer=null;},
+  presentationError(message){if(!godotFrame)return;stopGodotBattle();playing=Boolean(online);slots(document.getElementById('combatSlots'),true);document.getElementById('canvas').focus();coach('The 3D arena could not load. Continuing with the classic match.',4200);console.warn('Godot battle unavailable:',message);},
+  getMatch(){return state;},
+  isOnline(){return Boolean(online);},
+  isSpectating(){return Boolean(online?.spectating);},
+  getLocalPlayer(){return me();},
+  controlSlot(key){return getControls().keys.indexOf(String(key||'').toLowerCase());},
+  actMove(slot,source){
+    if(online){onlineAction('move',{slot,source:source||onlineControlSource()});return;}
+    const player=state?.players.find(p=>p.id==='me');
+    if(!player||ending||state.winner)return;
+    if(R.act(state,player,slot)&&!state.contest){player.cd*=1-profile.cool*.05;soundFX(player.anim);}
+  },
+  tapContest(){
+    if(online){onlineAction('tap',{source:onlineControlSource()});return;}
+    const player=state?.players.find(p=>p.id==='me');if(player&&!ending)R.tapContest(state,player);
+  },
+  advanceMatch(dt,x,y){
+    if(online){joy=online.spectating?{x:0,y:0}:{x:Number(x)||0,y:Number(y)||0};return state;}
+    if(!state||ending||state.winner)return state;
+    const player=state.players.find(p=>p.id==='me');if(!player)return state;
+    player.input={x:Number(x)||0,y:Number(y)||0};
+    const resolving=state.contest;
+    const step=Math.min(Math.max(Number(dt)||0,0),.05);
+    R.tick(state,step);
+    if(resolving&&!state.contest&&resolving.attacker===player.id&&resolving.attackTaps>resolving.defenseTaps)player.cd*=1-profile.cool*.05;
+    player.energy=Math.min(player.max,player.energy+step*profile.regen*.8);
+    return state;
+  },
+  completeMatch(){
+    if(!state?.winner||ending)return;
+    stopGodotBattle();
+    if(!online)playing=false;
+    result();
+  }
+};
+</script>
+</body></html>
