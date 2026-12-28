@@ -96,7 +96,6 @@ func _process(delta: float) -> void:
 		if abs(cos(Time.get_ticks_msec() / 1800.0 + phase)) > 0.15:
 			npc.rotation.y = PI / 2.0 if cos(Time.get_ticks_msec() / 1800.0 + phase) > 0 else -PI / 2.0
 	_update_remote_explore_players(delta)
-	_update_dojo_sparring_partner(delta)
 
 func _physics_process(delta: float) -> void:
 	if player == null:
@@ -628,9 +627,7 @@ func _build_dojo(center: Vector3) -> void:
 	_house_box(root, "DojoDoorJambLeft", Vector3(-1.62, 1.6, 5.9), Vector3(0.14, 3.2, 0.16), Color(0.2, 0.13, 0.08), false)
 	_house_box(root, "DojoDoorJambRight", Vector3(1.62, 1.6, 5.9), Vector3(0.14, 3.2, 0.16), Color(0.2, 0.13, 0.08), false)
 	# Two clearly marked, separate training surfaces: AI sparring and online open mat.
-	_house_box(root, "MainMatSurface", Vector3(-2.35, 0.43, -0.5), Vector3(4.5, 0.10, 6.4), Color(0.12, 0.29, 0.66), false)
 	_house_box(root, "OpenMatSurface", Vector3(2.35, 0.44, -0.5), Vector3(4.5, 0.10, 6.4), Color(0.12, 0.43, 0.39), false)
-	_house_box(root, "MatLaneBack", Vector3(0, 0.52, -3.9), Vector3(5.5, 0.08, 0.12), Color(0.12, 0.27, 0.62), false)
 	for seam_x in range(-4, 5):
 		_house_box(root, "MatTileSeam", Vector3(float(seam_x), 0.385, -0.5), Vector3(0.025, 0.012, 6.65), Color(0.61, 0.61, 0.55), false)
 	for seam_z in range(-3, 4):
@@ -645,8 +642,18 @@ func _build_dojo(center: Vector3) -> void:
 	_house_box(root, "WallPadLeft", Vector3(-7.62, 1.4, 0), Vector3(0.12, 2.2, 5.5), Color(0.12, 0.23, 0.48), false)
 	_house_box(root, "WallPadRight", Vector3(7.62, 1.4, 0), Vector3(0.12, 2.2, 5.5), Color(0.12, 0.23, 0.48), false)
 	# Clear visual landmarks make each gym activity easy to find from the spawn.
-	_add_dojo_station_sign(root, "MAIN MAT · AI SPARRING", Vector3(-2.35, 1.55, -0.5), Color(0.48, 0.82, 1.0))
 	_add_dojo_station_sign(root, "OPEN MAT · ONLINE", Vector3(2.35, 1.55, -0.5), Color(0.42, 1.0, 0.78))
+	var friends_hint := Label3D.new()
+	friends_hint.name = "OpenMatFriendsHint"
+	friends_hint.text = "go against your friends"
+	friends_hint.position = Vector3(2.35, 1.12, -0.5)
+	friends_hint.font_size = 18
+	friends_hint.pixel_size = 0.006
+	friends_hint.outline_size = 4
+	friends_hint.modulate = Color(0.86, 1.0, 0.94)
+	friends_hint.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	friends_hint.no_depth_test = true
+	root.add_child(friends_hint)
 	_house_box(root, "CoachCornerMat", Vector3(-5.0, 0.22, 2.6), Vector3(3.8, 0.08, 3.0), Color(0.24, 0.38, 0.32), false)
 	_house_box(root, "FighterStudioMat", Vector3(5.0, 0.22, 3.0), Vector3(3.0, 0.08, 2.4), Color(0.30, 0.28, 0.42), false)
 	# Dumbbell racks and heavy bag are decorative, solidly placed 3D gym equipment.
@@ -897,7 +904,6 @@ func _interact_with_dojo_station() -> bool:
 				course_label.text = "MAIN MAT  |  EXCHANGE %d OF 3 · PRESS E NEAR YOUR PARTNER" % dojo_sparring_exchange
 			return true
 	var stations := [
-		{"name": "MAIN MAT", "pos": Vector3(-2.35, 0, -0.5), "radius": 3.1},
 		{"name": "OPEN MAT", "pos": Vector3(2.35, 0, -0.5), "radius": 3.1},
 		{"name": "COACH CORNER", "pos": Vector3(-5.2, 0, 2.6), "radius": 2.5},
 		{"name": "LOCKER ROOM", "pos": Vector3(6.0, 0, -2.8), "radius": 2.6},
@@ -915,8 +921,6 @@ func _interact_with_dojo_station() -> bool:
 		course_label.text = "DOJO  |  EXPLORE THE ROOM AND APPROACH A MARKED AREA"
 		return false
 	match selected_station.name:
-		"MAIN MAT":
-			_start_dojo_sparring()
 		"OPEN MAT":
 			_open_online_open_mat()
 		"COACH CORNER":
@@ -936,50 +940,6 @@ func _interact_with_dojo_station() -> bool:
 	_save_progress()
 	return true
 
-
-
-func _update_dojo_sparring_partner(delta: float) -> void:
-	if not dojo_sparring_active or dojo_opponent == null or player == null:
-		return
-	var dojo := get_node_or_null("NeighborhoodDojo") as Node3D
-	if dojo == null:
-		return
-	var local_player := dojo.to_local(player.global_position)
-	var offset := Vector2(local_player.x - dojo_opponent.position.x, local_player.z - dojo_opponent.position.z)
-	if offset.length() > 1.65:
-		var step := minf(1.8 * delta, offset.length() - 1.65)
-		dojo_opponent.position.x += offset.normalized().x * step
-		dojo_opponent.position.z += offset.normalized().y * step
-	if offset.length() > 0.05:
-		dojo_opponent.look_at(Vector3(local_player.x, 0.0, local_player.z), Vector3.UP)
-
-
-func _start_dojo_sparring() -> void:
-	if dojo_sparring_active:
-		_show_gym_notice("MAIN MAT", "Your sparring partner is ready. Move close and press E three times to complete the practice round.")
-		return
-	var dojo := get_node_or_null("NeighborhoodDojo") as Node3D
-	if dojo == null:
-		return
-	if dojo_opponent:
-		dojo_opponent.queue_free()
-	dojo_opponent = Node3D.new()
-	dojo_opponent.name = "DojoSparringPartner"
-	dojo.add_child(dojo_opponent)
-	dojo_opponent.position = Vector3(2.2, 0.0, -0.5)
-	_create_opponent_visual(dojo_opponent)
-	var name_tag := Label3D.new()
-	name_tag.name = "SparringPartnerName"
-	name_tag.text = "AI SPARRING PARTNER"
-	name_tag.position = Vector3(0, 2.1, 0)
-	name_tag.font_size = 26
-	name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	name_tag.no_depth_test = true
-	dojo_opponent.add_child(name_tag)
-	dojo_sparring_active = true
-	dojo_sparring_exchange = 0
-	course_label.text = "MAIN MAT  |  APPROACH YOUR PARTNER AND PRESS E FOR EACH EXCHANGE"
-	_show_gym_notice("MAIN MAT · AI SPARRING", "Your AI partner is moving toward you. Get close and press E three times to complete the practice round. No global rating is awarded.")
 
 
 func _open_online_open_mat() -> void:
