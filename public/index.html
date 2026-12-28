@@ -4832,7 +4832,11 @@ window.JJLApp={
     const player=state?.players.find(p=>p.id==='me');if(player&&!ending)R.tapContest(state,player);
   },
   advanceMatch(dt,x,y){
-    if(online){joy=online.spectating?{x:0,y:0}:{x:Number(x)||0,y:Number(y)||0};return state;}
+    if(online){
+      joy=online.spectating?{x:0,y:0}:{x:Number(x)||0,y:Number(y)||0};
+      if(!online.spectating&&!paused&&!ending)flushKeyboardMovement();
+      return state;
+    }
     if(!state||ending||state.winner)return state;
     const player=state.players.find(p=>p.id==='me');if(!player)return state;
     player.input={x:Number(x)||0,y:Number(y)||0};
