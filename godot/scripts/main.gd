@@ -1254,11 +1254,11 @@ func _create_touch_controls(layer: CanvasLayer) -> void:
 	controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	controls.mouse_filter = Control.MOUSE_FILTER_PASS
 	layer.add_child(controls)
-	# Larger directional pad with a little more thumb room between each button.
-	_make_touch_button(controls, "◀", "move_left", Vector2(12, -112), Vector2(92, 92), Vector2(0, 1))
-	_make_touch_button(controls, "▶", "move_right", Vector2(204, -112), Vector2(92, 92), Vector2(0, 1))
-	_make_touch_button(controls, "▲", "move_forward", Vector2(108, -208), Vector2(92, 92), Vector2(0, 1))
-	_make_touch_button(controls, "▼", "move_back", Vector2(108, -112), Vector2(92, 92), Vector2(0, 1))
+	# Oversized mobile directional pad with comfortable spacing for thumbs.
+	_make_touch_button(controls, "◀", "move_left", Vector2(0, -112), Vector2(112, 112), Vector2(0, 1))
+	_make_touch_button(controls, "▶", "move_right", Vector2(240, -112), Vector2(112, 112), Vector2(0, 1))
+	_make_touch_button(controls, "▲", "move_forward", Vector2(120, -232), Vector2(112, 112), Vector2(0, 1))
+	_make_touch_button(controls, "▼", "move_back", Vector2(120, -112), Vector2(112, 112), Vector2(0, 1))
 	_make_touch_button(controls, "JUMP", "jump", Vector2(-116, -112), Vector2(96, 76), Vector2(1, 1))
 	var interact_button := Button.new()
 	interact_button.text = "INTERACT"
@@ -1280,7 +1280,7 @@ func _make_touch_button(parent: Control, caption: String, action_name: String, o
 	button.anchor_right = anchor.x
 	button.anchor_top = anchor.y
 	button.anchor_bottom = anchor.y
-	button.add_theme_font_size_override("font_size", 20)
+	button.add_theme_font_size_override("font_size", 24)
 	button.modulate = Color(1, 1, 1, 0.82)
 	parent.add_child(button)
 	button.button_down.connect(func(): Input.action_press(action_name))
