@@ -1254,14 +1254,15 @@ func _create_touch_controls(layer: CanvasLayer) -> void:
 	controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	controls.mouse_filter = Control.MOUSE_FILTER_PASS
 	layer.add_child(controls)
-	_make_touch_button(controls, "◀", "move_left", Vector2(22, -112), Vector2(76, 76), Vector2(0, 1))
-	_make_touch_button(controls, "▶", "move_right", Vector2(184, -112), Vector2(76, 76), Vector2(0, 1))
-	_make_touch_button(controls, "▲", "move_forward", Vector2(103, -193), Vector2(76, 76), Vector2(0, 1))
-	_make_touch_button(controls, "▼", "move_back", Vector2(103, -112), Vector2(76, 76), Vector2(0, 1))
+	# Larger directional pad with a little more thumb room between each button.
+	_make_touch_button(controls, "◀", "move_left", Vector2(12, -112), Vector2(92, 92), Vector2(0, 1))
+	_make_touch_button(controls, "▶", "move_right", Vector2(204, -112), Vector2(92, 92), Vector2(0, 1))
+	_make_touch_button(controls, "▲", "move_forward", Vector2(108, -208), Vector2(92, 92), Vector2(0, 1))
+	_make_touch_button(controls, "▼", "move_back", Vector2(108, -112), Vector2(92, 92), Vector2(0, 1))
 	_make_touch_button(controls, "JUMP", "jump", Vector2(-116, -112), Vector2(96, 76), Vector2(1, 1))
 	var interact_button := Button.new()
 	interact_button.text = "INTERACT"
-	interact_button.position = Vector2(-150, -286)
+	interact_button.position = Vector2(-150, -205)
 	interact_button.size = Vector2(130, 78)
 	interact_button.anchor_left = 1.0
 	interact_button.anchor_right = 1.0
