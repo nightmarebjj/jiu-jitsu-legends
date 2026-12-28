@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const host = readFileSync(new URL('../public/battle/host.js', import.meta.url), 'utf8');
 const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const battlePage = readFileSync(new URL('../public/battle/index.html', import.meta.url), 'utf8');
 
 test('the 3D battle host keeps bridged keyboard directions through every match frame', () => {
   const advances = [];
