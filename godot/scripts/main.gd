@@ -1130,7 +1130,7 @@ func _create_gym_popup(layer: CanvasLayer) -> void:
 	gym_popup.anchor_right = 0.5
 	gym_popup.anchor_top = 0.5
 	gym_popup.anchor_bottom = 0.5
-	var viewport_size := get_viewport_rect().size
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
 	var popup_width := minf(760.0, viewport_size.x - 24.0)
 	var popup_height := minf(440.0, viewport_size.y - 24.0)
 	gym_popup.offset_left = -popup_width * 0.5
