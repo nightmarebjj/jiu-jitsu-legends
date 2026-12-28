@@ -149,10 +149,11 @@ func _physics_process(delta: float) -> void:
 	elif Input.is_action_just_pressed("jump"):
 		player.velocity.y = JUMP_VELOCITY
 
-	var input_2d := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	# Read the same directional controls used by the vehicle. Positive Y means forward.
+	var controls := _get_directional_controls()
 	var forward := -camera_pivot.global_basis.z
 	var right := camera_pivot.global_basis.x
-	var direction := (right * input_2d.x + forward * -input_2d.y).normalized()
+	var direction := (right * controls.x + forward * controls.y).normalized()
 	if direction.length() > 0.01:
 		player.velocity.x = direction.x * MOVE_SPEED
 		player.velocity.z = direction.z * MOVE_SPEED
@@ -404,6 +405,13 @@ class ExplorerMap extends Control:
 		draw_circle(center, 5.0, Color(0.25, 0.75, 1.0))
 		draw_line(center + Vector2(-8, 0), center + Vector2(8, 0), Color.WHITE, 2.0)
 		draw_line(center + Vector2(0, -8), center + Vector2(0, 8), Color.WHITE, 2.0)
+
+func _get_directional_controls() -> Vector2:
+	return Vector2(
+		Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
+		Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
+	)
+
 
 func _setup_input() -> void:
 	_add_key_action("move_forward", KEY_W)
@@ -1487,12 +1495,16 @@ func _update_vehicle_drive(delta: float) -> void:
 	var car := current_vehicle
 	if car == null:
 		return
-	var throttle := Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
-	var steering := Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
+	# The mobile D-pad and keyboard feed one shared directional input for
+	# walking and driving: up/down throttle, left/right steering.
+	var controls := _get_directional_controls()
+	var throttle := controls.y
+	var steering := controls.x
 	var target_speed := throttle * 17.0
 	vehicle_speed = move_toward(vehicle_speed, target_speed, (12.0 if abs(throttle) > 0.01 else 7.0) * delta)
 	if abs(vehicle_speed) > 0.35:
-		car.rotation.y -= steering * delta * 1.45 * sign(vehicle_speed)
+		var steering_response := clampf(abs(vehicle_speed) / 8.0, 0.35, 1.0)
+		car.rotation.y -= steering * delta * 1.45 * steering_response * sign(vehicle_speed)
 	car.velocity.x = -car.global_basis.z.x * vehicle_speed
 	car.velocity.z = -car.global_basis.z.z * vehicle_speed
 	car.velocity.y -= 22.0 * delta
