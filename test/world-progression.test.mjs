@@ -58,3 +58,29 @@ test('world gym wins do not award player rating; first-time boss wins award rati
   assert.deepEqual(deleted,{deleted:true});
   assert.throws(()=>game.dispatch(player.token,{action:'poll'}),/reconnect/i);
 });
+
+test('deleting a world removes only its account and preserves opponents earned rating and win credit',()=>{
+  let time=0;
+  const saved=[];
+  const game=createMultiplayer({}, {now:()=>time,store:data=>saved.push(structuredClone(data))});
+  const winner=game.register('Winner');
+  const deleted=game.register('World To Delete');
+  const send=(player,action,extra={})=>game.dispatch(player.token,{action,...extra});
+  send(winner,'host',{mode:'quick',inputMode:'mixed'});
+  const room=send(deleted,'join',{code:send(winner,'poll').room.code}).room;
+  send(winner,'ready',{ready:true,loadout:[0,3,4,5,6,7,11,18,19,20]});
+  send(deleted,'ready',{ready:true,loadout:[0,3,4,5,6,7,11,18,19,20]});
+  send(deleted,'leave');
+  const result=send(winner,'poll');
+  assert.equal(result.me.wins,1);
+  assert.equal(result.me.rating,1012);
+  const ratingBeforeDelete=result.me.rating;
+  assert.deepEqual(send(deleted,'delete-account'),{deleted:true});
+  const after=send(winner,'poll');
+  assert.equal(after.me.rating,ratingBeforeDelete);
+  assert.equal(after.me.wins,1);
+  assert.equal(after.leaderboard.some(row=>row.name==='World To Delete'),false);
+  assert.equal(after.leaderboard.find(row=>row.name==='Winner').rating,ratingBeforeDelete);
+  assert.equal(saved.at(-1).accounts.some(row=>row.id===deleted.id),false);
+  assert.ok(saved.at(-1).accounts.some(row=>row.id===winner.id&&row.wins===1&&row.rating===ratingBeforeDelete));
+});
