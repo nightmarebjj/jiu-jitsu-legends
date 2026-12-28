@@ -51,7 +51,7 @@ func _ready() -> void:
 	inside_building = true
 	nearby_building = "NeighborhoodDojo"
 	_create_player()
-	player.position = Vector3(0, 1.2, 72.5)
+	player.position = Vector3(30, 1.2, -17.2)
 	current_building_root = get_node_or_null("NeighborhoodDojo")
 	var starting_roof := current_building_root.get_node_or_null("DojoRoof") as StaticBody3D if current_building_root else null
 	if starting_roof:
