@@ -22,6 +22,8 @@ var nearby_building := ""
 var current_building_root: Node3D
 var villagers: Array[Dictionary] = []
 var dojo_opponent: Node3D
+var dojo_sparring_active := false
+var dojo_sparring_exchange := 0
 var dojo_challenge_started := false
 var dojo_challenge_complete := false
 var dojo_spar_exchanges := 0
@@ -94,6 +96,7 @@ func _process(delta: float) -> void:
 		if abs(cos(Time.get_ticks_msec() / 1800.0 + phase)) > 0.15:
 			npc.rotation.y = PI / 2.0 if cos(Time.get_ticks_msec() / 1800.0 + phase) > 0 else -PI / 2.0
 	_update_remote_explore_players(delta)
+	_update_dojo_sparring_partner(delta)
 
 func _physics_process(delta: float) -> void:
 	if player == null:
@@ -624,8 +627,10 @@ func _build_dojo(center: Vector3) -> void:
 		_house_box(root, "DojoWindowFrameBottom", Vector3(window_x * 1.005, 2.82, -2.1), Vector3(0.12, 0.12, 2.4), Color(0.88, 0.85, 0.75), false)
 	_house_box(root, "DojoDoorJambLeft", Vector3(-1.62, 1.6, 5.9), Vector3(0.14, 3.2, 0.16), Color(0.2, 0.13, 0.08), false)
 	_house_box(root, "DojoDoorJambRight", Vector3(1.62, 1.6, 5.9), Vector3(0.14, 3.2, 0.16), Color(0.2, 0.13, 0.08), false)
-	# A lived-in training space: mat lanes, wall pads, lockers, seating and awards.
-		_house_box(root, "MatLaneBack", Vector3(0, 0.42, -3.9), Vector3(5.5, 0.08, 0.12), Color(0.12, 0.27, 0.62), false)
+	# Two clearly marked, separate training surfaces: AI sparring and online open mat.
+	_house_box(root, "MainMatSurface", Vector3(-2.35, 0.43, -0.5), Vector3(4.5, 0.10, 6.4), Color(0.12, 0.29, 0.66), false)
+	_house_box(root, "OpenMatSurface", Vector3(2.35, 0.44, -0.5), Vector3(4.5, 0.10, 6.4), Color(0.12, 0.43, 0.39), false)
+	_house_box(root, "MatLaneBack", Vector3(0, 0.52, -3.9), Vector3(5.5, 0.08, 0.12), Color(0.12, 0.27, 0.62), false)
 	for seam_x in range(-4, 5):
 		_house_box(root, "MatTileSeam", Vector3(float(seam_x), 0.385, -0.5), Vector3(0.025, 0.012, 6.65), Color(0.61, 0.61, 0.55), false)
 	for seam_z in range(-3, 4):
@@ -640,6 +645,8 @@ func _build_dojo(center: Vector3) -> void:
 	_house_box(root, "WallPadLeft", Vector3(-7.62, 1.4, 0), Vector3(0.12, 2.2, 5.5), Color(0.12, 0.23, 0.48), false)
 	_house_box(root, "WallPadRight", Vector3(7.62, 1.4, 0), Vector3(0.12, 2.2, 5.5), Color(0.12, 0.23, 0.48), false)
 	# Clear visual landmarks make each gym activity easy to find from the spawn.
+	_add_dojo_station_sign(root, "MAIN MAT · AI SPARRING", Vector3(-2.35, 1.55, -0.5), Color(0.48, 0.82, 1.0))
+	_add_dojo_station_sign(root, "OPEN MAT · ONLINE", Vector3(2.35, 1.55, -0.5), Color(0.42, 1.0, 0.78))
 	_house_box(root, "CoachCornerMat", Vector3(-5.0, 0.22, 2.6), Vector3(3.8, 0.08, 3.0), Color(0.24, 0.38, 0.32), false)
 		_house_box(root, "FighterStudioMat", Vector3(5.0, 0.22, 3.0), Vector3(3.0, 0.08, 2.4), Color(0.30, 0.28, 0.42), false)
 	# Dumbbell racks and heavy bag are decorative, solidly placed 3D gym equipment.
@@ -875,7 +882,23 @@ func _interact_with_dojo_station() -> bool:
 	if dojo == null:
 		return false
 	var local_player := dojo.to_local(player.global_position)
+	if dojo_sparring_active and dojo_opponent:
+		var opponent_distance := Vector2(local_player.x - dojo_opponent.position.x, local_player.z - dojo_opponent.position.z).length()
+		if opponent_distance < 2.8:
+			dojo_sparring_exchange += 1
+			dojo_spar_exchanges += 1
+			if dojo_sparring_exchange >= 3:
+				dojo_sparring_active = false
+				dojo_opponent.queue_free()
+				dojo_opponent = null
+				course_label.text = "MAIN MAT  |  THREE-EXCHANGE ROUND COMPLETE · NO RATING AWARDED"
+				_show_gym_notice("SPARRING ROUND COMPLETE", "Great work. You completed the three-exchange practice round. Training does not award global rating.")
+			else:
+				course_label.text = "MAIN MAT  |  EXCHANGE %d OF 3 · PRESS E NEAR YOUR PARTNER" % dojo_sparring_exchange
+			return true
 	var stations := [
+		{"name": "MAIN MAT", "pos": Vector3(-2.35, 0, -0.5), "radius": 3.1},
+		{"name": "OPEN MAT", "pos": Vector3(2.35, 0, -0.5), "radius": 3.1},
 		{"name": "COACH CORNER", "pos": Vector3(-5.2, 0, 2.6), "radius": 2.5},
 		{"name": "LOCKER ROOM", "pos": Vector3(6.0, 0, -2.8), "radius": 2.6},
 		{"name": "CHAMPIONSHIP WALL", "pos": Vector3(0, 0, -5.0), "radius": 2.4},
@@ -892,6 +915,10 @@ func _interact_with_dojo_station() -> bool:
 		course_label.text = "DOJO  |  EXPLORE THE ROOM AND APPROACH A MARKED AREA"
 		return false
 	match selected_station.name:
+		"MAIN MAT":
+			_start_dojo_sparring()
+		"OPEN MAT":
+			_open_online_open_mat()
 		"COACH CORNER":
 			dojo_coach_lessons += 1
 			var tips := ["COACH: Control your posture before advancing position.", "COACH: Keep your elbows close and protect your base.", "COACH: Breathe steadily. Position comes before submission."]
@@ -908,6 +935,63 @@ func _interact_with_dojo_station() -> bool:
 			course_label.text = "FIGHTER STUDIO  |  CHOOSE YOUR GI COLOR"
 	_save_progress()
 	return true
+
+
+
+func _update_dojo_sparring_partner(delta: float) -> void:
+	if not dojo_sparring_active or dojo_opponent == null or player == null:
+		return
+	var dojo := get_node_or_null("NeighborhoodDojo") as Node3D
+	if dojo == null:
+		return
+	var local_player := dojo.to_local(player.global_position)
+	var offset := Vector2(local_player.x - dojo_opponent.position.x, local_player.z - dojo_opponent.position.z)
+	if offset.length() > 1.65:
+		var step := minf(1.8 * delta, offset.length() - 1.65)
+		dojo_opponent.position.x += offset.normalized().x * step
+		dojo_opponent.position.z += offset.normalized().y * step
+	if offset.length() > 0.05:
+		dojo_opponent.look_at(Vector3(local_player.x, 0.0, local_player.z), Vector3.UP)
+
+
+func _start_dojo_sparring() -> void:
+	if dojo_sparring_active:
+		_show_gym_notice("MAIN MAT", "Your sparring partner is ready. Move close and press E three times to complete the practice round.")
+		return
+	var dojo := get_node_or_null("NeighborhoodDojo") as Node3D
+	if dojo == null:
+		return
+	if dojo_opponent:
+		dojo_opponent.queue_free()
+	dojo_opponent = Node3D.new()
+	dojo_opponent.name = "DojoSparringPartner"
+	dojo.add_child(dojo_opponent)
+	dojo_opponent.position = Vector3(2.2, 0.0, -0.5)
+	_create_opponent_visual(dojo_opponent)
+	var name_tag := Label3D.new()
+	name_tag.name = "SparringPartnerName"
+	name_tag.text = "AI SPARRING PARTNER"
+	name_tag.position = Vector3(0, 2.1, 0)
+	name_tag.font_size = 26
+	name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	name_tag.no_depth_test = true
+	dojo_opponent.add_child(name_tag)
+	dojo_sparring_active = true
+	dojo_sparring_exchange = 0
+	course_label.text = "MAIN MAT  |  APPROACH YOUR PARTNER AND PRESS E FOR EACH EXCHANGE"
+	_show_gym_notice("MAIN MAT · AI SPARRING", "Your AI partner is moving toward you. Get close and press E three times to complete the practice round. No global rating is awarded.")
+
+
+func _open_online_open_mat() -> void:
+	course_label.text = "OPEN MAT  |  CONNECTING TO ONLINE PLAY"
+	if not OS.has_feature("web"):
+		_show_gym_notice("OPEN MAT", "Open Online Play in the game menu to join a public room. The Godot 3D world is used inside online rooms too.")
+		return
+	var opened: Variant = JavaScriptBridge.eval("(()=>{const p=window.parent;if(p&&p!==window&&typeof p.openNetworkLobby==='function'){p.openNetworkLobby();return true;}return false;})()")
+	if bool(opened):
+		course_label.text = "OPEN MAT  |  ONLINE PLAY LOBBY OPENED"
+	else:
+		_show_gym_notice("OPEN MAT", "Open Online Play from the game menu, then enter a public room. This same Godot 3D world is used there.")
 
 
 func _update_village_hud() -> void:
@@ -1042,12 +1126,13 @@ func _create_gym_popup(layer: CanvasLayer) -> void:
 	gym_popup.anchor_right = 0.5
 	gym_popup.anchor_top = 0.5
 	gym_popup.anchor_bottom = 0.5
-	var viewport_width := get_viewport_rect().size.x
-	var popup_width := minf(620.0, viewport_width - 24.0)
+	var viewport_size := get_viewport_rect().size
+	var popup_width := minf(760.0, viewport_size.x - 24.0)
+	var popup_height := minf(440.0, viewport_size.y - 24.0)
 	gym_popup.offset_left = -popup_width * 0.5
 	gym_popup.offset_right = popup_width * 0.5
-	gym_popup.offset_top = -175
-	gym_popup.offset_bottom = 175
+	gym_popup.offset_top = -popup_height * 0.5
+	gym_popup.offset_bottom = popup_height * 0.5
 	gym_popup.visible = false
 	gym_popup.z_index = 30
 	var panel_style := StyleBoxFlat.new()
@@ -1055,10 +1140,10 @@ func _create_gym_popup(layer: CanvasLayer) -> void:
 	panel_style.border_color = Color(0.12, 0.72, 1.0, 1.0)
 	panel_style.set_border_width_all(5)
 	panel_style.set_corner_radius_all(18)
-	panel_style.content_margin_left = 24
-	panel_style.content_margin_right = 24
-	panel_style.content_margin_top = 20
-	panel_style.content_margin_bottom = 20
+	panel_style.content_margin_left = 30
+	panel_style.content_margin_right = 30
+	panel_style.content_margin_top = 26
+	panel_style.content_margin_bottom = 26
 	gym_popup.add_theme_stylebox_override("panel", panel_style)
 	layer.add_child(gym_popup)
 	var column := VBoxContainer.new()
@@ -1066,13 +1151,13 @@ func _create_gym_popup(layer: CanvasLayer) -> void:
 	gym_popup.add_child(column)
 	gym_popup_title = Label.new()
 	gym_popup_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	gym_popup_title.add_theme_font_size_override("font_size", 30)
+	gym_popup_title.add_theme_font_size_override("font_size", 38)
 	gym_popup_title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.18))
 	column.add_child(gym_popup_title)
 	gym_popup_body = Label.new()
 	gym_popup_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gym_popup_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	gym_popup_body.add_theme_font_size_override("font_size", 20)
+	gym_popup_body.add_theme_font_size_override("font_size", 24)
 	gym_popup_body.add_theme_color_override("font_color", Color.WHITE)
 	column.add_child(gym_popup_body)
 	var color_row := GridContainer.new()
@@ -1086,8 +1171,8 @@ func _create_gym_popup(layer: CanvasLayer) -> void:
 	for index in range(color_names.size()):
 		var color_button := Button.new()
 		color_button.text = color_names[index]
-		color_button.custom_minimum_size = Vector2(120, 54)
-		color_button.add_theme_font_size_override("font_size", 19)
+		color_button.custom_minimum_size = Vector2(165, 68)
+		color_button.add_theme_font_size_override("font_size", 23)
 		var button_style := StyleBoxFlat.new()
 		button_style.bg_color = color_values[index]
 		button_style.set_corner_radius_all(10)
@@ -1097,8 +1182,8 @@ func _create_gym_popup(layer: CanvasLayer) -> void:
 		color_row.add_child(color_button)
 	var close_button := Button.new()
 	close_button.text = "CLOSE"
-	close_button.custom_minimum_size = Vector2(150, 48)
-	close_button.add_theme_font_size_override("font_size", 18)
+	close_button.custom_minimum_size = Vector2(190, 60)
+	close_button.add_theme_font_size_override("font_size", 21)
 	close_button.pressed.connect(_close_gym_popup)
 	column.add_child(close_button)
 
