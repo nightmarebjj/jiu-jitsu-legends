@@ -31,14 +31,16 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     if(key)gyms.set(key,{name,reputation:Math.min(1000000000,row.reputation)});
   }
   for(const row of saved.accounts||[]){
+    const world=normalizeWorld(row.world);
+    const legacyGymRating=worldGyms.filter(gym=>world.completedGyms.includes(gym.id)).reduce((sum,gym)=>sum+gym.rating,0);
     const account={...row,
-      rating:Number.isFinite(row.rating)?clamp(Math.round(row.rating),100,3000):1000,
+      rating:Number.isFinite(row.rating)?clamp(Math.round(row.rating)-legacyGymRating,100,3000):1000,
       wins:Number.isSafeInteger(row.wins)&&row.wins>=0?row.wins:0,
       losses:Number.isSafeInteger(row.losses)&&row.losses>=0?row.losses:0,
       draws:Number.isSafeInteger(row.draws)&&row.draws>=0?row.draws:0,
       matches:Number.isSafeInteger(row.matches)&&row.matches>=0?row.matches:0,
       submissions:Number.isSafeInteger(row.submissions)&&row.submissions>=0?row.submissions:0,
-      gym:gymName(row.gym||defaultGym),gymAwards:Array.isArray(row.gymAwards)?row.gymAwards.filter(id=>typeof id==='string').slice(-500):[],bossAwards:Array.isArray(row.bossAwards)?row.bossAwards.filter(id=>typeof id==='string').slice(-500):[],world:normalizeWorld(row.world),
+      gym:gymName(row.gym||defaultGym),gymAwards:Array.isArray(row.gymAwards)?row.gymAwards.filter(id=>typeof id==='string').slice(-500):[],bossAwards:Array.isArray(row.bossAwards)?row.bossAwards.filter(id=>typeof id==='string').slice(-500):[],world,
       friends:new Set(row.friends),requests:new Set(row.requests),
       invites:(row.invites||[]).filter(invite=>invite.expires>now()),presence:new Map(),
       lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false,gymPosition:null};
@@ -718,6 +720,18 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     const action=data?.action;
     if(data)updatePresence(account,data);
     switch(action){
+      case 'delete-account':{
+        leave(account);
+        accounts.delete(account.id);
+        credentials.delete(account.token);
+        for(const other of accounts.values()){
+          other.friends.delete(account.id);
+          other.requests.delete(account.id);
+          other.invites=other.invites.filter(invite=>invite.from!==account.id);
+        }
+        persist();
+        return {deleted:true};
+      }
       case 'poll':
       case 'offline':break;
       case 'gym-position':{
@@ -845,10 +859,10 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     const selected=own&&!own.state.winner?own:watched||own;
     const champion=accounts.get(room?.champion);
     const sortedAccounts=[...accounts.values()].sort((a,b)=>
-      Number(b.matches>0||b.world?.completedGyms?.length>0)-Number(a.matches>0||a.world?.completedGyms?.length>0)||b.rating-a.rating||b.wins-a.wins||
+      Number(b.matches>0||b.bossAwards?.length>0)-Number(a.matches>0||a.bossAwards?.length>0)||b.rating-a.rating||b.wins-a.wins||
       b.matches-a.matches||a.name.localeCompare(b.name));
     const playerRow=(player,index)=>({
-      rank:index+1,name:player.name,rating:player.matches>0||player.world?.completedGyms?.length?player.rating:0,wins:player.wins,
+      rank:index+1,name:player.name,rating:player.matches>0||player.bossAwards?.length>0?player.rating:0,wins:player.wins,
       losses:player.losses,draws:player.draws,matches:player.matches,submissions:player.submissions
     });
     const allPlayers=sortedAccounts.map(playerRow);
@@ -863,7 +877,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
       state:{...selected.state,rules:{mode:selected.state.rules.mode,duration:selected.state.rules.duration}}
     };
     return {
-      me:{id:account.id,name:account.name,rank:memberRank,rating:account.matches>0||account.world.completedGyms.length?account.rating:0,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
+      me:{id:account.id,name:account.name,rank:memberRank,rating:account.matches>0||account.bossAwards.length>0?account.rating:0,bossAwards:account.bossAwards,gym:account.gym,gymRep:gyms.get(gymKey(account.gym))?.reputation||0,wins:account.wins,
         losses:account.losses,draws:account.draws,matches:account.matches,submissions:account.submissions,world:account.world},
       leaderboard,
       allPlayers,
