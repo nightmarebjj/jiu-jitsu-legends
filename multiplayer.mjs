@@ -31,14 +31,16 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
     if(key)gyms.set(key,{name,reputation:Math.min(1000000000,row.reputation)});
   }
   for(const row of saved.accounts||[]){
+    const world=normalizeWorld(row.world);
+    const legacyGymRating=worldGyms.filter(gym=>world.completedGyms.includes(gym.id)).reduce((sum,gym)=>sum+gym.rating,0);
     const account={...row,
-      rating:Number.isFinite(row.rating)?clamp(Math.round(row.rating),100,3000):1000,
+      rating:Number.isFinite(row.rating)?clamp(Math.round(row.rating)-legacyGymRating,100,3000):1000,
       wins:Number.isSafeInteger(row.wins)&&row.wins>=0?row.wins:0,
       losses:Number.isSafeInteger(row.losses)&&row.losses>=0?row.losses:0,
       draws:Number.isSafeInteger(row.draws)&&row.draws>=0?row.draws:0,
       matches:Number.isSafeInteger(row.matches)&&row.matches>=0?row.matches:0,
       submissions:Number.isSafeInteger(row.submissions)&&row.submissions>=0?row.submissions:0,
-      gym:gymName(row.gym||defaultGym),gymAwards:Array.isArray(row.gymAwards)?row.gymAwards.filter(id=>typeof id==='string').slice(-500):[],bossAwards:Array.isArray(row.bossAwards)?row.bossAwards.filter(id=>typeof id==='string').slice(-500):[],world:normalizeWorld(row.world),
+      gym:gymName(row.gym||defaultGym),gymAwards:Array.isArray(row.gymAwards)?row.gymAwards.filter(id=>typeof id==='string').slice(-500):[],bossAwards:Array.isArray(row.bossAwards)?row.bossAwards.filter(id=>typeof id==='string').slice(-500):[],world,
       friends:new Set(row.friends),requests:new Set(row.requests),
       invites:(row.invites||[]).filter(invite=>invite.expires>now()),presence:new Map(),
       lastSeen:-Infinity,lastActivity:-Infinity,roomCode:null,watched:null,vote:false,gymPosition:null,explorePosition:null};
