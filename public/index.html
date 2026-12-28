@@ -1168,7 +1168,7 @@ function openGodotOnlineRoom(roomCode){
  if(!/^\d{5,6}$/.test(code)){network.error='This room code is invalid. Rejoin the room and try again.';network.screenSignature='';renderNetworkLobby();return;}
  godotOnlineRoomOpen=true;
  const main=$('#detail');
- const build='/godot/builds/a85bb06e56cf68065ab5c8a8e7d6fe5ff9986a02/';
+ const build='/godot/builds/3bd7337a308abd94094abad13dac033ef38adae4/';
  const url=build+'?build=403b49f168ba89a5ce476ea8cf2cf8f0dbaaf2db&inputfix=window-keyboard-20261228'+'&worldId='+encodeURIComponent(activeGameId||'')+'&roomCode='+encodeURIComponent(code);
  main.innerHTML=`<section class="gym3d-shell" style="max-width:1500px;margin:0 auto;padding:18px">
   <header class="gym3d-head" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
@@ -1258,7 +1258,7 @@ function openGodotExplore(){
    <button id="godotBackLobby" type="button">BACK TO LOBBY</button>
   </header>
   <div style="width:100%;height:min(76vh,850px);min-height:520px;background:#080b13;border:1px solid #53648e;border-radius:14px;overflow:hidden">
-   <iframe id="jjGodotWorld" title="JJ Legends 3D village" src="/godot/builds/a85bb06e56cf68065ab5c8a8e7d6fe5ff9986a02/?build=a85bb06e56cf68065ab5c8a8e7d6fe5ff9986a02&worldId=${encodeURIComponent(activeGameId||'')}" allow="fullscreen; gamepad; autoplay" style="display:block;width:100%;height:100%;border:0;background:#080b13"></iframe>
+   <iframe id="jjGodotWorld" title="JJ Legends 3D village" src="/godot/builds/3bd7337a308abd94094abad13dac033ef38adae4/?build=3bd7337a308abd94094abad13dac033ef38adae4&worldId=${encodeURIComponent(activeGameId||'')}" allow="fullscreen; gamepad; autoplay" style="display:block;width:100%;height:100%;border:0;background:#080b13"></iframe>
   </div>
  </section>`;
  $('#godotBackLobby').onclick=()=>{const frame=$('#jjGodotWorld');if(frame)frame.src='about:blank';show('lobby');};
