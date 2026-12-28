@@ -330,6 +330,22 @@ test('a tab reload preserves the existing match during the reconnect grace perio
   assert.equal(f.send(pc,'poll',{connection:'after-reload'}).room.liveMatch.id,match);
 });
 
+test('keyboard movement advances a local fighter in a live mixed-input 1v1 match',()=>{
+  const f=fixture(['A','B']);
+  const [a,b]=f.members;
+  f.open('quick','mixed');
+  f.ready(a);
+  const matchId=f.ready(b).room.liveMatch.id;
+  f.step(3.2);
+  const before=f.poll(a).room.liveMatch.state.players.find(player=>player.id===a.id);
+  f.send(a,'input',{matchId,directionSequence:1,connection:'godot-window',
+    entries:[{kind:'direction',source:'keyboard',x:1,y:0}]});
+  f.step(.1,false);
+  const after=f.poll(a).room.liveMatch.state.players.find(player=>player.id===a.id);
+  assert(after.x>before.x+10,'the server should advance the fighter while keyboard direction is held');
+  assert.equal(after.input.x,1);
+});
+
 test('late direction packets cannot restore movement after release',()=>{
   const f=fixture(['A','B']);
   const [a,b]=f.members;
