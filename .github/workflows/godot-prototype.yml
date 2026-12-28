@@ -59,17 +59,9 @@ jobs:
             git reset --hard origin/main
             mkdir -p "public/godot/builds/${GITHUB_SHA}"
             cp -R ../godot/build/web/. "public/godot/builds/${GITHUB_SHA}/"
-            python3 - <<'PY'
-            import os, re
-            from pathlib import Path
-            path = Path("public/index.html")
-            html = path.read_text()
-            sha = os.environ["GITHUB_SHA"]
-            html = html.replace('src="/godot/?build=', f'src="/godot/builds/{sha}/?build={sha}')
-            html = re.sub(r"const build='[0-9a-f]+';", f"const build='/godot/builds/{sha}/';", html)
-            html = html.replace("const url='/godot/?build='+build+", "const url=build+'?build='+")
-            path.write_text(html)
-            PY
+            sed -i "s|src=\"/godot/?build=[^&\"]*|src=\"/godot/builds/${GITHUB_SHA}/?build=${GITHUB_SHA}|" public/index.html
+            sed -i "s|const build='[0-9a-f]*';|const build='/godot/builds/${GITHUB_SHA}/';|" public/index.html
+            sed -i "s|const url='/godot/?build='+build+|const url=build+'?build='+|" public/index.html
             git add public/godot public/index.html
             git commit -m "Publish Godot 3D game to live site" || exit 0
             if git push origin main; then exit 0; fi
