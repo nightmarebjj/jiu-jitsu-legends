@@ -84,13 +84,17 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-	# Keep the mouse free for popup controls; capturing it here steals button clicks.
+func _unhandled_input(event: InputEvent) -> void:
+	# GUI buttons get first chance to process clicks. Only recapture after the
+	# GUI has declined the click, and never while a popup is visible.
 	if gym_popup != null and gym_popup.visible:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		return
-	if event.is_action_pressed('ui_cancel'):
+	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
 func _process(delta: float) -> void:
 	for villager in villagers:
 		var npc: Node3D = villager.node
@@ -1116,6 +1120,7 @@ func _create_gym_popup(layer: CanvasLayer) -> void:
 	gym_popup.offset_top = -popup_height * 0.5
 	gym_popup.offset_bottom = popup_height * 0.5
 	gym_popup.visible = false
+	gym_popup.mouse_filter = Control.MOUSE_FILTER_STOP
 	gym_popup.z_index = 30
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.025, 0.055, 0.11, 0.98)
@@ -1196,6 +1201,8 @@ func _open_gi_picker() -> void:
 		if child is GridContainer:
 			child.visible = true
 	gym_popup.visible = true
+	gym_popup.mouse_filter = Control.MOUSE_FILTER_STOP
+	gym_popup.grab_focus()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _select_gi_color(index: int) -> void:
