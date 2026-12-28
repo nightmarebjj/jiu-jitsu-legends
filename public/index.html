@@ -3548,7 +3548,8 @@ function rig(p,i,now,override={}){
    stroke3(collar,lapel,2.55,dark);
    stroke3(add(collar,[side*1.7,1,0]),add(lapel,[side*1.7,1,0]),.52,bright);
    // Reinforced gi seams and cuff piping make the uniform read as tailored fabric.
-   stroke3(add(shoulder=[chest[0]+side*19,chest[1],chest[2]-5],[side*7,-1,-1]),add(elbows[j<0?0:1],[side*5,0,-1]),.72,dark);
+   const armIndex=side>0?1:0,shoulderPoint=add(chest,[side*19,0,-5]);
+   stroke3(add(shoulderPoint,[side*7,-1,-1]),add(elbows[armIndex],[side*5,0,-1]),.72,dark);
  }
  // Double-stitched trouser seams and subtle lapel stitching add readable fabric detail.
  for(let j=0;j<2;j++){
