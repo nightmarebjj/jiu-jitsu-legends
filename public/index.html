@@ -1011,7 +1011,7 @@ let gymWalkCleanup=null;
 let worldGymChallenge=null;
 function startNeighborhoodDojoChallenge(onStarted,onError){
  if(!network.enabled||!network.token){onError?.(new Error('Connect through Online Play before challenging the Neighborhood Dojo.'));return;}
- const challenge={gymId:'neighborhood-dojo',difficulty:1,name:'Neighborhood Dojo',rating:20,startedAt:Date.now()};
+ const challenge={gymId:'neighborhood-dojo',difficulty:1,name:'Neighborhood Dojo',startedAt:Date.now()};
  networkRequest('world-gym-start',{gymId:challenge.gymId},true).then(()=>{
   onStarted?.();worldGymChallenge=challenge;mode='spar';startLocal();
  }).catch(error=>{onError?.(error);});
@@ -1020,7 +1020,7 @@ function worldExpedition(){
  show('detail');
  const d=$('#detail');
  let world=network.view?.me?.world||{obstacles:[],gymAttempts:[],completedGyms:[],spaceUnlocked:false};
- const gyms=[{id:'neighborhood-dojo',name:'Neighborhood Dojo',difficulty:1,rating:20,required:1},{id:'countryside-gym',name:'Countryside Grappling Club',difficulty:2,rating:40,required:1},{id:'mountain-gym',name:'Mountain Summit BJJ',difficulty:3,rating:70,required:2},{id:'wilderness-gym',name:'Wilderness Fight Camp',difficulty:4,rating:110,required:3},{id:'orbital-gym',name:'Orbital Jiu-Jitsu Station',difficulty:5,rating:180,required:5}];
+ const gyms=[{id:'neighborhood-dojo',name:'Neighborhood Dojo',difficulty:1,required:1},{id:'countryside-gym',name:'Countryside Grappling Club',difficulty:2,required:1},{id:'mountain-gym',name:'Mountain Summit BJJ',difficulty:3,required:2},{id:'wilderness-gym',name:'Wilderness Fight Camp',difficulty:4,required:3},{id:'orbital-gym',name:'Orbital Jiu-Jitsu Station',difficulty:5,required:5}];
  const courses=[
   {id:'creek-crossing',name:'Creek Crossing',zone:'Neighborhood edge',difficulty:'EASY',desc:'Hop across stepping stones and avoid the rushing water.'},
   {id:'forest-course',name:'Forest Trail',zone:'Countryside',difficulty:'MEDIUM',desc:'Time your jumps through fallen logs and muddy gaps.'},
@@ -1030,7 +1030,7 @@ function worldExpedition(){
  ];
  const refresh=()=>{
   const done=world.obstacles||[];
-  const gymCards=gyms.map(g=>{const attempted=(world.gymAttempts||[]).includes(g.id),unlocked=done.length>=g.required;return '<article style="padding:14px;border:1px solid #526a9c;border-radius:12px;background:#0b1932"><small>DIFFICULTY '+g.difficulty+'/5</small><h3>'+g.name+'</h3><b style="color:#ffdb72">+'+g.rating+' PLAYER RATING</b><p>'+(attempted?'ATTEMPT USED':unlocked?'READY TO CHALLENGE':'EXPLORE MORE TO UNLOCK')+'</p><button data-gym="'+g.id+'" '+(attempted||!unlocked?'disabled':'')+'>'+(attempted?'ONE ATTEMPT USED':'CHALLENGE GYM')+'</button></article>';}).join('');
+  const gymCards=gyms.map(g=>{const attempted=(world.gymAttempts||[]).includes(g.id),unlocked=done.length>=g.required;return '<article style="padding:14px;border:1px solid #526a9c;border-radius:12px;background:#0b1932"><small>DIFFICULTY '+g.difficulty+'/5</small><h3>'+g.name+'</h3><b style="color:#ffdb72">+'ONE-TIME CHALLENGE'</b><p>'+(attempted?'ATTEMPT USED':unlocked?'READY TO CHALLENGE':'EXPLORE MORE TO UNLOCK')+'</p><button data-gym="'+g.id+'" '+(attempted||!unlocked?'disabled':'')+'>'+(attempted?'ONE ATTEMPT USED':'CHALLENGE GYM')+'</button></article>';}).join('');
   d.innerHTML=`<section class="panel" style="max-width:1100px;margin:auto;padding:22px;background:linear-gradient(145deg,#102b42,#172448 55%,#301d4b)">
    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><small>JJ LEGENDS · OPEN WORLD</small><h1 style="margin:5px 0">WORLD EXPEDITION</h1><p style="margin:0;color:#c8d9ee">Explore farther, conquer harder routes, and uncover the secret spaceport.</p></div><button id="worldBack">BACK TO GYM</button></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:18px 0"><span class="gold" style="padding:9px;border-radius:8px;color:#211!important">${done.length}/5 COURSES</span><span style="padding:9px;background:#10203a;border-radius:8px">GYMS ATTEMPTED: ${(world.gymAttempts||[]).length}</span><span style="padding:9px;background:#10203a;border-radius:8px">${world.spaceUnlocked?'🚀 SPACE UNLOCKED':'🔒 SPACE LOCKED'}</span></div>
@@ -3934,7 +3934,7 @@ if(win&&campaignStage>=100&&campaignStage%100===0&&state.players.find(fighter=>f
   resultSummary.textContent+=' · Connect through Online Play to save this boss victory to global rating.';
  }
 }
-$('#again').onclick=()=>{if(online)return openNetworkLobby();if(win&&campaignStage&&campaignStage<10000)campaignStage++;startLocal()};$('#return').onclick=()=>page('home');if(gymChallenge){const result=win?'win':draw?'draw':'loss';const summary=$('#overlay').querySelector('.match-results p');if(summary)summary.textContent+=' · Gym result saving...';const delay=Math.max(0,20000-(Date.now()-gymChallenge.startedAt));setTimeout(async()=>{try{const saved=await networkRequest('world-gym-finish',{gymId:gymChallenge.gymId,result},true);if(summary&&summary.isConnected)summary.textContent+=' '+(result==='win'?'🏆 +'+gymChallenge.rating+' player rating!':'Challenge used · '+result.toUpperCase());if(saved?.me?.world)network.view.me.world=saved.me.world;}catch(error){if(summary&&summary.isConnected)summary.textContent+=' · Reward save failed: '+error.message;}},delay);}}
+$('#again').onclick=()=>{if(online)return openNetworkLobby();if(win&&campaignStage&&campaignStage<10000)campaignStage++;startLocal()};$('#return').onclick=()=>page('home');if(gymChallenge){const result=win?'win':draw?'draw':'loss';const summary=$('#overlay').querySelector('.match-results p');if(summary)summary.textContent+=' · Gym result saving...';const delay=Math.max(0,20000-(Date.now()-gymChallenge.startedAt));setTimeout(async()=>{try{const saved=await networkRequest('world-gym-finish',{gymId:gymChallenge.gymId,result},true);if(summary&&summary.isConnected)summary.textContent+=' '+(result==='win'?'🏆 Gym challenge completed (no player rating).':'Challenge used · '+result.toUpperCase());if(saved?.me?.world)network.view.me.world=saved.me.world;}catch(error){if(summary&&summary.isConnected)summary.textContent+=' · Reward save failed: '+error.message;}},delay);}}
 function contestOutcome(entry){
   const attack=entry.attackScore??entry.attackTaps+(entry.attackBonus||0);
   const defense=entry.defenseScore??entry.defenseTaps+(entry.defenseBonus||0);
