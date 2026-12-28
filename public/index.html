@@ -4831,9 +4831,16 @@ window.JJLApp={
     if(online){onlineAction('tap',{source:onlineControlSource()});return;}
     const player=state?.players.find(p=>p.id==='me');if(player&&!ending)R.tapContest(state,player);
   },
-  advanceMatch(dt,x,y){
+  setGodotDirection(x,y,source){
+    if(!online||online.spectating)return;
+    joy={x:Number(x)||0,y:Number(y)||0};
+    if(source==='keyboard'||source==='touch')joystickSource=source;
+    if(!paused&&!ending)flushKeyboardMovement();
+  },
+  advanceMatch(dt,x,y,source){
     if(online){
       joy=online.spectating?{x:0,y:0}:{x:Number(x)||0,y:Number(y)||0};
+      if(!online.spectating&&(source==='keyboard'||source==='touch'))joystickSource=source;
       if(!online.spectating&&!paused&&!ending)flushKeyboardMovement();
       return state;
     }
