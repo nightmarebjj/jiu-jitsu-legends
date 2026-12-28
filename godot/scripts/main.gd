@@ -287,15 +287,24 @@ func _load_progress() -> void:
 	_apply_saved_gi_style()
 
 func _apply_saved_gi_style() -> void:
-	var gi: MeshInstance3D = null
-	if player:
-		gi = player.get_node_or_null("GiJacket") as MeshInstance3D
-	var gi_material: StandardMaterial3D = null
-	if gi:
-		gi_material = gi.material_override as StandardMaterial3D
-	var gi_colors := [Color(0.92, 0.92, 0.88), Color(0.16, 0.28, 0.68), Color(0.12, 0.12, 0.14), Color(0.68, 0.18, 0.2)]
-	if gi_material:
-		gi_material.albedo_color = gi_colors[int(clamp(dojo_gi_style, 0, 3))]
+	if player == null:
+		return
+	var gi_colors := [
+		Color(0.92, 0.92, 0.88), # White
+		Color(0.68, 0.18, 0.2), # Red
+		Color(0.12, 0.12, 0.14), # Black
+		Color(0.16, 0.28, 0.68) # Blue
+	]
+	var selected_color: Color = gi_colors[clampi(dojo_gi_style, 0, gi_colors.size() - 1)]
+	# Apply the chosen color to every gi piece, not just the jacket body.
+	for piece_name in ["GiJacket", "GiLeftSleeve", "GiRightSleeve", "GiLeftPants", "GiRightPants", "GiLeftLapels", "GiRightLapels", "GiCollar"]:
+		var piece := player.get_node_or_null(piece_name) as MeshInstance3D
+		if piece:
+			var material := piece.material_override as StandardMaterial3D
+			if material == null:
+				material = StandardMaterial3D.new()
+				piece.material_override = material
+			material.albedo_color = selected_color
 
 func _save_progress() -> void:
 	var save := ConfigFile.new()
@@ -1139,24 +1148,31 @@ func _create_gym_popup(layer: CanvasLayer) -> void:
 	color_row.add_theme_constant_override("v_separation", 10)
 	color_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(color_row)
-	var color_names := ["WHITE", "BLUE", "BLACK", "RED"]
-	var color_values := [Color(0.92, 0.92, 0.88), Color(0.16, 0.28, 0.68), Color(0.12, 0.12, 0.14), Color(0.68, 0.18, 0.2)]
+	var color_names := ["WHITE", "RED", "BLACK", "BLUE"]
+	var color_values := [Color(0.92, 0.92, 0.88), Color(0.68, 0.18, 0.2), Color(0.12, 0.12, 0.14), Color(0.16, 0.28, 0.68)]
 	for index in range(color_names.size()):
 		var color_button := Button.new()
+		color_button.name = "GiColor" + color_names[index].capitalize() + "Button"
 		color_button.text = color_names[index]
 		color_button.custom_minimum_size = Vector2(165, 68)
 		color_button.add_theme_font_size_override("font_size", 23)
+		color_button.mouse_filter = Control.MOUSE_FILTER_STOP
+		color_button.focus_mode = Control.FOCUS_ALL
 		var button_style := StyleBoxFlat.new()
 		button_style.bg_color = color_values[index]
 		button_style.set_corner_radius_all(10)
 		color_button.add_theme_stylebox_override("normal", button_style)
+		color_button.add_theme_stylebox_override("hover", button_style)
 		color_button.add_theme_color_override("font_color", Color.BLACK if index == 0 else Color.WHITE)
 		color_button.pressed.connect(_select_gi_color.bind(index))
 		color_row.add_child(color_button)
 	var close_button := Button.new()
+	close_button.name = "GiPickerCloseButton"
 	close_button.text = "CLOSE"
 	close_button.custom_minimum_size = Vector2(190, 60)
 	close_button.add_theme_font_size_override("font_size", 21)
+	close_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	close_button.focus_mode = Control.FOCUS_ALL
 	close_button.pressed.connect(_close_gym_popup)
 	column.add_child(close_button)
 
@@ -1186,11 +1202,14 @@ func _select_gi_color(index: int) -> void:
 	dojo_gi_style = clampi(index, 0, 3)
 	_apply_saved_gi_style()
 	_save_progress()
-	gym_popup_title.text = "GI COLOR UPDATED"
-	gym_popup_body.text = "Your new gi color is saved."
+	var color_names := ["WHITE", "RED", "BLACK", "BLUE"]
+	gym_popup_title.text = color_names[dojo_gi_style] + " GI SELECTED"
+	gym_popup_body.text = "Your gi color has been applied and saved."
 	for child in gym_popup.get_child(0).get_children():
 		if child is GridContainer:
 			child.visible = false
+	gym_popup.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _close_gym_popup() -> void:
 	if gym_popup:
