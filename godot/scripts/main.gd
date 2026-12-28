@@ -1085,8 +1085,10 @@ func _create_gym_popup(layer: CanvasLayer) -> void:
 	gym_popup.anchor_right = 0.5
 	gym_popup.anchor_top = 0.5
 	gym_popup.anchor_bottom = 0.5
-	gym_popup.offset_left = -310
-	gym_popup.offset_right = 310
+	var viewport_width := get_viewport_rect().size.x
+	var popup_width := minf(620.0, viewport_width - 24.0)
+	gym_popup.offset_left = -popup_width * 0.5
+	gym_popup.offset_right = popup_width * 0.5
 	gym_popup.offset_top = -175
 	gym_popup.offset_bottom = 175
 	gym_popup.visible = false
@@ -1116,16 +1118,18 @@ func _create_gym_popup(layer: CanvasLayer) -> void:
 	gym_popup_body.add_theme_font_size_override("font_size", 20)
 	gym_popup_body.add_theme_color_override("font_color", Color.WHITE)
 	column.add_child(gym_popup_body)
-	var color_row := HBoxContainer.new()
-	color_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	color_row.add_theme_constant_override("separation", 12)
+	var color_row := GridContainer.new()
+	color_row.columns = 2
+	color_row.add_theme_constant_override("h_separation", 12)
+	color_row.add_theme_constant_override("v_separation", 10)
+	color_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(color_row)
 	var color_names := ["WHITE", "BLUE", "BLACK", "RED"]
 	var color_values := [Color(0.92, 0.92, 0.88), Color(0.16, 0.28, 0.68), Color(0.12, 0.12, 0.14), Color(0.68, 0.18, 0.2)]
 	for index in range(color_names.size()):
 		var color_button := Button.new()
 		color_button.text = color_names[index]
-		color_button.custom_minimum_size = Vector2(112, 58)
+		color_button.custom_minimum_size = Vector2(120, 54)
 		color_button.add_theme_font_size_override("font_size", 19)
 		var button_style := StyleBoxFlat.new()
 		button_style.bg_color = color_values[index]
@@ -1147,9 +1151,10 @@ func _show_gym_notice(title_text: String, body_text: String) -> void:
 	gym_popup_title.text = title_text
 	gym_popup_body.text = body_text
 	for child in gym_popup.get_child(0).get_children():
-		if child is HBoxContainer:
+		if child is GridContainer:
 			child.visible = false
 	gym_popup.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _open_gi_picker() -> void:
 	if gym_popup == null:
@@ -1160,6 +1165,7 @@ func _open_gi_picker() -> void:
 		if child is HBoxContainer:
 			child.visible = true
 	gym_popup.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _select_gi_color(index: int) -> void:
 	dojo_gi_style = clampi(index, 0, 3)
@@ -1174,6 +1180,7 @@ func _select_gi_color(index: int) -> void:
 func _close_gym_popup() -> void:
 	if gym_popup:
 		gym_popup.visible = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _create_touch_controls(layer: CanvasLayer) -> void:
 	var controls := Control.new()
