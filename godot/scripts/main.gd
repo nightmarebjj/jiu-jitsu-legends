@@ -69,14 +69,28 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag:
 		# Finger-drag rotates only horizontally; there is deliberately no vertical look.
 		camera_pivot.rotate_y(-event.relative.x * MOUSE_SENSITIVITY * 1.8)
+
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_E and in_village:
-			_interact_with_building()
-	if event.is_action_pressed("ui_cancel"):
+		if event.physical_keycode == KEY_E:
+			if gym_popup != null and gym_popup.visible:
+				_close_gym_popup()
+				get_viewport().set_input_as_handled()
+				return
+			elif in_village:
+				_interact_with_building()
+				return
+		if event.is_action_pressed('ui_cancel') and gym_popup != null and gym_popup.visible:
+			_close_gym_popup()
+			get_viewport().set_input_as_handled()
+			return
+
+	# Keep the mouse free for popup controls; capturing it here steals button clicks.
+	if gym_popup != null and gym_popup.visible:
+		return
+	if event.is_action_pressed('ui_cancel'):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
 func _process(delta: float) -> void:
 	for villager in villagers:
 		var npc: Node3D = villager.node
@@ -661,9 +675,8 @@ func _build_dojo(center: Vector3) -> void:
 	_house_box(root, "CoachDesk", Vector3(-6.3, 0.7, 2.7), Vector3(1.0, 1.3, 1.4), Color(0.32, 0.22, 0.14), false)
 
 	_add_dojo_station_sign(root, "COACH", Vector3(-5.2, 2.0, 2.6), Color(0.32, 0.62, 0.42))
-	_add_dojo_station_sign(root, "LOCKERS", Vector3(6.0, 2.4, -2.8), Color(0.40, 0.52, 0.70))
 	_add_dojo_station_sign(root, "RECORDS", Vector3(0, 4.6, -5.1), Color(0.88, 0.68, 0.18))
-	_add_dojo_station_sign(root, "GI STUDIO", Vector3(5.0, 2.0, 3.0), Color(0.62, 0.48, 0.82))
+	_add_dojo_station_sign(root, "LOCKERS", Vector3(5.0, 2.0, 3.0), Color(0.62, 0.48, 0.82))
 
 
 func _add_dojo_station_sign(parent: Node3D, sign_text: String, sign_position: Vector3, sign_color: Color) -> void:
@@ -906,9 +919,8 @@ func _interact_with_dojo_station() -> bool:
 	var stations := [
 		{"name": "OPEN MAT", "pos": Vector3(2.35, 0, -0.5), "radius": 3.1},
 		{"name": "COACH CORNER", "pos": Vector3(-5.2, 0, 2.6), "radius": 2.5},
-		{"name": "LOCKER ROOM", "pos": Vector3(6.0, 0, -2.8), "radius": 2.6},
 		{"name": "CHAMPIONSHIP WALL", "pos": Vector3(0, 0, -5.0), "radius": 2.4},
-		{"name": "FIGHTER STUDIO", "pos": Vector3(5.0, 0, 3.0), "radius": 2.5}
+		{"name": "LOCKERS", "pos": Vector3(5.0, 0, 3.0), "radius": 2.5}
 	]
 	var selected_station: Dictionary = {}
 	var selected_distance := INF
@@ -928,15 +940,12 @@ func _interact_with_dojo_station() -> bool:
 			var tips := ["COACH: Control your posture before advancing position.", "COACH: Keep your elbows close and protect your base.", "COACH: Breathe steadily. Position comes before submission."]
 			course_label.text = tips[(dojo_coach_lessons - 1) % tips.size()]
 			_show_gym_notice("COACH TIP", course_label.text)
-		"LOCKER ROOM":
-			course_label.text = "LOCKER ROOM  |  VISIT THE FIGHTER STUDIO TO CHANGE YOUR GI COLOR"
-			_show_gym_notice("LOCKER ROOM", "Your fighter's appearance can be customized in the Fighter Studio.")
 		"CHAMPIONSHIP WALL":
 			course_label.text = "GLOBAL RATING IS EARNED THROUGH ONLINE WINS AND FIRST-TIME BOSS VICTORIES."
 			_show_gym_notice("FIGHTER RECORD", course_label.text)
-		"FIGHTER STUDIO":
+		"LOCKERS":
 			_open_gi_picker()
-			course_label.text = "FIGHTER STUDIO  |  CHOOSE YOUR GI COLOR"
+			course_label.text = "LOCKERS  |  CHOOSE YOUR GI COLOR"
 	_save_progress()
 	return true
 
