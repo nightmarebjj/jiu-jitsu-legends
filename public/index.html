@@ -1180,6 +1180,8 @@ function openGodotOnlineRoom(roomCode){
   </div>
  </section>`;
  const worldFrame=$('#jjGodotOnlineWorld');
+ let focusRetryCount=0;
+ let focusRetryTimer=null;
  const focusGodotWorld=()=>{
   try{
    const childWindow=worldFrame?.contentWindow;
@@ -1192,6 +1194,17 @@ function openGodotOnlineRoom(roomCode){
    if(canvas){
     canvas.setAttribute('tabindex','0');
     canvas.focus({preventScroll:true});
+   }
+   // Godot registers its keyboard callback only after the WebAssembly engine starts.
+   // Re-focus the canvas after that callback exists, not just when the iframe HTML loads.
+   if(typeof childWindow.__JJL_GODOT_ONLINE_KEY__!=='function'&&focusRetryCount<40){
+    focusRetryCount++;
+    clearTimeout(focusRetryTimer);
+    focusRetryTimer=setTimeout(focusGodotWorld,250);
+   }else{
+    focusRetryCount=0;
+    clearTimeout(focusRetryTimer);
+    focusRetryTimer=null;
    }
   }catch(error){console.warn('Could not focus the Online Play Godot canvas:',error);}
  };
