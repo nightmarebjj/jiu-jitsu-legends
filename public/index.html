@@ -1270,12 +1270,30 @@ function openGodotExplore(){
  document.body.classList.add('jj-world-active');
  show('detail');
  const d=$('#detail');
- d.innerHTML=`<section class="gym3d-shell" style="max-width:1500px;margin:0 auto;padding:18px">
-  <header class="gym3d-head" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
-   <div><small>JIU-JITSU LEGENDS · GODOT 4</small><h1>JIU-JITSU VILLAGE</h1><p>Explore the upgraded 3D village and academy.</p></div>
-   <button id="godotBackLobby" type="button">BACK TO LOBBY</button>
+ d.innerHTML=`<style>
+  #detail:has(.jj-world-shell){padding:0;min-height:100dvh}
+  .jj-world-shell{width:100%;max-width:1500px;margin:0 auto;padding:12px}
+  .jj-world-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .jj-world-stage{width:100%;height:min(76vh,850px);min-height:520px;background:#080b13;border:1px solid #53648e;border-radius:14px;overflow:hidden}
+  @media(max-width:750px){
+   #detail:has(.jj-world-shell){padding:0;min-height:100dvh}
+   .jj-world-shell{height:100dvh;min-height:0;padding:0;display:flex;flex-direction:column;gap:0}
+   .jj-world-head{flex:0 0 auto;min-height:48px;margin:0;padding:5px 8px;gap:6px;background:#0a1539;border-bottom:1px solid #4566a6}
+   .jj-world-head>div{min-width:0}
+   .jj-world-head small{font-size:9px;line-height:1}
+   .jj-world-head h1{font-size:15px;line-height:1.1;margin:2px 0}
+   .jj-world-head p{display:none}
+   .jj-world-head button{font-size:10px;padding:7px 9px;white-space:nowrap}
+   .jj-world-stage{flex:1 1 auto;min-height:0;height:auto;border:0;border-radius:0;width:100%;padding:0}
+   .jj-world-stage iframe{width:100%;height:100%;display:block}
+  }
+ </style>
+ <section class="gym3d-shell jj-world-shell">
+  <header class="gym3d-head jj-world-head">
+   <div><small>JIU-JITSU LEGENDS · GODOT 4</small><h1>JJ WORLD</h1><p>Explore the upgraded 3D village and academy.</p></div>
+   <button id="godotBackLobby" type="button">BACK</button>
   </header>
-  <div class="jj-world-frame" style="width:100%;height:min(76vh,850px);min-height:520px;background:#080b13;border:1px solid #53648e;border-radius:14px;overflow:hidden">
+  <div class="jj-world-stage">
    <iframe id="jjGodotWorld" title="JJ Legends 3D village" src="/godot/builds/3bd7337a308abd94094abad13dac033ef38adae4/?build=3bd7337a308abd94094abad13dac033ef38adae4&worldId=${encodeURIComponent(activeGameId||'')}" allow="fullscreen; gamepad; autoplay" style="display:block;width:100%;height:100%;border:0;background:#080b13"></iframe>
   </div>
  </section>`;
