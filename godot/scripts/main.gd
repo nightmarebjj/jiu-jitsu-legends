@@ -64,23 +64,23 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _input(event: InputEvent) -> void:
-	# Web exports can occasionally miss Control.pressed callbacks when the
-	# browser pointer-lock state changes. Route picker clicks directly by the
-	# visible button rectangles before the normal GUI/input pipeline.
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and gym_popup != null and gym_popup.visible:
-		var color_row := gym_popup.get_node_or_null("VBoxContainer/GridContainer") as GridContainer
-		if color_row and color_row.visible:
-			for index in range(color_row.get_child_count()):
-				var color_button := color_row.get_child(index) as Button
-				if color_button and color_button.visible and color_button.get_global_rect().has_point(event.position):
+	# Explicitly route clicks/taps to picker controls. Use canvas transforms so
+	# hit testing remains correct when the Web canvas is scaled or letterboxed.
+	if (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or event is InputEventScreenTouch and event.pressed:
+		if gym_popup != null and gym_popup.visible:
+			var pointer_position: Vector2 = event.position
+			for index in range(4):
+				var color_name := ["White", "Red", "Black", "Blue"][index]
+				var color_button := gym_popup.find_child("GiColor" + color_name + "Button", true, false) as Button
+				if color_button and color_button.visible and _picker_control_hit(color_button, pointer_position):
 					_select_gi_color(index)
 					get_viewport().set_input_as_handled()
 					return
-		var close_button := gym_popup.get_node_or_null("VBoxContainer/GiPickerCloseButton") as Button
-		if close_button and close_button.visible and close_button.get_global_rect().has_point(event.position):
-			_close_gym_popup()
-			get_viewport().set_input_as_handled()
-			return
+			var close_button := gym_popup.find_child("GiPickerCloseButton", true, false) as Button
+			if close_button and close_button.visible and _picker_control_hit(close_button, pointer_position):
+				_close_gym_popup()
+				get_viewport().set_input_as_handled()
+				return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		camera_pivot.rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
 	elif event is InputEventScreenDrag:
@@ -100,6 +100,12 @@ func _input(event: InputEvent) -> void:
 			_close_gym_popup()
 			get_viewport().set_input_as_handled()
 			return
+
+func _picker_control_hit(control: Control, viewport_position: Vector2) -> bool:
+	if control == null or not control.is_visible_in_tree() or control.size.x <= 0.0 or control.size.y <= 0.0:
+		return false
+	var local_position: Vector2 = control.get_global_transform_with_canvas().affine_inverse() * viewport_position
+	return Rect2(Vector2.ZERO, control.size).has_point(local_position)
 
 func _unhandled_input(event: InputEvent) -> void:
 	# GUI buttons get first chance to process clicks. Only recapture after the
@@ -1177,6 +1183,8 @@ func _create_gym_popup(layer: CanvasLayer) -> void:
 		color_button.name = "GiColor" + color_names[index].capitalize() + "Button"
 		color_button.text = color_names[index]
 		color_button.custom_minimum_size = Vector2(165, 68)
+		color_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		color_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		color_button.add_theme_font_size_override("font_size", 23)
 		color_button.mouse_filter = Control.MOUSE_FILTER_STOP
 		color_button.focus_mode = Control.FOCUS_ALL
@@ -1192,6 +1200,7 @@ func _create_gym_popup(layer: CanvasLayer) -> void:
 	close_button.name = "GiPickerCloseButton"
 	close_button.text = "CLOSE"
 	close_button.custom_minimum_size = Vector2(190, 60)
+	close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close_button.add_theme_font_size_override("font_size", 21)
 	close_button.mouse_filter = Control.MOUSE_FILTER_STOP
 	close_button.focus_mode = Control.FOCUS_ALL
