@@ -648,12 +648,12 @@ func _build_dojo(center: Vector3) -> void:
 	_add_dojo_station_sign(root, "MAIN MAT · AI SPARRING", Vector3(-2.35, 1.55, -0.5), Color(0.48, 0.82, 1.0))
 	_add_dojo_station_sign(root, "OPEN MAT · ONLINE", Vector3(2.35, 1.55, -0.5), Color(0.42, 1.0, 0.78))
 	_house_box(root, "CoachCornerMat", Vector3(-5.0, 0.22, 2.6), Vector3(3.8, 0.08, 3.0), Color(0.24, 0.38, 0.32), false)
-		_house_box(root, "FighterStudioMat", Vector3(5.0, 0.22, 3.0), Vector3(3.0, 0.08, 2.4), Color(0.30, 0.28, 0.42), false)
+	_house_box(root, "FighterStudioMat", Vector3(5.0, 0.22, 3.0), Vector3(3.0, 0.08, 2.4), Color(0.30, 0.28, 0.42), false)
 	# Dumbbell racks and heavy bag are decorative, solidly placed 3D gym equipment.
 	_house_box(root, "HeavyBag", Vector3(5.7, 2.1, -4.7), Vector3(0.9, 2.8, 0.9), Color(0.20, 0.10, 0.08), false)
 	_house_box(root, "CoachDesk", Vector3(-6.3, 0.7, 2.7), Vector3(1.0, 1.3, 1.4), Color(0.32, 0.22, 0.14), false)
 
-		_add_dojo_station_sign(root, "COACH", Vector3(-5.2, 2.0, 2.6), Color(0.32, 0.62, 0.42))
+	_add_dojo_station_sign(root, "COACH", Vector3(-5.2, 2.0, 2.6), Color(0.32, 0.62, 0.42))
 	_add_dojo_station_sign(root, "LOCKERS", Vector3(6.0, 2.4, -2.8), Color(0.40, 0.52, 0.70))
 	_add_dojo_station_sign(root, "RECORDS", Vector3(0, 4.6, -5.1), Color(0.88, 0.68, 0.18))
 	_add_dojo_station_sign(root, "GI STUDIO", Vector3(5.0, 2.0, 3.0), Color(0.62, 0.48, 0.82))
