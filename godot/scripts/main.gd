@@ -64,6 +64,23 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _input(event: InputEvent) -> void:
+	# Web exports can occasionally miss Control.pressed callbacks when the
+	# browser pointer-lock state changes. Route picker clicks directly by the
+	# visible button rectangles before the normal GUI/input pipeline.
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and gym_popup != null and gym_popup.visible:
+		var color_row := gym_popup.get_node_or_null("VBoxContainer/GridContainer") as GridContainer
+		if color_row and color_row.visible:
+			for index in range(color_row.get_child_count()):
+				var color_button := color_row.get_child(index) as Button
+				if color_button and color_button.visible and color_button.get_global_rect().has_point(event.position):
+					_select_gi_color(index)
+					get_viewport().set_input_as_handled()
+					return
+		var close_button := gym_popup.get_node_or_null("VBoxContainer/GiPickerCloseButton") as Button
+		if close_button and close_button.visible and close_button.get_global_rect().has_point(event.position):
+			_close_gym_popup()
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		camera_pivot.rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
 	elif event is InputEventScreenDrag:
