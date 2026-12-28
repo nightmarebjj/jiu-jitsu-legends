@@ -51,7 +51,7 @@ func _ready() -> void:
 	inside_building = true
 	nearby_building = "NeighborhoodDojo"
 	_create_player()
-	player.position = Vector3(30, 1.2, -17.2)
+	player.position = Vector3(0.0, 1.2, 68.0)
 	current_building_root = get_node_or_null("NeighborhoodDojo")
 	var starting_roof := current_building_root.get_node_or_null("DojoRoof") as StaticBody3D if current_building_root else null
 	if starting_roof:
@@ -1082,10 +1082,14 @@ func _create_player() -> void:
 	camera_pivot.position = player.position + Vector3(0, 1.5, 0)
 	add_child(camera_pivot)
 	camera = Camera3D.new()
-	camera.position = Vector3(0, 2.5, 4.0)
-	camera.look_at_from_position(camera.position, Vector3(0, 0.8, -1.8), Vector3.UP)
+	camera.position = Vector3(0.0, 2.4, 3.2)
 	camera_pivot.add_child(camera)
-	camera.current = true
+	# Aim only after the camera is parented so its global transform is correct
+	# in both the native game and the exported Web build.
+	camera.look_at(camera_pivot.to_global(Vector3(0.0, 0.8, -1.8)), Vector3.UP)
+	camera.near = 0.05
+	camera.far = 1200.0
+	camera.make_current()
 
 func _add_player_box(parent: Node3D, object_name: String, position: Vector3, size: Vector3, material: Material) -> void:
 	var piece := MeshInstance3D.new()
