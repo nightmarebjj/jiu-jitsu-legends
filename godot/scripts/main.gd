@@ -70,7 +70,7 @@ func _input(event: InputEvent) -> void:
 		if gym_popup != null and gym_popup.visible:
 			var pointer_position: Vector2 = event.position
 			for index in range(4):
-				var color_name := ["White", "Red", "Black", "Blue"][index]
+				var color_name: String = ["White", "Red", "Black", "Blue"][index]
 				var color_button := gym_popup.find_child("GiColor" + color_name + "Button", true, false) as Button
 				if color_button and color_button.visible and _picker_control_hit(color_button, pointer_position):
 					_select_gi_color(index)
