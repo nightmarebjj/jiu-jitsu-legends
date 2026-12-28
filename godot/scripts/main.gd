@@ -1502,9 +1502,12 @@ func _update_vehicle_drive(delta: float) -> void:
 	var steering := controls.x
 	var target_speed := throttle * 17.0
 	vehicle_speed = move_toward(vehicle_speed, target_speed, (12.0 if abs(throttle) > 0.01 else 7.0) * delta)
-	if abs(vehicle_speed) > 0.35:
-		var steering_response := clampf(abs(vehicle_speed) / 8.0, 0.35, 1.0)
-		car.rotation.y -= steering * delta * 1.45 * steering_response * sign(vehicle_speed)
+	# Allow the car to pivot while stopped, so holding left/right always
+	# changes its heading. At speed, retain gentler speed-scaled steering.
+	if abs(steering) > 0.01:
+		var steering_response := 1.0 if abs(vehicle_speed) <= 0.35 else clampf(abs(vehicle_speed) / 8.0, 0.35, 1.0)
+		var travel_direction := -1.0 if vehicle_speed < -0.35 else 1.0
+		car.rotation.y -= steering * delta * 1.45 * steering_response * travel_direction
 	car.velocity.x = -car.global_basis.z.x * vehicle_speed
 	car.velocity.z = -car.global_basis.z.z * vehicle_speed
 	car.velocity.y -= 22.0 * delta
