@@ -3547,6 +3547,25 @@ function rig(p,i,now,override={}){
    const collar=add(chest,[side*9,11,2]),lapel=body([-side*5,14,4]);
    stroke3(collar,lapel,2.55,dark);
    stroke3(add(collar,[side*1.7,1,0]),add(lapel,[side*1.7,1,0]),.52,bright);
+   // Reinforced gi seams and cuff piping make the uniform read as tailored fabric.
+   stroke3(add(shoulder=[chest[0]+side*19,chest[1],chest[2]-5],[side*7,-1,-1]),add(elbows[j<0?0:1],[side*5,0,-1]),.72,dark);
+ }
+ // Double-stitched trouser seams and subtle lapel stitching add readable fabric detail.
+ for(let j=0;j<2;j++){
+   const side=j?1:-1;
+   stroke3(add(hip,[side*12,-1,4]),add(knees[j],[side*8,-1,1]),.62,dark);
+   stroke3(add(knees[j],[side*8,-1,1]),add(feet[j],[side*7,1,9]),.55,bright);
+ }
+ const chestBasis=basis(add(chest,[0,10,-5]),waist);
+ // Small woven team patch and belt rank tab.
+ oval([0,0,0],4.2,1.1,5.1,bright,chestBasis,10);
+ stroke3(chestBasis([-2.3,0,-3]),chestBasis([2.3,0,3]),.7,dark);
+ stroke3(chestBasis([-2.3,0,3]),chestBasis([2.3,0,-3]),.7,dark);
+ stroke3(body([10.5,16,2]),body([10.5,16,-2]),1.15,'#c94b45');
+ // A restrained eye highlight and brow make faces legible at match-camera distance.
+ for(const side of [-1,1]){
+   oval([side*4.1,10.52,1.35],.34,.22,.36,'#fff0d5',skull,8);
+   stroke3(skull([side*2.2,10.8,4.2]),skull([side*5.8,10.25,4.0]),.72,hair);
  }
  const surface=faces.map(f=>({d:f.d+by*.82/(sc*.58),c:f.c,v:f.v.map(q=>joint(...q))}));
  if(override.surfaces){override.surfaces.push(...surface);return;}
