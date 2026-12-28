@@ -1180,6 +1180,21 @@ function openGodotOnlineRoom(roomCode){
   </div>
  </section>`;
  const worldFrame=$('#jjGodotOnlineWorld');
+ const onlineMovementKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space']);
+ const forwardParentOnlineKey=event=>{
+  if(!onlineMovementKeys.has(event.code)||event.ctrlKey||event.altKey||event.metaKey)return;
+  const target=event.target;
+  if(target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement||target?.isContentEditable)return;
+  try{
+   const bridge=worldFrame?.contentWindow?.__JJL_GODOT_ONLINE_KEY__;
+   if(typeof bridge!=='function')return;
+   const modifiers=(event.shiftKey?1:0)|(event.altKey?2:0)|(event.ctrlKey?4:0)|(event.metaKey?8:0);
+   event.preventDefault();
+   bridge(event.type==='keydown'?1:0,event.code||'',event.key||'',event.repeat,modifiers);
+  }catch(error){console.warn('Online Play keyboard fallback failed:',error);}
+ };
+ window.addEventListener('keydown',forwardParentOnlineKey,true);
+ window.addEventListener('keyup',forwardParentOnlineKey,true);
  let focusRetryCount=0;
  let focusRetryTimer=null;
  const focusGodotWorld=()=>{
@@ -1225,6 +1240,9 @@ function openGodotOnlineRoom(roomCode){
  worldFrame?.addEventListener('click',focusGodotWorld);
  setTimeout(focusGodotWorld,250);
  $('#godotOnlineBack').onclick=()=>{
+  window.removeEventListener('keydown',forwardParentOnlineKey,true);
+  window.removeEventListener('keyup',forwardParentOnlineKey,true);
+  clearTimeout(focusRetryTimer);
   const frame=$('#jjGodotOnlineWorld');if(frame)frame.src='about:blank';
   godotOnlineRoomOpen=false;
   network.screenSignature='';
