@@ -9,6 +9,22 @@
   let match;
   let running = Boolean(app?.isOnline());
   let recorded = false;
+  const movementKeys = new Set();
+  const movementKeyNames = new Set(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"]);
+  function keyboardDirection() {
+    const x = Number(movementKeys.has("d") || movementKeys.has("arrowright")) - Number(movementKeys.has("a") || movementKeys.has("arrowleft"));
+    const y = Number(movementKeys.has("s") || movementKeys.has("arrowdown")) - Number(movementKeys.has("w") || movementKeys.has("arrowup"));
+    const length = Math.hypot(x, y) || 1;
+    return { x: x / length, y: y / length };
+  }
+  window.addEventListener("keydown", (event) => {
+    const key = String(event.key || "").toLowerCase();
+    if (!movementKeyNames.has(key)) return;
+    movementKeys.add(key);
+    event.preventDefault();
+  }, true);
+  window.addEventListener("keyup", (event) => movementKeys.delete(String(event.key || "").toLowerCase()), true);
+  window.addEventListener("blur", () => movementKeys.clear());
 
   function build() {
     if (app) {
@@ -73,7 +89,11 @@
     tap() { if (app) app.tapContest(); else R.tapContest(match, match.players[0]); },
     step(dt, x, y) {
       if (running) {
-        if (app) match = app.advanceMatch(dt, x, y);
+        if (app) {
+          const keyboard = keyboardDirection();
+          const keyboardActive = movementKeys.size > 0;
+          match = app.advanceMatch(dt, keyboardActive ? keyboard.x : x, keyboardActive ? keyboard.y : y);
+        }
         else {
           match.players[0].input = { x, y };
           for (let left = Math.min(dt, 0.25); left > 0; left -= 0.05) R.tick(match, Math.min(left, 0.05));
