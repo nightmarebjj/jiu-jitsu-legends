@@ -256,6 +256,21 @@ body.match-active.device-mobile #match.second-touch-active #secondPlayerTouch{di
  .gym3d-map{position:absolute;z-index:6;top:12px;right:12px;width:clamp(112px,18vw,180px)!important;height:auto!important;aspect-ratio:1/1;border:1px solid #c4d5e8;border-radius:9px;opacity:.96;pointer-events:none;box-shadow:0 4px 18px #0009}.gym3d-map[hidden]{display:none!important}.gym3d-roomcode{position:absolute;top:12px;left:12px;z-index:5;padding:8px 12px;border-radius:7px;background:#071427ed;border:1px solid #8ceeff;color:#8ceeff;font-weight:900;font-size:12px;letter-spacing:.08em}.gym3d-roomcode.connected{color:#ffe18a;border-color:#ffe18a}.gym3d-location{position:absolute;top:52px;left:12px;padding:7px 11px;border-radius:7px;background:#071427d9;border:1px solid #8eb8d8;color:#ffdf83;font-size:12px;letter-spacing:.08em}.gym3d-crosshair{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:20px;color:#fff9;pointer-events:none}.gym3d-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:90%;text-align:center;padding:8px 14px;border-radius:8px;background:#071427d9;color:#f1f6ff;font-size:clamp(10px,1.2vw,14px);white-space:nowrap}
 .gym3d-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px}.gym3d-pad{position:relative;flex:none;width:clamp(100px,13vw,150px);aspect-ratio:1;border:2px solid #a9c9e8;border-radius:50%;background:radial-gradient(circle,#2b4c70,#101d35);touch-action:none;box-shadow:inset 0 0 22px #0009}.gym3d-stick{position:absolute;left:50%;top:50%;width:38%;height:38%;border:2px solid #e6f2ff;border-radius:50%;background:linear-gradient(#d8e7f6,#637e9b);transform:translate(-50%,-50%);pointer-events:none}.gym3d-actions{display:flex;flex:1;flex-direction:column;align-items:center;gap:6px}.gym3d-mobile-sprint{display:none;min-width:64px;min-height:58px;border-radius:50%;font-size:11px;touch-action:none;user-select:none}.gym3d-actions button{min-width:min(100%,270px);padding:13px}.gym3d-actions small{color:#c4d5e9;text-align:center}.gym3d-stations{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px;border-top:1px solid #ffffff20;color:#d7e9fa;font-size:12px}
 @media(max-width:650px){.gym3d-shell{padding:5px}.gym3d-head{align-items:flex-start;flex-direction:column}.gym3d-stage canvas{min-height:260px;object-fit:cover}.gym3d-controls{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;padding:10px 2px}.gym3d-pad{width:min(29vw,132px);min-width:100px}.gym3d-mobile-sprint{display:block}.gym3d-actions{min-width:0}.gym3d-actions button{width:100%;min-width:0;padding:12px 5px;font-size:11px;min-height:48px}.gym3d-actions small{font-size:9px}.gym3d-controls>#gymWorld,.gym3d-controls>#gymOnline,.gym3d-controls>#gymExit{grid-column:span 1;font-size:10px;padding:9px 5px}.gym3d-hint{bottom:5px;padding:5px 7px;font-size:9px;white-space:normal;width:max-content;max-width:90%}.gym3d-stations{font-size:10px;gap:6px}}
+
+/* Unified, high-visibility dialogs and notifications across the game. */
+dialog:not(#gamePicker){box-sizing:border-box;max-width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(18px,4vw,30px);border:3px solid #65cfff;border-radius:20px;background:linear-gradient(145deg,#243e68,#0b1830 72%);color:#f5f8ff;box-shadow:0 18px 58px #000d,inset 0 0 24px #8ccaff22}
+dialog:not(#gamePicker)::backdrop{background:#030817d9;backdrop-filter:blur(4px)}
+dialog:not(#gamePicker) h1,dialog:not(#gamePicker) h2{color:#ffe18a}
+dialog:not(#gamePicker) button,#overlay .panel button,#pauseShade button,.gym3d-station-popup button{min-height:48px;padding:10px 16px;border-radius:10px;font-weight:800}
+#overlay .panel,.coachTip,#pauseShade>div,.gym3d-station-popup{box-sizing:border-box;border:2px solid #70cfff;border-radius:18px;background:linear-gradient(145deg,#243e68f5,#0b1830f7);box-shadow:0 14px 42px #000b,inset 0 0 22px #8ccaff20;color:#f5f8ff}
+#overlay .panel{max-width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 20px);overflow:auto;padding:clamp(16px,3vw,28px)}
+#overlay .panel h1{color:#ffe18a;font-size:clamp(23px,4vw,34px)}
+#overlay .panel p,.coachTip{font-size:clamp(15px,2vw,19px);line-height:1.5}
+#overlay .panel button{font-size:clamp(14px,1.7vw,17px)}
+.gym3d-station-popup{width:min(440px,calc(100% - 20px));padding:clamp(16px,3vw,24px)}
+.gym3d-station-popup strong{font-size:clamp(18px,3vw,24px)}
+.gym3d-station-popup p{font-size:clamp(14px,2vw,17px);line-height:1.45}
+@media(max-width:560px){#overlay .panel{width:calc(100vw - 20px);margin:10px auto}.match-result-actions{flex-wrap:wrap}.match-result-actions button{flex:1 1 130px}}
 </style><style>
 #combatSlots button.readyMove,#topMoves button.readyMove{border-color:#62e6ac!important;box-shadow:inset 0 -3px 0 #249e76,0 0 10px #2aeab42b!important}#combatSlots button.unavailable,#topMoves button.unavailable{opacity:.46!important;filter:saturate(.5)}#combatSlots button.defenseReady,#topMoves button.defenseReady{border-color:#ffdc79!important;animation:jjPulse .5s alternate infinite}@keyframes jjPulse{to{box-shadow:0 0 18px #f8ce65!important}}@media(prefers-reduced-motion:reduce){#combatSlots button.defenseReady,#topMoves button.defenseReady{animation:none}} 
 </style><style>.teachPanel{max-width:850px!important;text-align:center}.teachRow{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.teachButton{min-width:65px;min-height:48px;font-size:12px;border-radius:3px}.teachButton small{display:block;font-size:10px}.teachActive{outline:3px solid #ffd760!important;background:#80601e!important;box-shadow:0 0 14px #ffd760!important}.teachMat{margin:10px 0;border:2px solid #8cb7ed;border-radius:8px;overflow:hidden}.teachMat svg{display:block;max-height:290px}.teachDock{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}.teachQuick{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.teachJoy button{border-radius:50%;min-height:76px;min-width:76px}#teachFeedback{color:#ffe195;font-weight:bold}</style><style id="championshipPolish">:root{--jj-gold:#f4cd80}body{background:#080e19}header{background:#0b1422;border-bottom:1px solid #31465d}.panel{background:linear-gradient(145deg,#17273bfa,#0a1424fa);border-color:#3c5067;box-shadow:0 12px 28px #0005}.gold{background:linear-gradient(180deg,#ffe4a2,#d6a249)!important;color:#17202b!important;text-shadow:none!important}button:focus-visible{outline:3px solid #f4cd80;outline-offset:2px}#pauseShade{position:absolute;inset:0;z-index:80;display:grid;place-items:center;background:#050b17d9;backdrop-filter:blur(6px)}#pauseShade[hidden]{display:none}#pauseShade>div{text-align:center;padding:32px;background:#132439;border:1px solid #56728d;border-radius:16px;box-shadow:0 20px 80px #0008}#pauseShade h1{color:#f4cd80}#pauseShade small{letter-spacing:.16em}#pauseShade button{padding:14px 28px}#combatSlots button.readyMove,#topMoves button.readyMove{box-shadow:inset 0 0 0 2px #67dcb5,0 0 12px #45d9a333}#combatSlots button.unavailable,#topMoves button.unavailable{opacity:.52}#clock{font-variant-numeric:tabular-nums}#hud .meter.green i{background:linear-gradient(90deg,#d9a644,#ffe4a2)}#hud .meter.blue i{background:linear-gradient(90deg,#2d82b4,#74e9f4)}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style><style>
@@ -916,6 +931,25 @@ function writeNamedGames(games){
 function removeNamedGame(id){
   const remaining=readNamedGames().filter(game=>game.id!==id);
   writeNamedGames(remaining);
+  try{
+    localStorage.removeItem(worldTokenKey(id));
+    for(let index=localStorage.length-1;index>=0;index--){
+      const key=localStorage.key(index);
+      if(key&&(key.startsWith('jjlWorldData:'+id+':')||key.startsWith('jjlWorld:'+id+':')))localStorage.removeItem(key);
+    }
+  }catch(error){console.warn('Some cached world data could not be cleared',error);}
+}
+async function deleteOnlineAccountForWorld(id){
+  const token=storedWorldToken(id);
+  if(!token)return;
+  const response=await fetch('/api/online',{
+    method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},
+    cache:'no-store',body:JSON.stringify({action:'delete-account'})
+  });
+  if(!response.ok){
+    const data=await response.json().catch(()=>({}));
+    throw Error(data.error||'The online account for this world could not be deleted.');
+  }
 }
 let profile=normalizeProfile(null),activeGameId=null,activeGameName='';
 const roster=[{name:'Rio Silva',gi:'#f0f6ff',bright:'#ffffff',dark:'#718bb3',skin:'#c98859',light:'#ffd5a6',hair:'#4a3028',cut:'short',wins:0},{name:'Kai Tanaka',gi:'#2867c5',bright:'#8bd5ff',dark:'#153575',skin:'#d7a477',light:'#ffe0b6',hair:'#242333',cut:'spiky',wins:0},{name:'Atlas Reed',gi:'#343a50',bright:'#8a94b2',dark:'#141b2e',skin:'#855037',light:'#d49a6b',hair:'#242028',cut:'buzz',wins:0},{name:'Mateo Cruz',gi:'#187b67',bright:'#83e5c0',dark:'#114638',skin:'#b6764e',light:'#f5c694',hair:'#3b2423',cut:'short',wins:0},{name:'Blaze',gi:'#a96821',bright:'#ffd27c',dark:'#64350e',skin:'#edb98c',light:'#ffe1bd',hair:'#a25a29',cut:'spiky',wins:5},{name:'Phantom',gi:'#713bb5',bright:'#cba7ff',dark:'#34205d',skin:'#80513e',light:'#d8a582',hair:'#22202b',cut:'buzz',wins:15}];const additionalNames=['Nova','Titan','Sage','Viper','Echo','Orion','Raven','Sora','Maverick','Luna','Jett','Onyx','Astra','Koda','Storm','Ember','Atlas Prime','Jade','Zen','Cobalt','Sol','Nyx','Kenshin','Monarch'];additionalNames.forEach((name,i)=>{const base=roster[i%6];const hue=(i*47+18)%360;roster.push({...base,name,gi:`hsl(${hue} 55% 39%)`,bright:`hsl(${hue} 70% 75%)`,dark:`hsl(${hue} 55% 19%)`,wins:20+i*5,build:[.85,.94,1.05,1.16][i%4],height:[.91,1,1.08][i%3]});});const giOptions=[['Default',null],['White',['#f0f6ff','#ffffff','#718bb3']],['Blue',['#2867c5','#8bd5ff','#153575']],['Black',['#343a50','#8a94b2','#141b2e']],['Green',['#187b67','#83e5c0','#114638']],['Purple',['#713bb5','#cba7ff','#34205d']],['Crimson',['#a51c32','#ff8490','#4e0c19']],['Gold',['#b18735','#ffe2a0','#604013']],['Ice',['#4a9fac','#bdffff','#174e60']],['Midnight',['#29292e','#909097','#0b0b0e']]];const skinOptions=[['Default',null],['Light',['#edb98c','#ffe1bd']],['Medium',['#c98859','#ffd5a6']],['Tan',['#b6764e','#f5c694']],['Deep',['#855037','#d49a6b']]];function validChoice(value,length){return Number.isInteger(value)&&value>=0&&value<length?value:0}function appearance(a=profile){let r=roster[validChoice(a.character,roster.length)],gi=giOptions[validChoice(a.giChoice,giOptions.length)][1]||[r.gi,r.bright,r.dark],skin=skinOptions[validChoice(a.skinChoice,skinOptions.length)][1]||[r.skin,r.light];return {...r,gi:gi[0],bright:gi[1],dark:gi[2],skin:skin[0],light:skin[1],cut:['short','spiky','buzz'][a.hairChoice-1]||r.cut}}let campaignStage=profile.stage;let level=()=>1+Math.floor(profile.xp/100),save=saveActiveGame,mode='campaign',state=null,playing=false,last=performance.now(),keys={},joy={x:0,y:0},online=null,busy=false,onlineTimer=null,ending=false;
@@ -2118,13 +2152,16 @@ function openGamePicker(){
   if(games.length)list.firstElementChild.focus();
 }
 $('#cancelDeleteGame').addEventListener('click',()=>showNewGameForm(false));
-$('#deleteGameForm').addEventListener('submit',event=>{
+$('#deleteGameForm').addEventListener('submit',async event=>{
   event.preventDefault();
   if(!pendingWorldDelete)return;
+  const id=pendingWorldDelete;
+  const confirm=$('#confirmDeleteGame');
+  confirm.disabled=true;
+  confirm.textContent='Deleting…';
   try{
-    const id=pendingWorldDelete;
     migrateLegacyOnlineIdentity(readNamedGames());
-    removeNamedGame(id);
+    await deleteOnlineAccountForWorld(id);
     if(activeGameId===id){
       leave();
       disconnectWorldPresence();
@@ -2135,13 +2172,16 @@ $('#deleteGameForm').addEventListener('submit',event=>{
       refresh();
       show('home');
     }
-    try{localStorage.removeItem(worldTokenKey(id));}catch{}
+    removeNamedGame(id);
     clearWorldDelete();
     $('#gamePicker').close();
     openGamePicker();
   }catch(error){
-    console.warn('World could not be deleted',error);
-    gamePickerError('This world could not be deleted.');
+    console.warn('World could not be fully deleted',error);
+    gamePickerError(error.message||'This world could not be fully deleted. Please reconnect and try again.');
+  }finally{
+    confirm.disabled=false;
+    confirm.textContent='Delete World';
   }
 });
 $('#myGames').addEventListener('click',openGamePicker);
@@ -3879,7 +3919,22 @@ function result(){ending=true;if(practice){
   $('#trainingLobby').focus();
   return;
 }if(online){showNetworkResult();return;}soundFX('victory');let p=me(),win=state.winner===p.id,draw=state.winner==='draw';const gymChallenge=worldGymChallenge;worldGymChallenge=null;const matchPace=R.tapPaceSamples(state,p.id);let newlyUnlocked=[];
-if(!online&&!versus){profile.matches=(profile.matches||0)+1;if(win&&state.finish)profile.submissions=(profile.submissions||0)+1;profile.tapPace=R.recentTapSamples([...R.recentTapSamples(profile.tapPace),...matchPace]);recordCampaignResult(p);profile.season=profile.season||{xp:0,claimed:[]};profile.season.xp+=win?(state.finish?100:80):25;profile.wins=(profile.wins||0)+(win?1:0);let day=new Date().toLocaleDateString('en-CA');if(profile.daily?.day!==day)profile.daily={day,matches:0,wins:0,subs:0,claimed:[]};profile.daily.matches++;if(win)profile.daily.wins++;if(win&&state.finish)profile.daily.subs++;profile.streak=win?(profile.streak||0)+1:0;profile.xp+=win?45:15;profile.coins+=win?80:25;if(win){profile.trophies+=25;if(campaignStage===10000)profile.campaignComplete=true;if(campaignStage===profile.stage){profile.stage=Math.min(10000,profile.stage+1)}if(campaignStage){profile.gymRep=Math.min(100000,(profile.gymRep||0)+10);profile.gymPendingAwards=profile.gymPendingAwards||[];profile.gymPendingAwards.push((crypto.randomUUID?.()||('gym-'+Date.now()+'-'+Math.random().toString(36).slice(2))));profile.gymPendingAwards=profile.gymPendingAwards.slice(-500);if(campaignStage%100===0&&!profile.championshipLevels.includes(campaignStage)){profile.championshipLevels.push(campaignStage);profile.championships=Math.min(10000,(profile.championships||0)+1)}}}if(campaignStage){const rival=state.players.find(fighter=>fighter!==p)?.name||'Unknown rival';profile.rivalries=profile.rivalries||{};const record=profile.rivalries[rival]||{wins:0,losses:0};if(win)record.wins++;else if(!draw)record.losses++;profile.rivalries[rival]=record;}newlyUnlocked=evaluateAchievements(profile,level());save()}$('#overlay').classList.remove('hidden');$('#overlay').innerHTML=`<div class="panel match-results"><h1>${versus?(draw?'DRAW':win?'PLAYER 1 WINS':'PLAYER 2 WINS'):win?'🏆 VICTORY':draw?'DRAW':'MATCH OVER'}</h1><p>${state.finish?'Submission: '+state.finish.move+' · TAP OUT':versus?'Local match · no campaign rewards':online?'Online match complete':win?'+25 trophies · +45 XP · +80 coins':'+15 XP · +25 coins'}</p>${newlyUnlocked.length?'<p class="achievement-toast">🏅 Achievement unlocked: '+newlyUnlocked.map(item=>item.name).join(', ')+'</p>':''}<p id="matchTapPace" class="tap-pace-summary" hidden></p><details class="match-history" open><summary>Match history</summary><div id="matchHistory"></div></details><div class="match-result-actions"><button class="gold" id="again">${online?'RETURN TO LOBBY':win&&campaignStage&&campaignStage<10000?'NEXT LEVEL':'REMATCH'}</button><button id="return">LOBBY</button></div></div>`;renderMatchPace(matchPace);renderMatchHistory();$('#again').onclick=()=>{if(online)return openNetworkLobby();if(win&&campaignStage&&campaignStage<10000)campaignStage++;startLocal()};$('#return').onclick=()=>page('home');if(gymChallenge){const result=win?'win':draw?'draw':'loss';const summary=$('#overlay').querySelector('.match-results p');if(summary)summary.textContent+=' · Gym result saving...';const delay=Math.max(0,20000-(Date.now()-gymChallenge.startedAt));setTimeout(async()=>{try{const saved=await networkRequest('world-gym-finish',{gymId:gymChallenge.gymId,result},true);if(summary&&summary.isConnected)summary.textContent+=' '+(result==='win'?'🏆 +'+gymChallenge.rating+' player rating!':'Challenge used · '+result.toUpperCase());if(saved?.me?.world)network.view.me.world=saved.me.world;}catch(error){if(summary&&summary.isConnected)summary.textContent+=' · Reward save failed: '+error.message;}},delay);}}
+if(!online&&!versus){profile.matches=(profile.matches||0)+1;if(win&&state.finish)profile.submissions=(profile.submissions||0)+1;profile.tapPace=R.recentTapSamples([...R.recentTapSamples(profile.tapPace),...matchPace]);recordCampaignResult(p);profile.season=profile.season||{xp:0,claimed:[]};profile.season.xp+=win?(state.finish?100:80):25;profile.wins=(profile.wins||0)+(win?1:0);let day=new Date().toLocaleDateString('en-CA');if(profile.daily?.day!==day)profile.daily={day,matches:0,wins:0,subs:0,claimed:[]};profile.daily.matches++;if(win)profile.daily.wins++;if(win&&state.finish)profile.daily.subs++;profile.streak=win?(profile.streak||0)+1:0;profile.xp+=win?45:15;profile.coins+=win?80:25;if(win){profile.trophies+=25;if(campaignStage===10000)profile.campaignComplete=true;if(campaignStage===profile.stage){profile.stage=Math.min(10000,profile.stage+1)}if(campaignStage){profile.gymRep=Math.min(100000,(profile.gymRep||0)+10);profile.gymPendingAwards=profile.gymPendingAwards||[];profile.gymPendingAwards.push((crypto.randomUUID?.()||('gym-'+Date.now()+'-'+Math.random().toString(36).slice(2))));profile.gymPendingAwards=profile.gymPendingAwards.slice(-500);if(campaignStage%100===0&&!profile.championshipLevels.includes(campaignStage)){profile.championshipLevels.push(campaignStage);profile.championships=Math.min(10000,(profile.championships||0)+1)}}}if(campaignStage){const rival=state.players.find(fighter=>fighter!==p)?.name||'Unknown rival';profile.rivalries=profile.rivalries||{};const record=profile.rivalries[rival]||{wins:0,losses:0};if(win)record.wins++;else if(!draw)record.losses++;profile.rivalries[rival]=record;}newlyUnlocked=evaluateAchievements(profile,level());save()}$('#overlay').classList.remove('hidden');$('#overlay').innerHTML=`<div class="panel match-results"><h1>${versus?(draw?'DRAW':win?'PLAYER 1 WINS':'PLAYER 2 WINS'):win?'🏆 VICTORY':draw?'DRAW':'MATCH OVER'}</h1><p>${state.finish?'Submission: '+state.finish.move+' · TAP OUT':versus?'Local match · no campaign rewards':online?'Online match complete':win?'+25 trophies · +45 XP · +80 coins':'+15 XP · +25 coins'}</p>${newlyUnlocked.length?'<p class="achievement-toast">🏅 Achievement unlocked: '+newlyUnlocked.map(item=>item.name).join(', ')+'</p>':''}<p id="matchTapPace" class="tap-pace-summary" hidden></p><details class="match-history" open><summary>Match history</summary><div id="matchHistory"></div></details><div class="match-result-actions"><button class="gold" id="again">${online?'RETURN TO LOBBY':win&&campaignStage&&campaignStage<10000?'NEXT LEVEL':'REMATCH'}</button><button id="return">LOBBY</button></div></div>`;renderMatchPace(matchPace);renderMatchHistory();
+if(win&&campaignStage>=100&&campaignStage%100===0&&state.players.find(fighter=>fighter!==p)?.campaign?.boss){
+ const resultSummary=$('#overlay').querySelector('.match-results>p');
+ if(network.enabled&&network.token){
+  if(resultSummary)resultSummary.textContent+=' · Saving first-time boss rating…';
+  networkRequest('campaign-boss-win',{rank:campaignStage},true).then(saved=>{
+   const awarded=(saved?.me?.bossAwards||[]).includes('campaign-boss-'+campaignStage);
+   if(resultSummary&&resultSummary.isConnected)resultSummary.textContent+=awarded?' · Boss victory recorded (+50 global rating).':' · Boss rating already claimed.';
+  }).catch(error=>{
+   if(resultSummary&&resultSummary.isConnected)resultSummary.textContent+=' · Global boss rating could not be saved: '+error.message;
+  });
+ }else if(resultSummary){
+  resultSummary.textContent+=' · Connect through Online Play to save this boss victory to global rating.';
+ }
+}
+$('#again').onclick=()=>{if(online)return openNetworkLobby();if(win&&campaignStage&&campaignStage<10000)campaignStage++;startLocal()};$('#return').onclick=()=>page('home');if(gymChallenge){const result=win?'win':draw?'draw':'loss';const summary=$('#overlay').querySelector('.match-results p');if(summary)summary.textContent+=' · Gym result saving...';const delay=Math.max(0,20000-(Date.now()-gymChallenge.startedAt));setTimeout(async()=>{try{const saved=await networkRequest('world-gym-finish',{gymId:gymChallenge.gymId,result},true);if(summary&&summary.isConnected)summary.textContent+=' '+(result==='win'?'🏆 +'+gymChallenge.rating+' player rating!':'Challenge used · '+result.toUpperCase());if(saved?.me?.world)network.view.me.world=saved.me.world;}catch(error){if(summary&&summary.isConnected)summary.textContent+=' · Reward save failed: '+error.message;}},delay);}}
 function contestOutcome(entry){
   const attack=entry.attackScore??entry.attackTaps+(entry.attackBonus||0);
   const defense=entry.defenseScore??entry.defenseTaps+(entry.defenseBonus||0);
