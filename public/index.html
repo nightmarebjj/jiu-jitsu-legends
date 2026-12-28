@@ -4854,8 +4854,22 @@ window.jjThreeReady=(async()=>{
 </style>
 <script>
 let godotFrame=null,godotLoadTimer=null,godotReady=false;
+const godotMovementKeys=new Set();
+const godotMovementKeyNames=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright']);
+function relayGodotMovementKey(event,pressed){
+  const key=String(event.key||'').toLowerCase();
+  if(!godotMovementKeyNames.has(key))return;
+  if(pressed)godotMovementKeys.add(key);else godotMovementKeys.delete(key);
+  try{godotFrame?.contentWindow?.JJL?.setMovementKey(key,pressed);}catch{}
+}
+function onGodotBattleKeyDown(event){if(godotFrame&&playing&&!paused&&!ending)relayGodotMovementKey(event,true);}
+function onGodotBattleKeyUp(event){if(godotFrame)relayGodotMovementKey(event,false);}
 function stopGodotBattle(){
   clearTimeout(godotLoadTimer);godotLoadTimer=null;godotReady=false;
+  removeEventListener('keydown',onGodotBattleKeyDown,true);
+  removeEventListener('keyup',onGodotBattleKeyUp,true);
+  try{godotFrame?.contentWindow?.JJL?.clearMovementKeys();}catch{}
+  godotMovementKeys.clear();
   document.getElementById('godotLeave')?.remove();
   if(godotFrame){godotFrame.remove();godotFrame=null;}
   document.getElementById('match')?.classList.remove('godot-battle-active');
@@ -4868,7 +4882,15 @@ function startGodotBattle(){
   godotFrame=document.createElement('iframe');
   godotFrame.id='godotBattleFrame';
   godotFrame.title='Jiu-Jitsu Legends 3D match';
+  godotFrame.tabIndex=0;
   godotFrame.src='battle/index.html';
+  godotFrame.addEventListener('load',()=>{
+    for(const key of godotMovementKeys){
+      try{godotFrame?.contentWindow?.JJL?.setMovementKey(key,true);}catch{}
+    }
+  },{once:true});
+  addEventListener('keydown',onGodotBattleKeyDown,true);
+  addEventListener('keyup',onGodotBattleKeyUp,true);
   matchScreen.append(godotFrame);
   godotLoadTimer=setTimeout(()=>{if(godotFrame&&!godotReady)window.JJLApp.presentationError('The 3D arena timed out while loading.');},30000);
   const exit=document.createElement('button');
