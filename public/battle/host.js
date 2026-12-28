@@ -17,14 +17,28 @@
     const length = Math.hypot(x, y) || 1;
     return { x: x / length, y: y / length };
   }
+  function publishKeyboardDirection() {
+    if (!app) return;
+    const direction = keyboardDirection();
+    app.setGodotDirection(direction.x, direction.y, "keyboard");
+  }
   window.addEventListener("keydown", (event) => {
     const key = String(event.key || "").toLowerCase();
     if (!movementKeyNames.has(key)) return;
     movementKeys.add(key);
     event.preventDefault();
+    publishKeyboardDirection();
   }, true);
-  window.addEventListener("keyup", (event) => movementKeys.delete(String(event.key || "").toLowerCase()), true);
-  window.addEventListener("blur", () => movementKeys.clear());
+  window.addEventListener("keyup", (event) => {
+    const key = String(event.key || "").toLowerCase();
+    if (!movementKeyNames.has(key)) return;
+    movementKeys.delete(key);
+    publishKeyboardDirection();
+  }, true);
+  window.addEventListener("blur", () => {
+    movementKeys.clear();
+    publishKeyboardDirection();
+  });
 
   function build() {
     if (app) {
@@ -92,7 +106,9 @@
         if (app) {
           const keyboard = keyboardDirection();
           const keyboardActive = movementKeys.size > 0;
-          match = app.advanceMatch(dt, keyboardActive ? keyboard.x : x, keyboardActive ? keyboard.y : y);
+          const stickActive = Math.hypot(x, y) > 0.05;
+          const source = keyboardActive ? "keyboard" : stickActive ? "touch" : "";
+          match = app.advanceMatch(dt, keyboardActive ? keyboard.x : x, keyboardActive ? keyboard.y : y, source);
         }
         else {
           match.players[0].input = { x, y };
