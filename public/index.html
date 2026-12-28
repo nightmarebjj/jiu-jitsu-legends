@@ -1181,32 +1181,46 @@ function openGodotOnlineRoom(roomCode){
  </section>`;
  const worldFrame=$('#jjGodotOnlineWorld');
  const movementKeys=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' ']);
- const focusGodotWorld=()=>{try{const doc=worldFrame?.contentDocument;const canvas=doc?.getElementById('canvas');if(canvas){canvas.setAttribute('tabindex','0');canvas.focus({preventScroll:true});}worldFrame?.focus({preventScroll:true});worldFrame?.contentWindow?.focus();}catch(error){console.warn('Could not focus the online 3D world:',error);}};
- const forwardOnlineKey=event=>{
+ let attachedFrameDocument=null;
+ const relayOnlineKey=(event,targetWindow,skipEditable)=>{
   const key=String(event.key||'').toLowerCase();
   if(!movementKeys.has(key)||event.ctrlKey||event.altKey||event.metaKey)return;
-  if(event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAreaElement||event.target?.isContentEditable)return;
+  if(skipEditable&&(event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAreaElement||event.target?.isContentEditable))return;
   try{
+   const relay=targetWindow?.__JJL_GODOT_ONLINE_KEY__;
    event.preventDefault();
-   const relay=worldFrame?.contentWindow?.__JJL_GODOT_ONLINE_KEY__;
+   event.stopImmediatePropagation();
    if(typeof relay==='function'){
     const modifiers=(event.shiftKey?1:0)|(event.altKey?2:0)|(event.ctrlKey?4:0)|(event.metaKey?8:0);
     relay(event.type==='keydown'?1:0,event.code||'',event.key||'',event.repeat,modifiers);
     return;
    }
-   const canvas=worldFrame?.contentDocument?.getElementById('canvas');
+   const canvas=targetWindow?.document?.getElementById('canvas');
    if(!canvas)return;
-   const forwarded=new KeyboardEvent(event.type,{key:event.key,code:event.code,bubbles:true,cancelable:true,repeat:event.repeat,shiftKey:event.shiftKey});
-   canvas.dispatchEvent(forwarded);
+   canvas.dispatchEvent(new KeyboardEvent(event.type,{key:event.key,code:event.code,bubbles:true,cancelable:true,repeat:event.repeat,shiftKey:event.shiftKey,altKey:event.altKey,ctrlKey:event.ctrlKey,metaKey:event.metaKey}));
   }catch(error){console.warn('Could not forward keyboard input to the online 3D world:',error);}
+ };
+ const forwardOnlineKey=event=>relayOnlineKey(event,worldFrame?.contentWindow,true);
+ const forwardFrameKey=event=>relayOnlineKey(event,worldFrame?.contentWindow,false);
+ const focusGodotWorld=()=>{try{const doc=worldFrame?.contentDocument;const canvas=doc?.getElementById('canvas');if(canvas){canvas.setAttribute('tabindex','0');canvas.focus({preventScroll:true});}worldFrame?.focus({preventScroll:true});worldFrame?.contentWindow?.focus();}catch(error){console.warn('Could not focus the online 3D world:',error);}};
+ const attachFrameKeyboard=()=>{
+  try{
+   const doc=worldFrame?.contentDocument;
+   if(!doc||doc===attachedFrameDocument)return;
+   if(attachedFrameDocument){attachedFrameDocument.removeEventListener('keydown',forwardFrameKey,true);attachedFrameDocument.removeEventListener('keyup',forwardFrameKey,true);}
+   attachedFrameDocument=doc;
+   doc.addEventListener('keydown',forwardFrameKey,true);
+   doc.addEventListener('keyup',forwardFrameKey,true);
+  }catch(error){console.warn('Could not attach Online Play keyboard bridge:',error);}
  };
  const removeOnlineKeyForwarding=()=>{
   window.removeEventListener('keydown',forwardOnlineKey,true);
   window.removeEventListener('keyup',forwardOnlineKey,true);
+  if(attachedFrameDocument){attachedFrameDocument.removeEventListener('keydown',forwardFrameKey,true);attachedFrameDocument.removeEventListener('keyup',forwardFrameKey,true);attachedFrameDocument=null;}
  };
  window.addEventListener('keydown',forwardOnlineKey,true);
  window.addEventListener('keyup',forwardOnlineKey,true);
- worldFrame?.addEventListener('load',focusGodotWorld);
+ worldFrame?.addEventListener('load',()=>{attachFrameKeyboard();focusGodotWorld();});
  worldFrame?.addEventListener('pointerdown',focusGodotWorld);
  worldFrame?.addEventListener('click',focusGodotWorld);
  setTimeout(focusGodotWorld,250);
