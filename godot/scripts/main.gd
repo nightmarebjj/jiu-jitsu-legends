@@ -985,7 +985,7 @@ func _update_village_hud() -> void:
 func _create_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
-	player.position = Vector3(0, 1.2, 73.0)
+	player.position = Vector3(0, 1.2, 66.0)
 	add_child(player)
 
 	var collision := CollisionShape3D.new()
@@ -1063,7 +1063,7 @@ func _create_hud() -> void:
 	course_label.position = Vector2(22, 18)
 	course_label.add_theme_font_size_override("font_size", 22)
 	course_label.add_theme_color_override("font_color", Color.WHITE)
-	course_label.text = "JIU-JITSU VILLAGE  |  INSIDE NEIGHBORHOOD DOJO  |  E TO EXIT"
+	course_label.text = "NEIGHBORHOOD DOJO  |  WALK TO A TRAINING AREA  |  PRESS E / INTERACT"
 	layer.add_child(course_label)
 	explorer_map = ExplorerMap.new()
 	explorer_map.name = "ExplorationMap"
