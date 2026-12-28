@@ -65,7 +65,7 @@ jobs:
             path = Path("public/index.html")
             html = path.read_text()
             sha = os.environ["GITHUB_SHA"]
-            html = re.sub(r'src="/godot/\\?build=[^&"]*', f'src="/godot/builds/{sha}/?build={sha}', html)
+            html = html.replace('src="/godot/?build=', f'src="/godot/builds/{sha}/?build={sha}')
             html = re.sub(r"const build='[0-9a-f]+';", f"const build='/godot/builds/{sha}/';", html)
             html = html.replace("const url='/godot/?build='+build+", "const url=build+'?build='+")
             path.write_text(html)
