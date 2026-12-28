@@ -1404,59 +1404,32 @@ func _build_landscape_details() -> void:
 		rock.material_override = rock_mat
 		add_child(rock)
 	# Real, gently sloped terrain with collision: players can walk up and cars can drive over it.
-	_build_climbable_hill("NorthwestClimbableHill", Vector3(-86, 0, -27), 19.0, 4.6, Color(0.25, 0.39, 0.25))
-	_build_climbable_hill("NortheastClimbableHill", Vector3(86, 0, -27), 19.0, 4.6, Color(0.31, 0.43, 0.28))
-	_build_climbable_hill("SouthLookoutHill", Vector3(0, 0, 120), 23.0, 5.2, Color(0.29, 0.42, 0.27))
+	_build_climbable_hill("NorthwestClimbableHill", Vector3(-65, 0, -20), 22.0, 4.0, Color(0.25, 0.39, 0.25))
+	_build_climbable_hill("NortheastClimbableHill", Vector3(65, 0, -20), 22.0, 4.0, Color(0.31, 0.43, 0.28))
+	_build_climbable_hill("SouthLookoutHill", Vector3(0, 0, 115), 22.0, 4.0, Color(0.29, 0.42, 0.27))
 
 
 func _build_climbable_hill(hill_name: String, center: Vector3, radius: float, height: float, color: Color) -> void:
+	# Use one matching ellipsoid for both the visible hill and its solid surface.
+	# This avoids one-sided/incorrect triangle-mesh collision that can block
+	# approaches or leave the visual slope different from the physical slope.
 	var hill_body := StaticBody3D.new()
 	hill_body.name = hill_name
 	hill_body.position = center
+	hill_body.collision_layer = 1
+	hill_body.collision_mask = 1
 	add_child(hill_body)
 
-	# A smooth radial mound keeps the grade gentle enough to walk and drive on.
-	const RADIAL_SEGMENTS := 48
-	const RINGS := 18
-	var vertices := PackedVector3Array()
-	vertices.append(Vector3(0, height, 0))
-	for ring in range(1, RINGS + 1):
-		var t := float(ring) / float(RINGS)
-		var ring_radius := radius * t
-		var ring_height := height * 0.5 * (1.0 + cos(PI * t))
-		for segment in range(RADIAL_SEGMENTS):
-			var angle := TAU * float(segment) / float(RADIAL_SEGMENTS)
-			vertices.append(Vector3(cos(angle) * ring_radius, ring_height, sin(angle) * ring_radius))
-
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Top fan, wound upward so the surface normals face the sky.
-	for segment in range(RADIAL_SEGMENTS):
-		surface.add_vertex(vertices[0])
-		surface.add_vertex(vertices[1 + ((segment + 1) % RADIAL_SEGMENTS)])
-		surface.add_vertex(vertices[1 + segment])
-	# Join the rings with smooth triangle strips.
-	for ring in range(RINGS - 1):
-		var inner_start := 1 + ring * RADIAL_SEGMENTS
-		var outer_start := inner_start + RADIAL_SEGMENTS
-		for segment in range(RADIAL_SEGMENTS):
-			var next_segment := (segment + 1) % RADIAL_SEGMENTS
-			var inner := inner_start + segment
-			var inner_next := inner_start + next_segment
-			var outer := outer_start + segment
-			var outer_next := outer_start + next_segment
-			surface.add_vertex(vertices[inner])
-			surface.add_vertex(vertices[inner_next])
-			surface.add_vertex(vertices[outer_next])
-			surface.add_vertex(vertices[inner])
-			surface.add_vertex(vertices[outer_next])
-			surface.add_vertex(vertices[outer])
-	surface.generate_normals()
-	var hill_mesh := surface.commit()
+	var hill_mesh := SphereMesh.new()
+	hill_mesh.radius = 1.0
+	hill_mesh.height = 2.0
+	hill_mesh.radial_segments = 64
+	hill_mesh.rings = 32
 
 	var hill_visual := MeshInstance3D.new()
 	hill_visual.name = "TerrainSurface"
 	hill_visual.mesh = hill_mesh
+	hill_visual.scale = Vector3(radius, height, radius)
 	var hill_material := StandardMaterial3D.new()
 	hill_material.albedo_color = color
 	hill_material.roughness = 1.0
@@ -1465,7 +1438,10 @@ func _build_climbable_hill(hill_name: String, center: Vector3, radius: float, he
 
 	var hill_collision := CollisionShape3D.new()
 	hill_collision.name = "TerrainCollision"
-	hill_collision.shape = hill_mesh.create_trimesh_shape()
+	var hill_shape := SphereShape3D.new()
+	hill_shape.radius = 1.0
+	hill_collision.shape = hill_shape
+	hill_collision.scale = Vector3(radius, height, radius)
 	hill_body.add_child(hill_collision)
 
 func _build_parked_vehicles() -> void:
