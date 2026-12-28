@@ -618,7 +618,7 @@ func _build_dojo(center: Vector3) -> void:
 	root.add_child(dojo_roof)
 	_roof_panel(dojo_roof, "DojoRoofLeftSlope", Vector3(-4.1, 6.25, 0), Vector3(8.8, 0.32, 13.0), 0.24, Color(0.16, 0.19, 0.25))
 	_roof_panel(dojo_roof, "DojoRoofRightSlope", Vector3(4.1, 6.25, 0), Vector3(8.8, 0.32, 13.0), -0.24, Color(0.16, 0.19, 0.25))
-		_house_box(root, "DojoSign", Vector3(0, 5.2, 6.06), Vector3(7, 1.0, 0.12), Color(0.08, 0.16, 0.24), false)
+	_house_box(root, "DojoSign", Vector3(0, 5.2, 6.06), Vector3(7, 1.0, 0.12), Color(0.08, 0.16, 0.24), false)
 	_house_box(root, "DojoSignInset", Vector3(0, 5.2, 6.14), Vector3(6.55, 0.72, 0.06), Color(0.82, 0.77, 0.61), false)
 	_house_box(root, "DojoSignStripe", Vector3(0, 4.72, 6.13), Vector3(7.0, 0.08, 0.08), Color(0.16, 0.35, 0.68), false)
 	for window_x in [-5.4, 5.4]:
