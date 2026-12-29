@@ -10,6 +10,7 @@ const battlePage = readFileSync(new URL('../public/battle/index.html', import.me
 test('the 3D battle host keeps bridged keyboard directions through every match frame', () => {
   const advances = [];
   const published = [];
+  const joystick = { x: 0, y: 0 };
   const match = {
     phase: 'fight', time: 4, remaining: 86, position: 'standing', top: 'local',
     winner: null, finish: null, events: [], contest: null,
@@ -22,7 +23,11 @@ test('the 3D battle host keeps bridged keyboard directions through every match f
     isOnline: () => true,
     getMatch: () => match,
     getLocalPlayer: () => match.players[0],
-    setGodotDirection: (x, y, source) => published.push({ x, y, source }),
+    getJoystickInput: () => ({ x: joystick.x, y: joystick.y }),
+    setGodotDirection: (x, y, source) => {
+      joystick.x = x; joystick.y = y;
+      published.push({ x, y, source });
+    },
     advanceMatch: (dt, x, y, source) => {
       advances.push({ dt, x, y, source });
       return match;
@@ -38,18 +43,16 @@ test('the 3D battle host keeps bridged keyboard directions through every match f
 
   window.JJL.setMovementKey('w', true);
   window.JJL.step(1 / 60, 0, 0);
-  assert.deepEqual({ x: advances.at(-1).x, y: advances.at(-1).y, source: advances.at(-1).source },
-    { x: 0, y: -1, source: 'keyboard' });
+  assert.deepEqual(published.at(-1), { x: 0, y: -1, source: 'keyboard' });
 
   window.JJL.setMovementKey('w', false);
   window.JJL.step(1 / 60, 0, 0);
-  assert.deepEqual({ x: advances.at(-1).x, y: advances.at(-1).y },
-    { x: 0, y: 0 });
+  assert.deepEqual(published.at(-1), { x: 0, y: 0, source: '' });
 
   window.JJL.setMovementKey('arrowright', true);
   window.JJL.step(1 / 60, 0, 0);
-  assert.deepEqual({ x: advances.at(-1).x, y: advances.at(-1).y },
-    { x: 1, y: 0 });
+  assert.deepEqual(published.at(-1), { x: 1, y: 0, source: 'keyboard' });
+  assert.equal(advances.length, 0);
   assert(published.length >= 3);
 });
 
