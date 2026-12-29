@@ -12,7 +12,17 @@ test('online matches launch the 3D renderer while preserving the fight controls'
   assert.match(begin,/if\(!versus&&!practice&&location\.protocol!==\x27file:\x27\)startGodotBattle\(\)/);
   assert.match(html,/godot-online-fight/);
   assert.match(html,/getMovementInput\(\)\{return input\(\);\}/);
-  assert.match(battleHost,/getMovementInput\?\.\(\)/);
+  assert.match(battleHost,/getJoystickInput\?\.\(\)/);
+  assert.match(battleHost,/app\.setGodotDirection\?\.\(directionX, directionY, source\)/);
+  assert.match(html,/getJoystickInput\(\)\{return \{x:joy\.x,y:joy\.y\};\}/);
+});
+
+test('3D keyboard release cannot feed combined input back into the joystick',()=>{
+  const step=battleHost.slice(battleHost.indexOf('step(dt, x, y) {'),battleHost.indexOf('if (app) document.addEventListener'));
+  assert.match(step,/const controls = app\.getJoystickInput\?\.\(\)/);
+  assert.match(step,/app\.setGodotDirection\?\.\(directionX, directionY, source\)/);
+  assert.match(step,/app\.isOnline\?\.\(\)/);
+  assert.match(html,/setGodotDirection\(x,y,source\)[\s\S]*?flushLiveDirection/);
 });
 
 test('3D animation frames do not launch redundant online polling requests',()=>{
