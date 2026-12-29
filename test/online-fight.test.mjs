@@ -7,9 +7,25 @@ const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const battleHost=readFileSync(new URL('../public/battle/host.js',import.meta.url),'utf8');
 const slice=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end));
 
-test('online matches use the shared server-authoritative renderer instead of the standalone Godot prototype',()=>{
+test('online matches launch the 3D renderer while preserving the fight controls',()=>{
   const begin=html.slice(html.indexOf('function begin(){'),html.indexOf('let coachTimer'));
-  assert.match(begin,/if\(!online&&!versus&&!practice&&location\.protocol!==\x27file:\x27\)startGodotBattle\(\)/);
+  assert.match(begin,/if\(!versus&&!practice&&location\.protocol!==\x27file:\x27\)startGodotBattle\(\)/);
+  assert.match(html,/godot-online-fight/);
+  assert.match(html,/getMovementInput\(\)\{return input\(\);\}/);
+  assert.match(html,/getMovementInput\?\.\(\)/);
+});
+
+test('3D animation frames do not launch redundant online polling requests',()=>{
+  const advance=html.slice(html.indexOf('advanceMatch(dt,x,y,source){'),html.indexOf('completeMatch(){'));
+  assert.doesNotMatch(advance,/flushKeyboardMovement\(\)/);
+  assert.match(advance,/return state;/);
+  assert.match(html,/flushLiveDirection\(source\|\|activeMovementSource\(\)\)/);
+});
+
+test('3D fighter snapshots include authoritative pose and grappling state',()=>{
+  assert.match(host,/anim: p\.anim, ground: p\.ground/);
+  assert.match(host,/position: p\.position, top: p\.top, lock: p\.lock/);
+  assert.match(host,/input: \{ x: p\.input\?\.x/);
 });
 
 test('the Godot keyboard bridge forwards real key releases and clears held keys on blur',()=>{
