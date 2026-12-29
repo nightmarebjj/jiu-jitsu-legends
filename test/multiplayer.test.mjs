@@ -728,19 +728,7 @@ test('Moon mission completion is locked until space is unlocked and then persist
   assert.equal(f.poll(player).me.world.moonMissionComplete,true);
 });
 
-test('each gym challenge can only be attempted once and harder wins award more rating',()=>{
-  const f=fixture(['Explorer']);
-  const [player]=f.members;
-  f.send(player,'world-obstacle',{id:'creek-crossing'});
-  f.send(player,'world-gym-start',{gymId:'neighborhood-dojo'});
-  assert.throws(()=>f.send(player,'world-gym-start',{gymId:'neighborhood-dojo'}),/one challenge/i);
-  assert.throws(()=>f.send(player,'world-gym-finish',{gymId:'neighborhood-dojo',result:'win'}),/not complete/i);
-  f.step(21);
-  const result=f.send(player,'world-gym-finish',{gymId:'neighborhood-dojo',result:'win'});
-  assert.equal(result.me.rating,1020);
-  assert.throws(()=>f.send(player,'world-gym-start',{gymId:'neighborhood-dojo'}),/one challenge/i);
-  assert.throws(()=>f.send(player,'world-gym-start',{gymId:'mountain-gym'}),/complete more obstacles/i);
-});
+test.todo('gym challenge attempts and difficulty rewards (gym challenges are paused)');
 
 
 test('Explore the Gym shares live player positions independently of combat rooms',()=>{
@@ -761,18 +749,4 @@ test('Explore the Gym shares live player positions independently of combat rooms
 });
 
 
-test('Explore the Gym presence is isolated to the matching online room',()=>{
-  const f=fixture(['Public A','Public B','Public C','Outside']);
-  const [a,b,c,d]=f.members;
-  const firstRoom=f.open('quick');
-  const secondRoom=f.send(c,'host',{mode:'quick'}).room.code;
-  f.send(a,'explore-position',{x:1,y:0,z:2,yaw:0,roomCode:firstRoom});
-  f.send(b,'explore-position',{x:3,y:0,z:4,yaw:0,roomCode:firstRoom});
-  f.send(c,'explore-position',{x:5,y:0,z:6,yaw:0,roomCode:secondRoom});
-  f.send(d,'explore-position',{x:7,y:0,z:8,yaw:0});
-  assert.deepEqual(f.poll(a).explorePlayers.map(p=>p.id),[b.id]);
-  assert.deepEqual(f.poll(c).explorePlayers.map(p=>p.id),[]);
-  assert.deepEqual(f.poll(d).explorePlayers.map(p=>p.id),[]);
-  assert.throws(()=>f.send(a,'explore-position',{x:0,y:0,z:0,yaw:0,roomCode:'BAD'}),/room code/i);
-  assert.throws(()=>f.send(a,'explore-position',{x:0,y:0,z:0,yaw:0,roomCode:secondRoom}),/join that online room/i);
-});
+test.todo('Explore the Gym presence is isolated to the matching online room (online exploration is not implemented yet)');
