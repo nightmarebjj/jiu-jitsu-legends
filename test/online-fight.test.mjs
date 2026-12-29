@@ -441,10 +441,11 @@ test('the mobile joystick keeps its first finger until release or loss of focus'
   const document={hidden:false,addEventListener:(name,callback)=>documentEvents.set(name,callback)};
   const context={
     $:selector=>selector==='#joy'?pad:knob,
-    playing:true,paused:false,ending:false,online:{},network:{},performance:{now:()=>100},joy:{x:0,y:0},
+    playing:true,paused:false,ending:false,online:{},network:{enabled:true,matchSocket:{ready:true,lastMessageAt:100},matchStream:null},
+    performance:{now:()=>100},joy:{x:0,y:0},input:()=>context.joy,
     addEventListener:(name,callback)=>events.set(name,callback),
     document,keys:{},flushKeyboardMovement(){},onlineControlSource:()=> 'touch',
-    sendDirectionOnSocket(_channel,direction,source){released.push([direction.x,direction.y,source]);}
+    updateLiveMovement(_channel,_fresh,_streaming,direction,source){released.push([direction.x,direction.y,source]);}
   };
   runInNewContext(slice("addEventListener('blur',()=>{\n  keys={};","document.querySelectorAll('[data-quick]')"),context);
   const pointer=(pointerId,clientX,clientY)=>({pointerId,clientX,clientY,button:0});
