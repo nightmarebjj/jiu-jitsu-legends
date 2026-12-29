@@ -713,11 +713,21 @@ function resolveMatchTie(state){
   const [first,second]=state.players;
   const firstCpm=clicksPerMinute(state,first.id);
   const secondCpm=clicksPerMinute(state,second.id);
-  if(firstCpm===secondCpm)return null;
-  const winner=firstCpm>secondCpm?first:second;
-  state.decision='Clicks per minute · '+Math.max(firstCpm,secondCpm).toFixed(1)+' CPM';
-  state.events.push({text:winner.name+' wins on clicks per minute'});
-  return winner.id;
+  if(firstCpm!==secondCpm){
+    const winner=firstCpm>secondCpm?first:second;
+    state.decision='Clicks per minute · '+Math.max(firstCpm,secondCpm).toFixed(1)+' CPM';
+    state.events.push({text:winner.name+' wins on clicks per minute'});
+    return winner.id;
+  }
+  // If both fighters have the exact same CPM, preserve the match's existing
+  // configured fallback so tournament rounds can still produce a winner.
+  // Unconfigured matches remain draws.
+  const fallback=state.lastScorer||state.rules?.drawWinner||null;
+  if(fallback){
+    state.decision='Equal clicks per minute · match tiebreaker';
+    return fallback;
+  }
+  return null;
 }
 function botMovePriority(s,p,m){
   const top=s.top===p.id;
