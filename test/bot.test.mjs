@@ -36,3 +36,16 @@ test('campaign bots close distance before switching to close-range circling',()=
   assert(after<before,'the bot should actively close a long starting distance');
   assert.notEqual(bot.x,400,'the bot should move toward the player while circling');
 });
+
+test('bots tap faster even before player click pace is calibrated',()=>{
+  const bot={rank:12,campaign:{playerCpm:0}};
+  const timing=R.botTapTiming(bot,.7,0,.8,2,false);
+  assert.ok(timing.interval<=1/4.9,'bot tap interval should reflect the faster baseline rate');
+});
+
+test('calibrated bots target a clear but capped edge over player click pace',()=>{
+  const bot={rank:12,campaign:{playerCpm:120,boss:false,adjustment:0}};
+  const timing=R.botTapTiming(bot,.7,0,.8,2,false);
+  assert.ok(timing.limit>=5,'bot should target more taps than the four expected at 120 CPM');
+  assert.ok(timing.interval>=1/12.5,'bot tap cadence must stay under the configured safety cap');
+});
