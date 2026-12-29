@@ -965,7 +965,7 @@ async function deleteOnlineAccountForWorld(id){
   }
 }
 let profile=normalizeProfile(null),activeGameId=null,activeGameName='';
-const roster=[{name:'Rio Silva',gi:'#f0f6ff',bright:'#ffffff',dark:'#718bb3',skin:'#c98859',light:'#ffd5a6',hair:'#4a3028',cut:'short',wins:0},{name:'Kai Tanaka',gi:'#2867c5',bright:'#8bd5ff',dark:'#153575',skin:'#d7a477',light:'#ffe0b6',hair:'#242333',cut:'spiky',wins:0},{name:'Atlas Reed',gi:'#343a50',bright:'#8a94b2',dark:'#141b2e',skin:'#855037',light:'#d49a6b',hair:'#242028',cut:'buzz',wins:0},{name:'Mateo Cruz',gi:'#187b67',bright:'#83e5c0',dark:'#114638',skin:'#b6764e',light:'#f5c694',hair:'#3b2423',cut:'short',wins:0},{name:'Blaze',gi:'#a96821',bright:'#ffd27c',dark:'#64350e',skin:'#edb98c',light:'#ffe1bd',hair:'#a25a29',cut:'spiky',wins:5},{name:'Phantom',gi:'#713bb5',bright:'#cba7ff',dark:'#34205d',skin:'#80513e',light:'#d8a582',hair:'#22202b',cut:'buzz',wins:15}];const additionalNames=['Nova','Titan','Sage','Viper','Echo','Orion','Raven','Sora','Maverick','Luna','Jett','Onyx','Astra','Koda','Storm','Ember','Atlas Prime','Jade','Zen','Cobalt','Sol','Nyx','Kenshin','Monarch'];additionalNames.forEach((name,i)=>{const base=roster[i%6];const hue=(i*47+18)%360;roster.push({...base,name,gi:`hsl(${hue} 55% 39%)`,bright:`hsl(${hue} 70% 75%)`,dark:`hsl(${hue} 55% 19%)`,wins:20+i*5,build:[.85,.94,1.05,1.16][i%4],height:[.91,1,1.08][i%3]});});const giOptions=[['Default',null],['White',['#f0f6ff','#ffffff','#718bb3']],['Blue',['#2867c5','#8bd5ff','#153575']],['Black',['#343a50','#8a94b2','#141b2e']],['Green',['#187b67','#83e5c0','#114638']],['Purple',['#713bb5','#cba7ff','#34205d']],['Crimson',['#a51c32','#ff8490','#4e0c19']],['Gold',['#b18735','#ffe2a0','#604013']],['Ice',['#4a9fac','#bdffff','#174e60']],['Midnight',['#29292e','#909097','#0b0b0e']]];const skinOptions=[['Default',null],['Light',['#edb98c','#ffe1bd']],['Medium',['#c98859','#ffd5a6']],['Tan',['#b6764e','#f5c694']],['Deep',['#855037','#d49a6b']]];function validChoice(value,length){return Number.isInteger(value)&&value>=0&&value<length?value:0}function appearance(a=profile){let r=roster[validChoice(a.character,roster.length)],gi=giOptions[validChoice(a.giChoice,giOptions.length)][1]||[r.gi,r.bright,r.dark],skin=skinOptions[validChoice(a.skinChoice,skinOptions.length)][1]||[r.skin,r.light];return {...r,gi:gi[0],bright:gi[1],dark:gi[2],skin:skin[0],light:skin[1],cut:['short','spiky','buzz'][a.hairChoice-1]||r.cut}}let campaignStage=profile.stage;let level=()=>1+Math.floor(profile.xp/100),save=saveActiveGame,mode='campaign',state=null,playing=false,last=performance.now(),keys={},joy={x:0,y:0},online=null,busy=false,onlineTimer=null,ending=false;
+const roster=[{name:'Rio Silva',gi:'#f0f6ff',bright:'#ffffff',dark:'#718bb3',skin:'#c98859',light:'#ffd5a6',hair:'#4a3028',cut:'short',wins:0},{name:'Kai Tanaka',gi:'#2867c5',bright:'#8bd5ff',dark:'#153575',skin:'#d7a477',light:'#ffe0b6',hair:'#242333',cut:'spiky',wins:0},{name:'Atlas Reed',gi:'#343a50',bright:'#8a94b2',dark:'#141b2e',skin:'#855037',light:'#d49a6b',hair:'#242028',cut:'buzz',wins:0},{name:'Mateo Cruz',gi:'#187b67',bright:'#83e5c0',dark:'#114638',skin:'#b6764e',light:'#f5c694',hair:'#3b2423',cut:'short',wins:0},{name:'Blaze',gi:'#a96821',bright:'#ffd27c',dark:'#64350e',skin:'#edb98c',light:'#ffe1bd',hair:'#a25a29',cut:'spiky',wins:5},{name:'Phantom',gi:'#713bb5',bright:'#cba7ff',dark:'#34205d',skin:'#80513e',light:'#d8a582',hair:'#22202b',cut:'buzz',wins:15}];const additionalNames=['Nova','Titan','Sage','Viper','Echo','Orion','Raven','Sora','Maverick','Luna','Jett','Onyx','Astra','Koda','Storm','Ember','Atlas Prime','Jade','Zen','Cobalt','Sol','Nyx','Kenshin','Monarch'];additionalNames.forEach((name,i)=>{const base=roster[i%6];const hue=(i*47+18)%360;roster.push({...base,name,gi:`hsl(${hue} 55% 39%)`,bright:`hsl(${hue} 70% 75%)`,dark:`hsl(${hue} 55% 19%)`,wins:20+i*5,build:[.85,.94,1.05,1.16][i%4],height:[.91,1,1.08][i%3]});});const giOptions=[['Default',null],['White',['#f0f6ff','#ffffff','#718bb3']],['Blue',['#2867c5','#8bd5ff','#153575']],['Black',['#343a50','#8a94b2','#141b2e']],['Green',['#187b67','#83e5c0','#114638']],['Purple',['#713bb5','#cba7ff','#34205d']],['Crimson',['#a51c32','#ff8490','#4e0c19']],['Gold',['#b18735','#ffe2a0','#604013']],['Ice',['#4a9fac','#bdffff','#174e60']],['Midnight',['#29292e','#909097','#0b0b0e']]];const skinOptions=[['Default',null],['Light',['#edb98c','#ffe1bd']],['Medium',['#c98859','#ffd5a6']],['Tan',['#b6764e','#f5c694']],['Deep',['#855037','#d49a6b']]];function validChoice(value,length){return Number.isInteger(value)&&value>=0&&value<length?value:0}function appearance(a=profile){let r=roster[validChoice(a.character,roster.length)],gi=giOptions[validChoice(a.giChoice,giOptions.length)][1]||[r.gi,r.bright,r.dark],skin=skinOptions[validChoice(a.skinChoice,skinOptions.length)][1]||[r.skin,r.light];return {...r,gi:gi[0],bright:gi[1],dark:gi[2],skin:skin[0],light:skin[1],cut:['short','spiky','buzz'][a.hairChoice-1]||r.cut}}let campaignStage=profile.stage;let level=()=>1+Math.floor(profile.xp/100),save=saveActiveGame,mode='campaign',state=null,playing=false,last=performance.now(),keys={},joy={x:0,y:0},godotKeyboardDirection={x:0,y:0},online=null,busy=false,onlineTimer=null,ending=false;
 
 function launchTutorial(after){
  show('detail');let step=0,tutorialTaps=0,finished=false;const d=$('#detail');
@@ -2110,7 +2110,7 @@ function setupAudioControls(){
   document.addEventListener('visibilitychange',updateMusic);
   labels();
 }
-function input(){let x=(keys.r?1:0)-(keys.l?1:0)+joy.x,y=(keys.d?1:0)-(keys.u?1:0)+joy.y,l=Math.max(1,Math.hypot(x,y));return{x:x/l,y:y/l}}function completeTutorial(){
+function input(){let x=(keys.r?1:0)-(keys.l?1:0)+joy.x+godotKeyboardDirection.x,y=(keys.d?1:0)-(keys.u?1:0)+joy.y+godotKeyboardDirection.y,l=Math.max(1,Math.hypot(x,y));return{x:x/l,y:y/l}}function completeTutorial(){
   if(profile.tutorialDone)return;
   profile.tutorialDone=true;
   saveActiveGame();
@@ -4924,7 +4924,9 @@ const godotMovementKeys=new Set();
 const godotMovementKeyNames=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright']);
 function clearGodotBattleMovement(){
   godotMovementKeys.clear();
+  godotKeyboardDirection={x:0,y:0};
   try{godotFrame?.contentWindow?.JJL?.clearMovementKeys();}catch{}
+  if(online&&playing&&!ending)flushLiveDirection(activeMovementSource());
 }
 function relayGodotMovementKey(event,pressed){
   const key=String(event.key||'').toLowerCase();
@@ -4991,7 +4993,8 @@ window.JJLApp={
   },
   setGodotDirection(x,y,source){
     if(!online||online.spectating)return;
-    joy={x:Number(x)||0,y:Number(y)||0};
+    godotKeyboardDirection=source==='keyboard'
+      ?{x:Number(x)||0,y:Number(y)||0}:{x:0,y:0};
     if(source==='keyboard'||source==='touch')joystickSource=source;
     if(!paused&&!ending)flushLiveDirection(source||activeMovementSource());
   },
