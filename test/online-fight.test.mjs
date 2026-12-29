@@ -448,6 +448,7 @@ test('the mobile joystick keeps its first finger until release or loss of focus'
     updateLiveMovement(_channel,_fresh,_streaming,direction,source){released.push([direction.x,direction.y,source]);}
   };
   runInNewContext(slice("addEventListener('blur',()=>{\n  keys={};","document.querySelectorAll('[data-quick]')"),context);
+  runInNewContext(slice('function activeMovementSource()','function flushKeyboardMovement()'),context);
   const pointer=(pointerId,clientX,clientY)=>({pointerId,clientX,clientY,button:0});
   pad.onpointerdown(pointer(1,85,50));
   pad.onpointerdown(pointer(2,15,50));
