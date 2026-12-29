@@ -12,14 +12,16 @@ test('online matches launch the 3D renderer while preserving the fight controls'
   assert.match(begin,/if\(!versus&&!practice&&location\.protocol!==\x27file:\x27\)startGodotBattle\(\)/);
   assert.match(html,/godot-online-fight/);
   assert.match(html,/getMovementInput\(\)\{return input\(\);\}/);
-  assert.match(battleHost,/getJoystickInput\?\.\(\)/);
+  assert.match(battleHost,/const touch = \{ x: Number\(x\) \|\| 0, y: Number\(y\) \|\| 0 \}/);
   assert.match(battleHost,/app\.setGodotDirection\?\.\(directionX, directionY, source\)/);
   assert.match(html,/getJoystickInput\(\)\{return \{x:joy\.x,y:joy\.y\};\}/);
 });
 
 test('3D keyboard release cannot feed combined input back into the joystick',()=>{
   const step=battleHost.slice(battleHost.indexOf('step(dt, x, y) {'),battleHost.indexOf('if (app) document.addEventListener'));
-  assert.match(step,/const controls = app\.getJoystickInput\?\.\(\)/);
+  assert.match(step,/const touch = \{ x: Number\(x\) \|\| 0, y: Number\(y\) \|\| 0 \}/);
+  assert.match(step,/const directionX = keyboardActive \? keyboard\.x : touch\.x/);
+  assert.match(step,/const directionY = keyboardActive \? keyboard\.y : touch\.y/);
   assert.match(step,/app\.setGodotDirection\?\.\(directionX, directionY, source\)/);
   assert.match(step,/app\.isOnline\?\.\(\)/);
   assert.match(html,/setGodotDirection\(x,y,source\)[\s\S]*?flushLiveDirection/);
@@ -652,7 +654,7 @@ test('keyboard keyup and focus loss immediately flush the combined stop directio
   assert.match(html,/resetJoystick\(\);\s*flushLiveDirection\(activeMovementSource\(\)\);\s*flushKeyboardMovement\(\)/);
   const sent=[];
   const context={
-    keys:{l:false,r:false,u:false,d:false},joystickPointer:null,joystickSource:null,
+    keys:{l:false,r:false,u:false,d:false},joystickPointer:null,joystickSource:null,godotTouchDirection:{x:0,y:0},
     onlineControlSource:()=>'keyboard',network:{enabled:true,matchSocket:{ready:true,lastMessageAt:100},matchStream:null},
     playing:true,online:{spectating:false},ending:false,performance:{now:()=>110},
     input:()=>({x:0,y:0}),updateLiveMovement:(channel,fresh,streaming,direction,source,now)=>{
