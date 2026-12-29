@@ -482,6 +482,28 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
   function awardTournamentPlacements(room,champion,second){
     if(room.placementRatingsAwarded)return;
     room.placementRatingsAwarded=true;
+    const bonuses=new Map();
+    const add=(id,place)=>{
+      const account=id&&accounts.get(id);
+      if(!account||!Number.isInteger(place)||place<1||place>4)return;
+      bonuses.set(id,Math.max(bonuses.get(id)||0,[0,100,75,60,45][place]));
+    };
+    if(room.roundRobin?.standings?.length){
+      for(const row of room.roundRobin.standings)add(row.id,row.place);
+    }else{
+      add(champion,1);
+      add(second,2);
+      add(room.third,3);
+      const bronze=room.pastMatches.findLast(match=>match.stage==='bronze');
+      const fourth=bronze?.ids?.find(id=>id!==bronze.winnerId)||
+        room.eliminated.filter(player=>player.id!==room.third)
+          .sort((a,b)=>b.round-a.round||b.points-a.points)[0]?.id;
+      add(fourth,4);
+    }
+    for(const [id,bonus] of bonuses){
+      const account=accounts.get(id);
+      account.rating=clamp(account.rating+bonus,100,3000);
+    }
     persist();
   }
   function finishTournament(room,champion,second=null){
