@@ -43,10 +43,15 @@ var explore_room_code := ""
 var explore_remote_players: Dictionary = {}
 # Keep the JavaScript callback alive for the lifetime of the Web export.
 var online_keyboard_callback: JavaScriptObject
+var online_battle_mode := false
+var online_battle_fighters: Array[Dictionary] = []
 
 func _ready() -> void:
 	_setup_input()
 	_setup_online_keyboard_bridge()
+	if _is_embedded_online_battle():
+		_setup_online_battle()
+		return
 	_build_environment()
 	_build_village()
 	# Spawn inside the dojo so its coach, records, and fighter studio are immediately usable.
@@ -158,7 +163,145 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+
+func _is_embedded_online_battle() -> bool:
+	if not OS.has_feature("web"):
+		return false
+	return bool(JavaScriptBridge.eval("Boolean(window.parent !== window && window.parent.JJLApp?.isOnline?.())"))
+
+
+func _setup_online_battle() -> void:
+	online_battle_mode = true
+	_build_environment()
+	var floor_mesh := MeshInstance3D.new()
+	var mat_mesh := PlaneMesh.new()
+	mat_mesh.size = Vector2(22.0, 14.0)
+	floor_mesh.mesh = mat_mesh
+	var mat_material := StandardMaterial3D.new()
+	mat_material.albedo_color = Color(0.16, 0.34, 0.28)
+	mat_material.roughness = 0.96
+	floor_mesh.material_override = mat_material
+	floor_mesh.position.y = -0.08
+	add_child(floor_mesh)
+	for edge in [Vector3(0, 0.02, -6.8), Vector3(0, 0.02, 6.8)]:
+		var line := MeshInstance3D.new()
+		var line_mesh := BoxMesh.new()
+		line_mesh.size = Vector3(21.0, 0.035, 0.09)
+		line.mesh = line_mesh
+		line.position = edge
+		var line_material := StandardMaterial3D.new()
+		line_material.albedo_color = Color(0.92, 0.83, 0.59)
+		line.material_override = line_material
+		add_child(line)
+	for index in range(2):
+		var fighter_color := Color(0.87, 0.88, 0.91) if index == 0 else Color(0.14, 0.34, 0.78)
+		online_battle_fighters.append(_create_online_fighter("Fighter" + str(index + 1), fighter_color))
+	camera = Camera3D.new()
+	camera.position = Vector3(0, 15.5, 17.0)
+	camera.fov = 43.0
+	add_child(camera)
+	camera.look_at(Vector3(0, 0.7, 0), Vector3.UP)
+	camera.current = true
+
+
+func _create_online_fighter(label_text: String, gi_color: Color) -> Dictionary:
+	var root := Node3D.new()
+	root.name = label_text
+	add_child(root)
+	var gi := StandardMaterial3D.new()
+	gi.albedo_color = gi_color
+	gi.roughness = 0.9
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.66, 0.45, 0.32)
+	var belt_material := StandardMaterial3D.new()
+	belt_material.albedo_color = Color(0.1, 0.1, 0.13) if gi_color.b > 0.5 else Color(0.84, 0.72, 0.22)
+	var torso := MeshInstance3D.new()
+	var torso_mesh := CapsuleMesh.new()
+	torso_mesh.radius = 0.38
+	torso_mesh.height = 1.12
+	torso.mesh = torso_mesh
+	torso.position.y = 1.35
+	torso.material_override = gi
+	root.add_child(torso)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.245
+	head_mesh.height = 0.49
+	head.mesh = head_mesh
+	head.position = Vector3(0, 2.13, 0)
+	head.material_override = skin
+	root.add_child(head)
+	var belt_mesh_instance := MeshInstance3D.new()
+	var belt_mesh := BoxMesh.new()
+	belt_mesh.size = Vector3(0.82, 0.12, 0.46)
+	belt_mesh_instance.mesh = belt_mesh
+	belt_mesh_instance.position.y = 1.03
+	belt_mesh_instance.material_override = belt_material
+	root.add_child(belt_mesh_instance)
+	var limbs: Array[Node3D] = []
+	for side in [-1.0, 1.0]:
+		var arm := MeshInstance3D.new()
+		var arm_mesh := CapsuleMesh.new()
+		arm_mesh.radius = 0.12
+		arm_mesh.height = 0.78
+		arm.mesh = arm_mesh
+		arm.position = Vector3(side * 0.48, 1.38, 0)
+		arm.material_override = gi
+		root.add_child(arm)
+		limbs.append(arm)
+		var leg := MeshInstance3D.new()
+		var leg_mesh := CapsuleMesh.new()
+		leg_mesh.radius = 0.16
+		leg_mesh.height = 0.84
+		leg.mesh = leg_mesh
+		leg.position = Vector3(side * 0.19, 0.47, 0)
+		leg.material_override = gi
+		root.add_child(leg)
+		limbs.append(leg)
+	var name_tag := Label3D.new()
+	name_tag.text = label_text
+	name_tag.position = Vector3(0, 2.65, 0)
+	name_tag.font_size = 30
+	name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	name_tag.no_depth_test = true
+	root.add_child(name_tag)
+	return {"root": root, "limbs": limbs, "last_position": Vector2.ZERO, "label": name_tag}
+
+
+func _update_online_battle(delta: float) -> void:
+	var raw: Variant = JavaScriptBridge.eval("window.JJL ? window.JJL.step(" + str(delta) + ",0,0) : ''")
+	var snapshot: Variant = JSON.parse_string(str(raw))
+	if not snapshot is Dictionary:
+		return
+	var players: Array = snapshot.get("players", [])
+	for index in range(min(players.size(), online_battle_fighters.size())):
+		var data: Variant = players[index]
+		if not data is Dictionary:
+			continue
+		var fighter: Dictionary = online_battle_fighters[index]
+		var root: Node3D = fighter.root
+		var screen_x := float(data.get("x", 450.0))
+		var screen_y := float(data.get("y", 250.0))
+		var target := Vector3((screen_x - 450.0) * 0.025, 0.0, (screen_y - 250.0) * 0.025)
+		root.position = root.position.lerp(target, 1.0 - exp(-22.0 * delta))
+		root.rotation.y = -float(data.get("angle", 0.0))
+		var previous: Vector2 = fighter.last_position
+		var moved := Vector2(screen_x, screen_y).distance_to(previous) > 0.2
+		var phase := Time.get_ticks_msec() / 115.0 + float(index) * PI
+		var limbs: Array = fighter.limbs
+		for limb_index in range(limbs.size()):
+			var limb: Node3D = limbs[limb_index]
+			var swing := sin(phase + float(limb_index % 2) * PI) * 0.42 if moved else 0.0
+			limb.rotation.x = swing if limb_index % 2 == 1 else -swing * 0.65
+		var grounded := bool(data.get("ground", false))
+		root.position.y = -0.34 if grounded else 0.0
+		fighter.last_position = Vector2(screen_x, screen_y)
+
+
 func _process(delta: float) -> void:
+	if online_battle_mode:
+		_update_online_battle(delta)
+		return
 	for villager in villagers:
 		var npc: Node3D = villager.node
 		var phase: float = villager.phase
@@ -178,7 +321,8 @@ func _process(delta: float) -> void:
 			npc.rotation.y = PI / 2.0 if cos(Time.get_ticks_msec() / 1800.0 + phase) > 0 else -PI / 2.0
 	_update_remote_explore_players(delta)
 
-func _physics_process(delta: float) -> void:
+	if online_battle_mode:
+		return
 	if player == null:
 		return
 	if current_vehicle:
