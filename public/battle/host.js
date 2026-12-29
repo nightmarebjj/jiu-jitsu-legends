@@ -96,7 +96,9 @@
       events,
       players: [me, rival].map((p) => ({
         id: p.id, name: p.name, x: p.x, y: p.y, angle: p.angle, energy: p.energy, max: p.max,
-        points: p.points || 0, guardMove: p.guardMove,
+        points: p.points || 0, guardMove: p.guardMove, anim: p.anim, ground: p.ground,
+        position: p.position, top: p.top, lock: p.lock, fx: p.fx, cd: p.cd,
+        input: { x: p.input?.x || 0, y: p.input?.y || 0 },
       })),
       contest: c ? {
         attacker: c.attacker, move: c.move, kind: c.kind, mine, left: c.at - match.time, quality: c.setup.quality,
@@ -123,10 +125,11 @@
       if (running) {
         if (app) {
           const keyboard = keyboardDirection();
+          const controls = app.getMovementInput?.() ?? { x, y };
           const keyboardActive = movementKeys.size > 0;
-          const stickActive = Math.hypot(x, y) > 0.05;
+          const stickActive = Math.hypot(controls.x, controls.y) > 0.05;
           const source = keyboardActive ? "keyboard" : stickActive ? "touch" : "";
-          match = app.advanceMatch(dt, keyboardActive ? keyboard.x : x, keyboardActive ? keyboard.y : y, source);
+          match = app.advanceMatch(dt, keyboardActive ? keyboard.x : controls.x, keyboardActive ? keyboard.y : controls.y, source);
         }
         else {
           match.players[0].input = { x, y };
