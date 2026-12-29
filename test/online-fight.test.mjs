@@ -30,7 +30,7 @@ test('online polling gives active fights priority over results and background wo
   assert.equal(delay,2400);
 });
 
-test('online smoothing never predicts movement through contact or a finish',()=>{
+test('remote fighters stay on server-confirmed positions instead of extrapolating past release',()=>{
   const player=x=>({x,y:250,targetX:x,targetY:250,input:{x:1,y:0},serverFx:0});
   const first=player(300),second=player(350);
   const context={online:{spectating:true},state:{phase:'fight',players:[first,second]},
@@ -46,7 +46,19 @@ test('online smoothing never predicts movement through contact or a finish',()=>
   assert.equal(first.x,300);
   context.state.finish=null;
   frame();
-  assert(first.x>300&&first.x<320);
+  assert.equal(first.x,300);
+});
+
+test('local prediction stays bounded during delayed snapshots',()=>{
+  const first={id:'local',x:300,y:250,targetX:300,targetY:250,input:{x:1,y:0},serverFx:0};
+  const second={id:'remote',x:600,y:250,targetX:600,targetY:250,input:{x:0,y:0},serverFx:0};
+  const context={online:{id:'local'},state:{phase:'fight',players:[first,second]},paused:false,
+    input:()=>({x:1,y:0}),network:{snapshotAt:0},performance:{now:()=>2000}};
+  context.traceMatchMovement=false;
+  runInNewContext(slice('function smoothNetworkPositions','function applyNetworkView'),context);
+  runInNewContext('smoothNetworkPositions(.05)',context);
+  assert(first.x>300&&first.x<370);
+  assert.equal(second.x,600);
 });
 
 test('the local fighter reacts before the server acknowledges movement',()=>{
