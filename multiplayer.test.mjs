@@ -105,3 +105,57 @@ test('a disconnected player is forfeited and no fighter retains movement',()=>{
   assert.deepEqual(match.player.input,{x:0,y:0});
   assert.deepEqual(match.rival.input,{x:0,y:0});
 });
+
+
+test('a double-leg escape returns both fighters to standing and restores movement',()=>{
+  const f=fixture(['Top fighter','Bottom fighter']);
+  const [top,bottom]=f.members;
+  f.open('quick','mixed');
+  f.ready(top);
+  const matchId=f.ready(bottom).room.liveMatch.id;
+  f.step(3.1);
+
+  const direction=(player,x)=>f.send(player,'input',{matchId,entries:[{kind:'direction',source:'keyboard',x,y:0}]});
+  direction(top,1);
+  direction(bottom,-1);
+  f.step(.2,false);
+  direction(top,0);
+  direction(bottom,0);
+
+  f.send(top,'input',{matchId,entries:[{kind:'quick',source:'touch',move:0}]});
+  let state=f.poll(top).room.liveMatch.state;
+  assert.equal(state.contest.move,'Double Leg');
+  for(let i=0;i<3;i++)f.send(top,'input',{matchId,entries:[{kind:'tap',source:'touch',contestStart:state.contest.start}]});
+  f.send(bottom,'input',{matchId,entries:[{kind:'tap',source:'keyboard',contestStart:state.contest.start}]});
+  f.step(2.1,false);
+  state=f.poll(top).room.liveMatch.state;
+  assert.equal(state.position,'half guard');
+
+  // Allow the takedown's normal animation lock and cooldown to finish.
+  f.step(1.5);
+  state=f.poll(top).room.liveMatch.state;
+  assert(state.players.every(player=>(player.lock||0)===0&&(player.cd||0)===0));
+
+  f.send(bottom,'input',{matchId,entries:[{kind:'move',source:'keyboard',slot:5}]});
+  state=f.poll(top).room.liveMatch.state;
+  assert.equal(state.contest.move,'Escape');
+  f.send(bottom,'input',{matchId,entries:[{kind:'tap',source:'keyboard',contestStart:state.contest.start}]});
+  f.step(2.6,false);
+  const escaped=f.poll(top).room.liveMatch;
+  assert.equal(escaped.id,matchId,'the escape must not restart or replace the match');
+  assert.equal(escaped.state.phase,'fight');
+  assert.equal(escaped.state.winner,null);
+  assert.equal(escaped.state.position,'standing');
+  assert.equal(escaped.state.top,null);
+  assert(escaped.state.players.every(player=>player.ground===0));
+
+  const before=new Map(escaped.state.players.map(player=>[player.id,player.x]));
+  direction(top,1);
+  direction(bottom,-1);
+  f.step(.15,false);
+  const moving=f.poll(top).room.liveMatch.state;
+  for(const player of moving.players){
+    assert(Math.abs(player.x-before.get(player.id))>1,
+      player.name+' should move again after the escape');
+  }
+});
