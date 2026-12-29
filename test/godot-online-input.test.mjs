@@ -66,7 +66,7 @@ test('the live page relays parent-window movement keys into the embedded 3D figh
 
 test('campaign joystick input is accepted immediately by the embedded arena bridge', () => {
   const advances = [];
-  const joystick = { x: 0.75, y: -0.5 };
+  const joystick = { x: 0, y: 0 };
   const match = {
     phase: 'fight', time: 4, remaining: 86, position: 'standing', top: 'local',
     winner: null, finish: null, events: [], contest: null,
@@ -93,16 +93,21 @@ test('campaign joystick input is accepted immediately by the embedded arena brid
     JSON, Math, Number, String, Set, Map
   });
 
-  window.JJL.step(1 / 60, 0, 0);
+  window.JJL.step(1 / 60, 0.75, -0.5);
   assert.equal(advances.length, 1);
   assert.equal(advances[0].x, 0.75);
   assert.equal(advances[0].y, -0.5);
   assert.equal(advances[0].source, 'touch');
 });
 
-test('campaign joystick remains visible above the iframe and campaign input is not disabled', () => {
-  assert.match(page, /:not\(#godotLeave\):not\(#moveDock\)\{display:none!important\}/);
-  assert.match(page, /#match\.godot-battle-active:not\(\.godot-online-fight\)>#moveDock\{\s*display:block!important/);
-  assert.match(page, /function startGodotBattle\(\)\{\s*stopGodotBattle\(\);\s*\/\/ Campaign is a local match too; keep touch controls enabled\.\s*playing=true;/);
-  assert.match(page, /e\.preventDefault\?\.\(\);\s*joystickPointer=e\.pointerId;/);
+test('embedded 3D match shows only the Godot HUD joystick, not the duplicate parent joystick', () => {
+  assert.match(page, /The 3D arena draws its own touch joystick and move buttons on its HUD/);
+  assert.match(page, /#match\.godot-battle-active>\*:not\(#godotBattleFrame\):not\(#godotLeave\)\{display:none!important\}/);
+  assert.doesNotMatch(page, /#match\.godot-battle-active:not\(\.godot-online-fight\).*#moveDock #joy/);
+  assert.match(host, /const touch = \{ x: Number\(x\) \|\| 0, y: Number\(y\) \|\| 0 \}/);
+  assert.match(host, /const directionX = keyboardActive \? keyboard\.x : touch\.x/);
+  const hud = readFileSync(new URL('../godot/battle/hud.gd', import.meta.url), 'utf8');
+  assert.match(hud, /event is InputEventScreenTouch/);
+  assert.match(hud, /event is InputEventScreenDrag/);
+  assert.match(hud, /stick = \(\(at - stick_center\) \/ 52\.0\)\.limit_length\(1\.0\)/);
 });
