@@ -104,5 +104,5 @@ test('campaign joystick remains visible above the iframe and campaign input is n
   assert.match(page, /:not\(#godotLeave\):not\(#moveDock\)\{display:none!important\}/);
   assert.match(page, /#match\.godot-battle-active:not\(\.godot-online-fight\)>#moveDock\{\s*display:block!important/);
   assert.match(page, /function startGodotBattle\(\)\{\s*stopGodotBattle\(\);\s*\/\/ Campaign is a local match too; keep touch controls enabled\.\s*playing=true;/);
-  assert.match(page, /e\.preventDefault\(\);\s*joystickPointer=e\.pointerId;/);
+  assert.match(page, /e\.preventDefault\?\.\(\);\s*joystickPointer=e\.pointerId;/);
 });
