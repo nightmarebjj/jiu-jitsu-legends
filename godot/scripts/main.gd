@@ -41,9 +41,12 @@ var explore_api_url := ""
 var explore_request_pending := false
 var explore_room_code := ""
 var explore_remote_players: Dictionary = {}
+# Keep the JavaScript callback alive for the lifetime of the Web export.
+var online_keyboard_callback: JavaScriptObject
 
 func _ready() -> void:
 	_setup_input()
+	_setup_online_keyboard_bridge()
 	_build_environment()
 	_build_village()
 	# Spawn inside the dojo so its coach, records, and fighter studio are immediately usable.
@@ -100,6 +103,43 @@ func _input(event: InputEvent) -> void:
 			_close_gym_popup()
 			get_viewport().set_input_as_handled()
 			return
+
+func _setup_online_keyboard_bridge() -> void:
+	if not OS.has_feature("web"):
+		return
+	# The parent lobby forwards keys into this callback. Relying only on iframe
+	# focus made movement depend on which element happened to own keyboard focus.
+	online_keyboard_callback = JavaScriptBridge.create_callback(_on_online_keyboard_input)
+	var browser_window := JavaScriptBridge.get_interface("window")
+	if browser_window:
+		browser_window.set("__JJL_GODOT_ONLINE_KEY__", online_keyboard_callback)
+
+
+func _on_online_keyboard_input(args: Array) -> void:
+	if args.size() < 2:
+		return
+	var pressed := bool(args[0])
+	var code := str(args[1])
+	var key_code := KEY_NONE
+	match code:
+		"KeyW": key_code = KEY_W
+		"KeyA": key_code = KEY_A
+		"KeyS": key_code = KEY_S
+		"KeyD": key_code = KEY_D
+		"ArrowUp": key_code = KEY_UP
+		"ArrowDown": key_code = KEY_DOWN
+		"ArrowLeft": key_code = KEY_LEFT
+		"ArrowRight": key_code = KEY_RIGHT
+		"Space": key_code = KEY_SPACE
+		_:
+			return
+	var key_event := InputEventKey.new()
+	key_event.physical_keycode = key_code
+	key_event.pressed = pressed
+	if args.size() > 3:
+		key_event.echo = bool(args[3])
+	Input.parse_input_event(key_event)
+
 
 func _picker_control_hit(control: Control, viewport_position: Vector2) -> bool:
 	if control == null or not control.is_visible_in_tree() or control.size.x <= 0.0 or control.size.y <= 0.0:
