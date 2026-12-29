@@ -50,3 +50,35 @@ test('every timed contest stores technique efficiency and effective leverage',()
   assert.ok(html.includes("ours+' taps · '+oursEffective.toFixed(1)+' leverage'"));
   assert.ok(html.includes("theirs+' taps · '+theirsEffective.toFixed(1)+' leverage'"));
 });
+
+
+test('a tied score is decided by the higher match-wide clicks per minute in every mode',()=>{
+  for(const mode of ['quick','tournament']){
+    const first=R.fighter('first','Fast Clicker',400,250,5);
+    const second=R.fighter('second','Slow Clicker',450,250,5);
+    const state=R.create(first,second,{mode,duration:60});
+    state.phase='fight';
+    state.time=63;
+    state.remaining=0;
+    state.contestHistory=[
+      {attacker:'first',attackTaps:24,defenseTaps:8,duration:3.5},
+      {attacker:'second',attackTaps:4,defenseTaps:12,duration:3.5}
+    ];
+    R.tick(state,.01);
+    assert.equal(state.winner,'first');
+    assert.match(state.decision,/Clicks per minute/);
+    assert.match(state.decision,/CPM/);
+  }
+});
+
+test('equal clicks per minute remains a draw instead of using an unrelated tiebreaker',()=>{
+  const first=R.fighter('first','First',400,250,5);
+  const second=R.fighter('second','Second',450,250,5);
+  const state=R.create(first,second,{mode:'tournament',duration:60});
+  state.phase='fight';
+  state.time=63;
+  state.remaining=0;
+  state.contestHistory=[{attacker:'first',attackTaps:10,defenseTaps:8,duration:3.5}];
+  R.tick(state,.01);
+  assert.equal(state.winner,'draw');
+});
