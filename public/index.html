@@ -2361,7 +2361,7 @@ function updateJoystick(e){
 }
 j.onpointerdown=e=>{
   if(!playing||paused||ending||online?.spectating||joystickPointer!==null||e.isPrimary===false)return;
-  e.preventDefault();
+  e.preventDefault?.();
   joystickPointer=e.pointerId;
   joystickSource=e.pointerType||onlineControlSource();
   try{j.setPointerCapture(e.pointerId);}catch(error){console.warn('Joystick pointer capture unavailable:',error);}
@@ -2369,7 +2369,7 @@ j.onpointerdown=e=>{
   flushKeyboardMovement();
 };
 j.onpointermove=e=>{
-  if(e.pointerId===joystickPointer){e.preventDefault();updateJoystick(e);}
+  if(e.pointerId===joystickPointer){e.preventDefault?.();updateJoystick(e);}
 };
 j.onpointerup=j.onpointercancel=j.onlostpointercapture=e=>{
   if(e.pointerId!==joystickPointer)return;
