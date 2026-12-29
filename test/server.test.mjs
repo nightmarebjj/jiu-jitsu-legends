@@ -126,6 +126,9 @@ test('Render binds to PORT and preserves a corrupt save before accepting new pla
   assert.equal(landed.contestHistory[0].attackTaps,3);
   assert.equal(landed.position,'half guard');
 
+  // The takedown recovery lock is intentional; wait for both fighters' normal
+  // cooldowns to expire before testing the bottom escape input.
+  await until(state=>state.players.every(player=>(player.lock||0)<=0&&(player.cd||0)<=0));
   // Exercise the exact double-leg -> bottom escape -> standing recovery path
   // over two authenticated live WebSockets, then prove both clients can move.
   command(computer,'computer-escape',[{kind:'move',source:'keyboard',slot:5}]);
