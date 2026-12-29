@@ -615,7 +615,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
         const disconnected=match.state.players.find(player=>now()-accounts.get(player.id).lastActivity>forfeitAfter);
         if(disconnected){forfeit(match,disconnected.id);continue;}
         for(const fighter of match.state.players){
-          if(now()-(match.inputs.get(fighter.id)??-Infinity)>280)fighter.input={x:0,y:0};
+          if(now()-(match.inputs.get(fighter.id)??-Infinity)>180)fighter.input={x:0,y:0};
         }
         R.tick(match.state,dt);
       }
