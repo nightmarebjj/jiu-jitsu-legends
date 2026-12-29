@@ -1,36 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createMultiplayer } from '../multiplayer.mjs';
 
-test('Neighborhood Dojo stays locked until Creek Crossing is completed',()=>{
+test('gym challenges are temporarily disabled while the spawn gym remains available',()=>{
   const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
-  assert.match(html,/id:'neighborhood-dojo',name:'Neighborhood Dojo',difficulty:1,rating:20,required:1/);
-  const game=createMultiplayer({});
-  const player=game.register('Progression Tester');
-
-  assert.throws(
-    ()=>game.dispatch(player.token,{action:'world-gym-start',gymId:'neighborhood-dojo'}),
-    /complete more obstacles to unlock this gym/i
-  );
-
-  game.dispatch(player.token,{action:'world-obstacle',id:'creek-crossing'});
-  assert.doesNotThrow(
-    ()=>game.dispatch(player.token,{action:'world-gym-start',gymId:'neighborhood-dojo'})
-  );
-  assert.throws(
-    ()=>game.dispatch(player.token,{action:'world-gym-start',gymId:'neighborhood-dojo'}),
-    /only get one challenge at this gym/i
-  );
-});
-
-test('the first Neighborhood Dojo is a physical outdoor building with a door-triggered challenge',()=>{
-  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+  assert.match(html,/id="exploreGym"[^>]*>Explore the Gym/);
+  assert.match(html,/function gymWalk\(startAt=null\)/);
   assert.match(html,/function drawNeighborhoodDojo\(x,z\)/);
   assert.match(html,/drawNeighborhoodDojo\(0,66\)/);
-  assert.match(html,/name:'NEIGHBORHOOD DOJO',[\s\S]*?action:'CHALLENGE GYM'/);
-  assert.match(html,/startNeighborhoodDojoChallenge/);
-  assert.match(html,/world-gym-start/);
+  assert.doesNotMatch(html,/startNeighborhoodDojoChallenge/);
+  assert.doesNotMatch(html,/world-gym-start/);
+  assert.doesNotMatch(html,/world-gym-finish/);
+  assert.doesNotMatch(html,/GYM CHALLENGES/);
+  assert.doesNotMatch(html,/CHALLENGE GYM/);
+});
+
+test('the Neighborhood Dojo remains a non-challenge town location',()=>{
+  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+  assert.match(html,/name:'NEIGHBORHOOD DOJO',[\s\S]*?action:'VISIT'/);
+  assert.match(html,/gym challenges are currently disabled/i);
 });
 
 test('all five expedition routes use physical Three.js obstacle courses',()=>{
