@@ -203,7 +203,7 @@ test('a lost connection forfeits after the grace period without blocking the oth
   assert.equal(result.ranking[1].forfeit,true);
 });
 
-test('Quick Match awards 20 for a submission, tournament uses held control and last scorer on points ties',()=>{
+test('Quick Match awards 20 for a submission and tied tournament scores use clicks per minute',()=>{
   function newMatch(mode){
     const a=R.fighter('a','A',430,250,10,false,loadout);
     const b=R.fighter('b','B',478,250,10,false,loadout);
@@ -239,7 +239,8 @@ test('Quick Match awards 20 for a submission, tournament uses held control and l
   tournament.b.points=2;
   tournament.match.lastScorer='b';
   R.tick(tournament.match,60);
-  assert.equal(tournament.match.winner,'b');
+  assert.equal(tournament.match.winner,'a');
+  assert.match(tournament.match.decision,/Clicks per minute/);
 });
 
 test('mutual opponent selection pairs those players, and returning to the match preserves its room',()=>{
