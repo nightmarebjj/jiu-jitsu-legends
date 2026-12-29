@@ -71,14 +71,22 @@ test('a tied score is decided by the higher match-wide clicks per minute in ever
   }
 });
 
-test('equal clicks per minute remains a draw instead of using an unrelated tiebreaker',()=>{
+test('equal CPM uses the configured match fallback while unconfigured matches remain draws',()=>{
   const first=R.fighter('first','First',400,250,5);
   const second=R.fighter('second','Second',450,250,5);
-  const state=R.create(first,second,{mode:'tournament',duration:60});
+  const tiedContest=[{attacker:'first',attackTaps:10,defenseTaps:10,duration:3.5}];
+  const state=R.create(first,second,{mode:'tournament',duration:60,drawWinner:'second'});
   state.phase='fight';
   state.time=63;
   state.remaining=0;
-  state.contestHistory=[{attacker:'first',attackTaps:10,defenseTaps:10,duration:3.5}];
+  state.contestHistory=tiedContest;
   R.tick(state,.01);
-  assert.equal(state.winner,'draw');
+  assert.equal(state.winner,'second');
+  const noFallback=R.create(R.fighter('a','A',400,250,5),R.fighter('b','B',450,250,5),{mode:'quick',duration:60});
+  noFallback.phase='fight';
+  noFallback.time=63;
+  noFallback.remaining=0;
+  noFallback.contestHistory=tiedContest;
+  R.tick(noFallback,.01);
+  assert.equal(noFallback.winner,'draw');
 });
