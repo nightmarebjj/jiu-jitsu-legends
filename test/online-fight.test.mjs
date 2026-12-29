@@ -273,7 +273,7 @@ test('a delayed position after keyboard release cannot make the fighter shoot fo
   assert(first.x<=301.152+1e-9);
 });
 
-test('each acknowledged arrow keeps moving through a stale snapshot and stops on release',()=>{
+test('local prediction stays bounded through a stale snapshot and stops on release',()=>{
   for(const [x,y] of [[0,-1],[0,1],[-1,0],[1,0]]){
     const first={id:'local',x:450,y:250,targetX:450,targetY:250,input:{x,y},serverFx:0};
     const second={...first,id:'remote',x:450-y*250,y:250+x*180,targetX:450-y*250,targetY:250+x*180,input:{x:0,y:0}};
@@ -283,7 +283,8 @@ test('each acknowledged arrow keeps moving through a stale snapshot and stops on
     runInNewContext(slice('function smoothNetworkPositions','function applyNetworkView'),context);
     const frame=()=>{now+=16;runInNewContext('smoothNetworkPositions(.016)',context);};
     for(let i=0;i<43;i++)frame();
-    assert((first.x-450)*x+(first.y-250)*y>138);
+    const lead=(first.x-450)*x+(first.y-250)*y;
+    assert(lead>60&&lead<70);
     const stopped=[first.x,first.y];
     held=false;
     frame();
@@ -469,7 +470,7 @@ test('the mobile joystick keeps its first finger until release or loss of focus'
     playing:true,paused:false,ending:false,online:{},network:{enabled:true,matchSocket:{ready:true,lastMessageAt:100},matchStream:null},
     performance:{now:()=>100},joy:{x:0,y:0},input:()=>context.joy,
     addEventListener:(name,callback)=>events.set(name,callback),
-    document,keys:{},flushKeyboardMovement(){},onlineControlSource:()=> 'touch',
+    document,keys:{},clearGodotBattleMovement(){},flushKeyboardMovement(){},onlineControlSource:()=> 'touch',
     updateLiveMovement(_channel,_fresh,_streaming,direction,source){released.push([direction.x,direction.y,source]);}
   };
   runInNewContext(slice("addEventListener('blur',()=>{\n  keys={};","document.querySelectorAll('[data-quick]')"),context);
