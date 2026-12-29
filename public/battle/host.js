@@ -7,7 +7,8 @@
   const saveKey = "jjlGodotBattle";
   const save = Object.assign({ level: 1, results: [], taps: [] }, JSON.parse(localStorage.getItem(saveKey) || "{}"));
   let match;
-  let running = Boolean(app?.isOnline());
+  // An embedded arena belongs to an already-started parent match in Campaign or Online.
+  let running = Boolean(app);
   let recorded = false;
   const movementKeys = new Set();
   const movementKeyNames = new Set(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"]);
