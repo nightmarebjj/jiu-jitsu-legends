@@ -4920,6 +4920,14 @@ window.jjThreeReady=(async()=>{
 #match.godot-battle-active>*:not(#godotBattleFrame):not(#godotLeave){display:none!important}
 #match.godot-battle-active.godot-online-fight>*:not(#godotBattleFrame):not(#godotLeave):not(#combatSlots):not(#quick):not(#joy):not(#hud):not(#tapContest):not(#onlineMatchStatus){display:none!important}
 #godotBattleFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#07090f;touch-action:none;z-index:1}
+/* Campaign runs inside the Godot iframe too; keep the parent joystick above it.
+   host.js already reads JJLApp.getJoystickInput() every simulation step. */
+#match.godot-battle-active:not(.godot-online-fight) #joy{
+ display:block!important;visibility:visible!important;position:absolute!important;
+ z-index:1002!important;pointer-events:auto!important;touch-action:none!important;
+ width:clamp(104px,26vw,156px)!important;left:clamp(12px,3vw,28px)!important;
+ bottom:clamp(14px,6vh,42px)!important;
+}
 #match.godot-battle-active.godot-online-fight #combatSlots,
 #match.godot-battle-active.godot-online-fight #quick,
 #match.godot-battle-active.godot-online-fight #joy,
