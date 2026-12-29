@@ -4,7 +4,20 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+const battleHost=readFileSync(new URL('../public/battle/host.js',import.meta.url),'utf8');
 const slice=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end));
+
+test('online matches use the shared server-authoritative renderer instead of the standalone Godot prototype',()=>{
+  const begin=html.slice(html.indexOf('function begin(){'),html.indexOf('let coachTimer'));
+  assert.match(begin,/if\(!online&&!versus&&!practice&&location\.protocol!==\x27file:\x27\)startGodotBattle\(\)/);
+});
+
+test('the Godot keyboard bridge forwards real key releases and clears held keys on blur',()=>{
+  assert.match(battleHost,/window\.__JJL_GODOT_ONLINE_KEY__\?\.\(pressed, code, key, echo\)/);
+  assert.match(battleHost,/for \(const key of movementKeys\) sendGodotKey\(key, false\)/);
+  assert.match(battleHost,/window\.addEventListener\("blur", \(\) => window\.JJL\.clearMovementKeys\(\)\)/);
+  assert.match(html,/clearGodotBattleMovement\(\);[\s\S]*?flushLiveDirection\(activeMovementSource\(\)\)/);
+});
 
 test('online polling gives active fights priority over results and background worlds',()=>{
   let delay;
