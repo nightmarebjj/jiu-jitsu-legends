@@ -4,6 +4,7 @@ const modes = new Set(['quick','tournament']);
 const inputs = new Set(['mixed','touch','keyboard']);
 const sources = {touch:'touch',pen:'touch',mouse:'keyboard',keyboard:'keyboard'};
 const maxPlayers = 32;
+const movementLeaseMs = 450;
 const liveFor = 14_000;
 const forfeitAfter = 45_000;
 const roles = new Set(['quick','move','tap','direction']);
@@ -615,7 +616,7 @@ export function createMultiplayer(R,{now=Date.now,store=null,initial=[]}={}){
         const disconnected=match.state.players.find(player=>now()-accounts.get(player.id).lastActivity>forfeitAfter);
         if(disconnected){forfeit(match,disconnected.id);continue;}
         for(const fighter of match.state.players){
-          if(now()-(match.inputs.get(fighter.id)??-Infinity)>180)fighter.input={x:0,y:0};
+          if(now()-(match.inputs.get(fighter.id)??-Infinity)>movementLeaseMs)fighter.input={x:0,y:0};
         }
         R.tick(match.state,dt);
       }
