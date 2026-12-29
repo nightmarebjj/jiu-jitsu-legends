@@ -37,6 +37,22 @@ function fixture(names,options={}){
   return {members,send,poll,step,open,ready,controls};
 }
 
+test('online movement expires quickly when a release packet is missed',()=>{
+  const f=fixture(['A','B']);
+  const [a,b]=f.members;
+  f.open('quick');f.ready(a);f.ready(b);
+  f.step(3.1);
+  const match=f.poll(a).room.liveMatch;
+  f.controls(a,match.id,[{kind:'direction',source:'keyboard',x:1,y:0}]);
+  f.step(.1,false);
+  const moving=f.poll(a).room.liveMatch.state.players.find(player=>player.id===a.id);
+  assert.equal(moving.input.x,1);
+  f.step(.125,false);
+  const stopped=f.poll(a).room.liveMatch.state.players.find(player=>player.id===a.id);
+  assert.equal(stopped.input.x,0);
+  assert.equal(stopped.input.y,0);
+});
+
 test('completed Quick Matches update persistent player ratings and show the global leaderboard',()=>{
   const saved=[];
   const f=fixture(['A','B'],{store:data=>saved.push(data)});
