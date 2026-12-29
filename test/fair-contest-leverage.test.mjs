@@ -71,7 +71,7 @@ test('a tied score is decided by the higher match-wide clicks per minute in ever
   }
 });
 
-test('equal CPM uses the configured match fallback while unconfigured matches remain draws',()=>{
+test('equal CPM preserves tournament overtime while unconfigured quick matches remain draws',()=>{
   const first=R.fighter('first','First',400,250,5);
   const second=R.fighter('second','Second',450,250,5);
   const tiedContest=[{attacker:'first',attackTaps:10,defenseTaps:10,duration:3.5}];
@@ -80,6 +80,12 @@ test('equal CPM uses the configured match fallback while unconfigured matches re
   state.time=63;
   state.remaining=0;
   state.contestHistory=tiedContest;
+  R.tick(state,.01);
+  assert.equal(state.winner,null);
+  assert.equal(state.overtime,true);
+  assert.equal(state.remaining,15);
+  state.time=78.1;
+  state.remaining=0;
   R.tick(state,.01);
   assert.equal(state.winner,'second');
   const noFallback=R.create(R.fighter('a','A',400,250,5),R.fighter('b','B',450,250,5),{mode:'quick',duration:60});
