@@ -508,7 +508,7 @@ test('the mobile joystick keeps its first finger until release or loss of focus'
   const context={
     $:selector=>selector==='#joy'?pad:knob,
     playing:true,paused:false,ending:false,online:{},network:{enabled:true,matchSocket:{ready:true,lastMessageAt:100},matchStream:null},
-    performance:{now:()=>100},joy:{x:0,y:0},input:()=>context.joy,
+    performance:{now:()=>100},joy:{x:0,y:0},godotTouchDirection:{x:0,y:0},input:()=>context.joy,
     addEventListener:(name,callback)=>events.set(name,callback),
     document,keys:{},clearGodotBattleMovement(){},flushKeyboardMovement(){},onlineControlSource:()=> 'touch',
     updateLiveMovement(_channel,_fresh,_streaming,direction,source){released.push([direction.x,direction.y,source]);}
