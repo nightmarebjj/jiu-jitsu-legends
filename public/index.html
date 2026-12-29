@@ -3064,7 +3064,7 @@ function smoothNetworkPositions(dt){
     // Keep local prediction to a short latency buffer. Large prediction windows
     // create rubber-banding when snapshots stall, while extrapolating opponents
     // makes them visibly coast beyond the server's confirmed position.
-    const predictionDistance=serverFollowsDirection?30+Math.min(elapsed,.15)*245:30;
+    const predictionDistance=serverFollowsDirection?32+Math.min(elapsed,.15)*245:32;
     const targetX=player.targetX;
     const targetY=player.targetY;
     const leash=moving?Math.min(predictionDistance,moveLimit):local?8:0;
