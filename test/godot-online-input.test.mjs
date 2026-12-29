@@ -62,3 +62,47 @@ test('the live page relays parent-window movement keys into the embedded 3D figh
   assert.match(page, /godotFrame\.src='battle\/index\.html\?inputbridge=20261228'/);
   assert.match(battlePage, /host\.js\?online-input-bridge-20261228/);
 });
+
+
+test('campaign joystick input is accepted immediately by the embedded arena bridge', () => {
+  const advances = [];
+  const joystick = { x: 0.75, y: -0.5 };
+  const match = {
+    phase: 'fight', time: 4, remaining: 86, position: 'standing', top: 'local',
+    winner: null, finish: null, events: [], contest: null,
+    players: [
+      { id: 'local', name: 'You', x: 300, y: 250, angle: 0, energy: 100, max: 100, points: 0, loadout: [] },
+      { id: 'rival', name: 'Rival', x: 600, y: 250, angle: Math.PI, energy: 100, max: 100, points: 0, loadout: [] }
+    ]
+  };
+  const app = {
+    isOnline: () => false,
+    getMatch: () => match,
+    getLocalPlayer: () => match.players[0],
+    getJoystickInput: () => ({ ...joystick }),
+    advanceMatch: (dt, x, y, source) => {
+      advances.push({ dt, x, y, source });
+      return match;
+    },
+    isSpectating: () => false
+  };
+  const window = { parent: { JJLApp: app, Roll: { moves: [] } }, addEventListener() {} };
+  const document = { addEventListener() {} };
+  runInNewContext(host, {
+    window, document, localStorage: { getItem: () => null, setItem() {} },
+    JSON, Math, Number, String, Set, Map
+  });
+
+  window.JJL.step(1 / 60, 0, 0);
+  assert.equal(advances.length, 1);
+  assert.equal(advances[0].x, 0.75);
+  assert.equal(advances[0].y, -0.5);
+  assert.equal(advances[0].source, 'touch');
+});
+
+test('campaign joystick remains visible above the iframe and campaign input is not disabled', () => {
+  assert.match(page, /:not\(#godotLeave\):not\(#moveDock\)\{display:none!important\}/);
+  assert.match(page, /#match\.godot-battle-active:not\(\.godot-online-fight\)>#moveDock\{\s*display:block!important/);
+  assert.match(page, /function startGodotBattle\(\)\{\s*stopGodotBattle\(\);\s*\/\/ Campaign is a local match too; keep touch controls enabled\.\s*playing=true;/);
+  assert.match(page, /e\.preventDefault\(\);\s*joystickPointer=e\.pointerId;/);
+});
