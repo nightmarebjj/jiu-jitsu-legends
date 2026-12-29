@@ -59,8 +59,8 @@ test('the live page relays parent-window movement keys into the embedded 3D figh
   assert.match(page, /addEventListener\('keyup',onGodotBattleKeyUp,true\)/);
   assert.match(page, /contentWindow\?\.JJL\?\.setMovementKey\(key,pressed\)/);
   assert.match(page, /contentWindow\?\.JJL\?\.clearMovementKeys\(\)/);
-  assert.match(page, /godotFrame\.src='battle\/index\.html\?inputbridge=20261228'/);
-  assert.match(battlePage, /host\.js\?online-input-bridge-20261228/);
+  assert.match(page, /godotFrame\.src='battle\/index\.html\?inputbridge=20261229-single-stick'/);
+  assert.match(battlePage, /host\.js\?online-input-bridge-20261229-single-stick/);
 });
 
 
