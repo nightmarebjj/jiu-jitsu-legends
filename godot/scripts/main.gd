@@ -265,7 +265,7 @@ func _create_online_fighter(label_text: String, gi_color: Color) -> Dictionary:
 	name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	name_tag.no_depth_test = true
 	root.add_child(name_tag)
-	return {"root": root, "limbs": limbs, "last_position": Vector2.ZERO, "label": name_tag}
+	return {"root": root, "limbs": limbs, "torso": torso, "head": head, "last_position": Vector2.ZERO, "label": name_tag, "last_anim": "idle"}
 
 
 func _update_online_battle(delta: float) -> void:
@@ -283,19 +283,39 @@ func _update_online_battle(delta: float) -> void:
 		var screen_x := float(data.get("x", 450.0))
 		var screen_y := float(data.get("y", 250.0))
 		var target := Vector3((screen_x - 450.0) * 0.025, 0.0, (screen_y - 250.0) * 0.025)
-		root.position = root.position.lerp(target, 1.0 - exp(-22.0 * delta))
-		root.rotation.y = -float(data.get("angle", 0.0))
+		root.position.x = lerp(root.position.x, target.x, 1.0 - exp(-20.0 * delta))
+		root.position.z = lerp(root.position.z, target.z, 1.0 - exp(-20.0 * delta))
+		var grounded := bool(data.get("ground", false))
+		var is_top := str(data.get("position", "")).begins_with("Top")
+		var base_angle := -float(data.get("angle", 0.0))
+		root.rotation.y = lerp_angle(root.rotation.y, base_angle, 1.0 - exp(-18.0 * delta))
+		root.rotation.x = lerp_angle(root.rotation.x, PI * 0.5 if grounded else 0.0, 1.0 - exp(-12.0 * delta))
+		root.rotation.z = lerp_angle(root.rotation.z, (0.12 if is_top else -0.12) if grounded else 0.0, 1.0 - exp(-12.0 * delta))
+		root.position.y = lerp(root.position.y, 0.38 if grounded else 0.0, 1.0 - exp(-14.0 * delta))
 		var previous: Vector2 = fighter.last_position
 		var moved := Vector2(screen_x, screen_y).distance_to(previous) > 0.2
 		var phase := Time.get_ticks_msec() / 115.0 + float(index) * PI
 		var limbs: Array = fighter.limbs
 		for limb_index in range(limbs.size()):
 			var limb: Node3D = limbs[limb_index]
-			var swing := sin(phase + float(limb_index % 2) * PI) * 0.42 if moved else 0.0
-			limb.rotation.x = swing if limb_index % 2 == 1 else -swing * 0.65
-		var grounded := bool(data.get("ground", false))
-		root.position.y = -0.34 if grounded else 0.0
+			var swing := sin(phase + float(limb_index % 2) * PI) * 0.42 if moved and not grounded else 0.0
+			if grounded:
+				limb.rotation.x = 0.55 if limb_index % 2 == 0 else -0.28
+				limb.rotation.z = sin(phase * 0.35 + float(limb_index)) * 0.08
+			else:
+				limb.rotation.x = swing if limb_index % 2 == 1 else -swing * 0.65
+				limb.rotation.z = 0.0
+		var label: Label3D = fighter.label
+		label.text = str(data.get("name", "Fighter " + str(index + 1)))
+		var anim := str(data.get("anim", "idle"))
+		var effect_time := float(data.get("fx", 0.0))
+		var torso: Node3D = fighter.torso
+		var head: Node3D = fighter.head
+		var hit_pulse := sin(Time.get_ticks_msec() / 45.0) * 0.10 if effect_time > 0.0 and anim == "hit" else 0.0
+		torso.rotation.z = hit_pulse
+		head.rotation.z = -hit_pulse * 0.5
 		fighter.last_position = Vector2(screen_x, screen_y)
+		fighter.last_anim = anim
 
 
 func _process(delta: float) -> void:
