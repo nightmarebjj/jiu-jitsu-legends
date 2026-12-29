@@ -2310,10 +2310,11 @@ if(state?.contest&&(e.code==='Space'||(versus&&e.key==='Enter'))){
   if(!e.repeat)tapFor(e.key==='Enter'?state.players[1]:me(),'keyboard');
   return;
 }
-if(versus&&e.key.startsWith('Arrow')){e.preventDefault();p2keys[map[e.key]]=true;return}if(versus&&!e.repeat){let i=['j','k','l','u','i','o','m',',','.','/'].indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();secondPlayerAct(i);return}}if(map[e.key]){e.preventDefault();const direction=map[e.key];if(!keys[direction]){keys[direction]=true;flushKeyboardMovement()}}else if(!e.repeat&&!document.getElementById('controlEditor')){let slot=getControls().keys.indexOf(e.key.toLowerCase());if(slot>=0)act(slot,'keyboard')}});addEventListener('keyup',e=>{if(versus&&e.key.startsWith('Arrow'))p2keys[map[e.key]]=false;else if(map[e.key]&&keys[map[e.key]]){keys[map[e.key]]=false;flushKeyboardMovement()}});addEventListener('blur',()=>{
+if(versus&&e.key.startsWith('Arrow')){e.preventDefault();p2keys[map[e.key]]=true;return}if(versus&&!e.repeat){let i=['j','k','l','u','i','o','m',',','.','/'].indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();secondPlayerAct(i);return}}if(map[e.key]){e.preventDefault();const direction=map[e.key];if(!keys[direction]){keys[direction]=true;flushKeyboardMovement()}}else if(!e.repeat&&!document.getElementById('controlEditor')){let slot=getControls().keys.indexOf(e.key.toLowerCase());if(slot>=0)act(slot,'keyboard')}});addEventListener('keyup',e=>{if(versus&&e.key.startsWith('Arrow'))p2keys[map[e.key]]=false;else if(map[e.key]&&keys[map[e.key]]){keys[map[e.key]]=false;flushLiveDirection(activeMovementSource());flushKeyboardMovement()}});addEventListener('blur',()=>{
   keys={};
   p2keys={};
   resetJoystick();
+  flushLiveDirection(activeMovementSource());
   flushKeyboardMovement();
 });
 const j=$('#joy');
@@ -2327,8 +2328,8 @@ function resetJoystick(){
   const source=joystickSource;
   joystickSource=null;
   joy={x:0,y:0};
-  if(pointer!==null&&online&&!online.spectating&&playing&&!ending&&!Object.values(keys).some(Boolean)){
-    sendDirectionOnSocket(network.matchSocket,joy,source||onlineControlSource());
+  if(pointer!==null&&online&&!online.spectating&&playing&&!ending){
+    flushLiveDirection(activeMovementSource());
   }
   joystickKnob.style.transform='translate(-50%,-50%)';
   if(pointer!==null&&j.hasPointerCapture(pointer))j.releasePointerCapture(pointer);
@@ -2364,6 +2365,7 @@ document.addEventListener('visibilitychange',()=>{
   keys={};
   p2keys={};
   resetJoystick();
+  flushLiveDirection(activeMovementSource());
   flushKeyboardMovement();
 });
 document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=event=>{let slot=((online||versus)&&me()?me().loadout:profile.loadout).indexOf(+b.dataset.quick);if(online){onlineAction('quick',{move:+b.dataset.quick,source:event.pointerType||onlineControlSource()});return}if(slot>=0)act(slot);else if(playing&&!ending&&!paused&&me()&&R.quick(state,me(),+b.dataset.quick)){burst(me());soundFX(me().anim)}});
@@ -2993,6 +2995,20 @@ function traceOnlineMovement(player,direction,now,elapsed,reason){
     +'Send gap '+(entry.sendGap??'–')+' ms · Reply '+(entry.replyMs??'–')+' ms · Server '+(entry.serverMs??'–')+' ms';
 }
 const traceMatchMovement=new URLSearchParams(location.search).has('movementTrace');
+function activeMovementSource(){
+  if(keys.l||keys.r||keys.u||keys.d)return 'keyboard';
+  if(joystickPointer!==null)return joystickSource||'touch';
+  return onlineControlSource();
+}
+function flushLiveDirection(source=activeMovementSource()){
+  if(!network.enabled||!playing||!online||online.spectating||ending)return;
+  const now=performance.now();
+  const channel=network.matchSocket;
+  const socketFresh=!!channel?.ready&&now-(channel.lastMessageAt??-Infinity)<=200;
+  const streaming=!!network.matchStream?.ready;
+  // Send the current combined keyboard + joystick vector immediately on release.
+  updateLiveMovement(channel,socketFresh,streaming,input(),source,now);
+}
 function flushKeyboardMovement(){
   if(!network.enabled||!playing||!online||online.spectating||ending||network.busy)return;
   clearTimeout(network.timer);
