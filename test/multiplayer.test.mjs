@@ -743,9 +743,11 @@ test('a double-leg escape returns both fighters to standing and restores movemen
   f.step(3.1);
 
   const direction=(player,x)=>f.send(player,'input',{matchId,entries:[{kind:'direction',source:'keyboard',x,y:0}]});
-  direction(top,1);
-  direction(bottom,-1);
-  f.step(.8,false);
+  for(let i=0;i<8;i++){
+    direction(top,1);
+    direction(bottom,-1);
+    f.step(.1,false);
+  }
   direction(top,0);
   direction(bottom,0);
 
