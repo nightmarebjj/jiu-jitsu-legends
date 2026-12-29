@@ -125,11 +125,18 @@
       if (running) {
         if (app) {
           const keyboard = keyboardDirection();
-          const controls = app.getMovementInput?.() ?? { x, y };
+          const controls = app.getJoystickInput?.() ?? { x, y };
           const keyboardActive = movementKeys.size > 0;
           const stickActive = Math.hypot(controls.x, controls.y) > 0.05;
           const source = keyboardActive ? "keyboard" : stickActive ? "touch" : "";
-          match = app.advanceMatch(dt, keyboardActive ? keyboard.x : controls.x, keyboardActive ? keyboard.y : controls.y, source);
+          const directionX = keyboardActive ? keyboard.x : controls.x;
+          const directionY = keyboardActive ? keyboard.y : controls.y;
+          if (app.isOnline?.()) {
+            app.setGodotDirection?.(directionX, directionY, source);
+            match = app.getMatch();
+          } else {
+            match = app.advanceMatch(dt, directionX, directionY, source);
+          }
         }
         else {
           match.players[0].input = { x, y };
