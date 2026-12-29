@@ -709,6 +709,28 @@ function clicksPerMinute(state,playerId){
   const elapsedMinutes=Math.max(1,state.time-3)/60;
   return matchClicks(state,playerId)/elapsedMinutes;
 }
+function resolveTournamentTie(state){
+  if(state.lastScorer)return state.lastScorer;
+  const threats=state.players.map(player=>state.contestHistory.reduce((best,entry)=>{
+    if(entry.attacker!==player.id||entry.attackTaps===0)return best;
+    const attack=entry.attackScore??entry.attackTaps+(entry.attackBonus||0);
+    const defense=entry.defenseScore??entry.defenseTaps+(entry.defenseBonus||0);
+    return Math.max(best,entry.quality*attack/Math.max(attack,defense,1));
+  },0));
+  if(threats[0]!==threats[1]){
+    state.decision='Referee decision · closest scoring attempt';
+    return state.players[threats[0]>threats[1]?0:1].id;
+  }
+  if(!state.overtime){
+    state.overtime=true;
+    state.duration+=15;
+    state.remaining=15;
+    state.events.push({text:'OVERTIME · FIRST SCORE WINS'});
+    return null;
+  }
+  state.decision='Level after overtime · bracket draw';
+  return state.rules?.drawWinner??null;
+}
 function resolveMatchTie(state){
   const [first,second]=state.players;
   const firstCpm=clicksPerMinute(state,first.id);
@@ -719,14 +741,10 @@ function resolveMatchTie(state){
     state.events.push({text:winner.name+' wins on clicks per minute'});
     return winner.id;
   }
-  // If both fighters have the exact same CPM, preserve the match's existing
-  // configured fallback so tournament rounds can still produce a winner.
-  // Unconfigured matches remain draws.
-  const fallback=state.lastScorer||state.rules?.drawWinner||null;
-  if(fallback){
-    state.decision='Equal clicks per minute · match tiebreaker';
-    return fallback;
-  }
+  // CPM is the primary tie-breaker. If CPM is also level, retain the
+  // tournament's established referee/overtime resolution rather than ending
+  // every scoreless bout as an immediate draw.
+  if(state.rules?.mode==='tournament')return resolveTournamentTie(state);
   return null;
 }
 function botMovePriority(s,p,m){
