@@ -22,23 +22,33 @@
     const direction = keyboardDirection();
     app.setGodotDirection(direction.x, direction.y, "keyboard");
   }
+  const godotKeyCodes = {w:"KeyW",a:"KeyA",s:"KeyS",d:"KeyD",
+    arrowup:"ArrowUp",arrowdown:"ArrowDown",arrowleft:"ArrowLeft",arrowright:"ArrowRight"};
+  function sendGodotKey(key, pressed, echo = false) {
+    const code = godotKeyCodes[key];
+    if (!code) return;
+    try { window.__JJL_GODOT_ONLINE_KEY__?.(pressed, code, key, echo); } catch {}
+  }
+  function setMovementKey(key, pressed, echo = false) {
+    const normalized = String(key || "").toLowerCase();
+    if (!movementKeyNames.has(normalized)) return;
+    if (pressed) movementKeys.add(normalized);
+    else movementKeys.delete(normalized);
+    sendGodotKey(normalized, pressed, echo);
+    publishKeyboardDirection();
+  }
   window.addEventListener("keydown", (event) => {
     const key = String(event.key || "").toLowerCase();
     if (!movementKeyNames.has(key)) return;
-    movementKeys.add(key);
+    setMovementKey(key, true, event.repeat);
     event.preventDefault();
-    publishKeyboardDirection();
   }, true);
   window.addEventListener("keyup", (event) => {
     const key = String(event.key || "").toLowerCase();
     if (!movementKeyNames.has(key)) return;
-    movementKeys.delete(key);
-    publishKeyboardDirection();
+    setMovementKey(key, false, event.repeat);
   }, true);
-  window.addEventListener("blur", () => {
-    movementKeys.clear();
-    publishKeyboardDirection();
-  });
+  window.addEventListener("blur", () => window.JJL.clearMovementKeys());
 
   function build() {
     if (app) {
@@ -100,13 +110,10 @@
     dpr: () => window.devicePixelRatio || 1,
     start() { if (match?.winner && app) { app.completeMatch(); return; } if (app) match = app.getMatch(); else build(); running = true; },
     setMovementKey(key, pressed) {
-      const normalized = String(key || "").toLowerCase();
-      if (!movementKeyNames.has(normalized)) return;
-      if (pressed) movementKeys.add(normalized);
-      else movementKeys.delete(normalized);
-      publishKeyboardDirection();
+      setMovementKey(key, pressed);
     },
     clearMovementKeys() {
+      for (const key of movementKeys) sendGodotKey(key, false);
       movementKeys.clear();
       publishKeyboardDirection();
     },
