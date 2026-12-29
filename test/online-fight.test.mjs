@@ -12,7 +12,7 @@ test('online matches launch the 3D renderer while preserving the fight controls'
   assert.match(begin,/if\(!versus&&!practice&&location\.protocol!==\x27file:\x27\)startGodotBattle\(\)/);
   assert.match(html,/godot-online-fight/);
   assert.match(html,/getMovementInput\(\)\{return input\(\);\}/);
-  assert.match(html,/getMovementInput\?\.\(\)/);
+  assert.match(battleHost,/getMovementInput\?\.\(\)/);
 });
 
 test('3D animation frames do not launch redundant online polling requests',()=>{
@@ -23,9 +23,9 @@ test('3D animation frames do not launch redundant online polling requests',()=>{
 });
 
 test('3D fighter snapshots include authoritative pose and grappling state',()=>{
-  assert.match(host,/anim: p\.anim, ground: p\.ground/);
-  assert.match(host,/position: p\.position, top: p\.top, lock: p\.lock/);
-  assert.match(host,/input: \{ x: p\.input\?\.x/);
+  assert.match(battleHost,/anim: p\.anim, ground: p\.ground/);
+  assert.match(battleHost,/position: p\.position, top: p\.top, lock: p\.lock/);
+  assert.match(battleHost,/input: \{ x: p\.input\?\.x/);
 });
 
 test('the Godot keyboard bridge forwards real key releases and clears held keys on blur',()=>{
