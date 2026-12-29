@@ -74,6 +74,18 @@ test('local prediction stays bounded during delayed snapshots',()=>{
   assert.equal(second.x,600);
 });
 
+test('local prediction starts reconciling as soon as the server confirms a stop',()=>{
+  const first={id:'local',x:340,y:250,targetX:300,targetY:250,input:{x:0,y:0},serverFx:0};
+  const second={id:'remote',x:600,y:250,targetX:600,targetY:250,input:{x:0,y:0},serverFx:0};
+  const context={online:{id:'local'},state:{phase:'fight',players:[first,second]},paused:false,
+    input:()=>({x:0,y:0}),network:{snapshotAt:200,lastVisualDirection:{x:1,y:0,at:100}},performance:{now:()=>200}};
+  context.traceMatchMovement=false;
+  runInNewContext(slice('function smoothNetworkPositions','function applyNetworkView'),context);
+  runInNewContext('smoothNetworkPositions(.016)',context);
+  assert(first.x<340);
+  assert(first.x>338);
+});
+
 test('the local fighter reacts before the server acknowledges movement',()=>{
   const first={id:'local',x:300,y:250,targetX:300,targetY:250,input:{x:0,y:0},serverFx:0};
   const second={...first,id:'remote',x:500,targetX:500};
