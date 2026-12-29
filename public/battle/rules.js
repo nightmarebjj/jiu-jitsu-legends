@@ -99,7 +99,7 @@ function eligible(s,p,m){let q=s.players.find(x=>x!==p),pos=s.position||'standin
 function quick(s,p,id){return actMove(s,p,moves[id]);}
 function act(s,p,slot){return actMove(s,p,moves[p.loadout[slot]]);}
 const contestDuration={throw:2,position:2.5,escape:2.5,sub:3.5};
-const calibratedBotTapLimit=10;
+const calibratedBotTapLimit=11;
 function contestSetup(state,player,opponent,move){
   const top=state.top===player.id;
   // Consecutive successful attacks create a brief combo window. A failed attempt
@@ -145,8 +145,8 @@ function contestSetup(state,player,opponent,move){
 }
 function botTapTiming(bot,skill,defense,quality,duration,defending){
   const defenseBonus=defense*(1.45-.85*quality);
-  const reaction=Math.max(.16,.30-defense*.16);
-  const normalRate=Math.min(4.25,1.25+skill*3+defenseBonus);
+  const reaction=Math.max(.14,.27-defense*.16);
+  const normalRate=Math.min(4.8,1.4+skill*3.2+defenseBonus);
   const playerCpm=bot.campaign?.playerCpm||0;
   if(!playerCpm)return {interval:1/normalRate,firstDelay:reaction+1/normalRate,limit:Infinity};
 
@@ -459,9 +459,9 @@ function driveBot(s,p,q,dt){
   if(p.think>0)return;
   const intensity=campaign&&rank>=10?.13+.16*campaign.tactics:0;
   // Better opponents recognize threats sooner and make fewer low-value actions.
-  const reaction=Math.max(.48,1.9-1.35*skill-intensity);
+  const reaction=Math.max(.38,1.65-1.18*skill-intensity);
   p.think=reaction*(1+Math.random()*(.24+.28*(1-skill)));
-  if(Math.random()>Math.min(.97,.20+.76*skill+intensity*.22))return;
+  if(Math.random()>Math.min(.985,.24+.75*skill+intensity*.24))return;
   const options=p.loadout.map((id,slot)=>({move:moves[id],slot}))
     .filter(({move})=>eligible(s,p,move));
   if(!options.length)return;
