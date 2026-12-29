@@ -29,7 +29,7 @@
     if (!code) return;
     try { window.__JJL_GODOT_ONLINE_KEY__?.(pressed, code, key, echo); } catch {}
   }
-  function setMovementKey(key, pressed, echo = false) {
+  function applyMovementKey(key, pressed, echo = false) {
     const normalized = String(key || "").toLowerCase();
     if (!movementKeyNames.has(normalized)) return;
     if (pressed) movementKeys.add(normalized);
@@ -40,13 +40,13 @@
   window.addEventListener("keydown", (event) => {
     const key = String(event.key || "").toLowerCase();
     if (!movementKeyNames.has(key)) return;
-    setMovementKey(key, true, event.repeat);
+    applyMovementKey(key, true, event.repeat);
     event.preventDefault();
   }, true);
   window.addEventListener("keyup", (event) => {
     const key = String(event.key || "").toLowerCase();
     if (!movementKeyNames.has(key)) return;
-    setMovementKey(key, false, event.repeat);
+    applyMovementKey(key, false, event.repeat);
   }, true);
   window.addEventListener("blur", () => window.JJL.clearMovementKeys());
 
@@ -110,7 +110,7 @@
     dpr: () => window.devicePixelRatio || 1,
     start() { if (match?.winner && app) { app.completeMatch(); return; } if (app) match = app.getMatch(); else build(); running = true; },
     setMovementKey(key, pressed) {
-      setMovementKey(key, pressed);
+      applyMovementKey(key, pressed);
     },
     clearMovementKeys() {
       for (const key of movementKeys) sendGodotKey(key, false);
