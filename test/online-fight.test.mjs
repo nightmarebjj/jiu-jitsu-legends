@@ -579,3 +579,45 @@ test('mixed live transports cannot overwrite a newer match snapshot with an olde
   assert.equal(context.acceptMatchSnapshot({serverSnapshotAt:1260}),true);
   assert.equal(network.lastServerSnapshotAt,1260);
 });
+
+
+test('keyboard keyup and focus loss immediately flush the combined stop direction',()=>{
+  assert.match(html,/keys\[map\[e\.key\]\]=false;flushLiveDirection\(activeMovementSource\(\)\);flushKeyboardMovement\(\)/);
+  assert.match(html,/resetJoystick\(\);\s*flushLiveDirection\(activeMovementSource\(\)\);\s*flushKeyboardMovement\(\)/);
+  const sent=[];
+  const context={
+    keys:{l:false,r:false,u:false,d:false},joystickPointer:null,joystickSource:null,
+    onlineControlSource:()=>'keyboard',network:{enabled:true,matchSocket:{ready:true,lastMessageAt:100},matchStream:null},
+    playing:true,online:{spectating:false},ending:false,performance:{now:()=>110},
+    input:()=>({x:0,y:0}),updateLiveMovement:(channel,fresh,streaming,direction,source,now)=>{
+      sent.push({channel,fresh,streaming,direction,source,now});
+    }
+  };
+  runInNewContext(slice('function activeMovementSource()','function flushKeyboardMovement()'),context);
+  runInNewContext('flushLiveDirection(activeMovementSource())',context);
+  assert.equal(sent.length,1);
+  assert.deepEqual({...sent[0].direction},{x:0,y:0});
+  assert.equal(sent[0].source,'keyboard');
+  assert.equal(sent[0].fresh,true);
+});
+
+test('mobile joystick release immediately sends zero unless keyboard input remains held',()=>{
+  const sent=[];
+  const context={
+    keys:{l:false,r:false,u:false,d:false},joystickPointer:null,joystickSource:null,
+    onlineControlSource:()=>'touch',network:{enabled:true,matchSocket:{ready:true,lastMessageAt:100},matchStream:null},
+    playing:true,online:{spectating:false},ending:false,performance:{now:()=>110},
+    input:()=>({x:0,y:0}),updateLiveMovement:(channel,fresh,streaming,direction,source)=>{
+      sent.push({direction,source});
+    }
+  };
+  runInNewContext(slice('function activeMovementSource()','function flushKeyboardMovement()'),context);
+  runInNewContext('flushLiveDirection(activeMovementSource())',context);
+  assert.deepEqual({...sent[0].direction},{x:0,y:0});
+  assert.equal(sent[0].source,'touch');
+  context.keys.r=true;
+  context.input=()=>({x:1,y:0});
+  runInNewContext('flushLiveDirection(activeMovementSource())',context);
+  assert.deepEqual({...sent[1].direction},{x:1,y:0});
+  assert.equal(sent[1].source,'keyboard');
+});
