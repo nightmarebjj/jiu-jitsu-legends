@@ -2313,6 +2313,7 @@ if(state?.contest&&(e.code==='Space'||(versus&&e.key==='Enter'))){
 if(versus&&e.key.startsWith('Arrow')){e.preventDefault();p2keys[map[e.key]]=true;return}if(versus&&!e.repeat){let i=['j','k','l','u','i','o','m',',','.','/'].indexOf(e.key.toLowerCase());if(i>=0){e.preventDefault();secondPlayerAct(i);return}}if(map[e.key]){e.preventDefault();const direction=map[e.key];if(!keys[direction]){keys[direction]=true;flushKeyboardMovement()}}else if(!e.repeat&&!document.getElementById('controlEditor')){let slot=getControls().keys.indexOf(e.key.toLowerCase());if(slot>=0)act(slot,'keyboard')}});addEventListener('keyup',e=>{if(versus&&e.key.startsWith('Arrow'))p2keys[map[e.key]]=false;else if(map[e.key]&&keys[map[e.key]]){keys[map[e.key]]=false;flushLiveDirection(activeMovementSource());flushKeyboardMovement()}});addEventListener('blur',()=>{
   keys={};
   p2keys={};
+  clearGodotBattleMovement();
   resetJoystick();
   flushLiveDirection(activeMovementSource());
   flushKeyboardMovement();
@@ -2364,6 +2365,7 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)return;
   keys={};
   p2keys={};
+  clearGodotBattleMovement();
   resetJoystick();
   flushLiveDirection(activeMovementSource());
   flushKeyboardMovement();
@@ -2536,7 +2538,7 @@ async function enableWorldPresence(worldId){
 }
 const liveSnapshotInterval=50;
 const movementReplyLimit=220;
-const directionHeartbeat=105;
+const directionHeartbeat=80;
 function planPoll(session,nextDelay){
   clearTimeout(network.timer);
   if(!network.enabled||session!==network.session)return;
@@ -3047,7 +3049,7 @@ function smoothNetworkPositions(dt){
     if(moving)network.lastVisualDirection={x:direction.x/strength,y:direction.y/strength,at:now};
     const recent=local&&network.lastVisualDirection;
     const serverMoving=Math.hypot(player.input.x,player.input.y)>.05;
-    const waitingForRelease=!!recent&&!moving&&(serverMoving||now-recent.at<350);
+    const waitingForRelease=!!recent&&!moving&&(serverMoving||now-recent.at<120);
     const intent=recent&&(moving||waitingForRelease)?recent:null;
     const ux=intent?.x??0,uy=intent?.y??0;
     // Limit local prediction only when its path would actually meet the opponent.
@@ -3059,11 +3061,12 @@ function smoothNetworkPositions(dt){
     const serverAgrees=moving&&serverAlignment>=.95*strength;
     // Continue an acknowledged hold through a short gap in server position updates.
     const serverFollowsDirection=moving&&serverAlignment>0;
-    const predictionDistance=serverFollowsDirection?63+Math.min(elapsed,1.9)*245:63;
-    const predictionRoom=Math.max(0,(gap-57)/2);
-    const serverLead=standing&&!ownFighter?Math.min(elapsed*245,38,predictionRoom):0;
-    const targetX=Math.max(55,Math.min(845,player.targetX+player.input.x*serverLead));
-    const targetY=Math.max(55,Math.min(445,player.targetY+player.input.y*serverLead));
+    // Keep local prediction to a short latency buffer. Large prediction windows
+    // create rubber-banding when snapshots stall, while extrapolating opponents
+    // makes them visibly coast beyond the server's confirmed position.
+    const predictionDistance=serverFollowsDirection?30+Math.min(elapsed,.15)*245:30;
+    const targetX=player.targetX;
+    const targetY=player.targetY;
     const leash=moving?Math.min(predictionDistance,moveLimit):local?8:0;
     let errorX=player.x-targetX,errorY=player.y-targetY;
     let step=0;
@@ -3092,7 +3095,7 @@ function smoothNetworkPositions(dt){
       dy-=along*uy;
     }
     if(local&&!moving&&network.touchReleasedAt!=null&&
-      (now-network.touchReleasedAt<350||Math.hypot(errorX,errorY)<=18)){
+      (now-network.touchReleasedAt<120||Math.hypot(errorX,errorY)<=18)){
       dx=0;
       dy=0;
     }
@@ -4908,6 +4911,10 @@ window.jjThreeReady=(async()=>{
 let godotFrame=null,godotLoadTimer=null,godotReady=false;
 const godotMovementKeys=new Set();
 const godotMovementKeyNames=new Set(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright']);
+function clearGodotBattleMovement(){
+  godotMovementKeys.clear();
+  try{godotFrame?.contentWindow?.JJL?.clearMovementKeys();}catch{}
+}
 function relayGodotMovementKey(event,pressed){
   const key=String(event.key||'').toLowerCase();
   if(!godotMovementKeyNames.has(key))return;
