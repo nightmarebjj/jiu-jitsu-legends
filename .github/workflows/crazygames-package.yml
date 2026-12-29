@@ -1,0 +1,67 @@
+name: Build CrazyGames Upload ZIP
+
+on:
+  push:
+    branches:
+      - crazygames-package
+    paths:
+      - .github/workflows/crazygames-package.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out published game without modifying it
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Assemble CrazyGames web build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp -a public/index.html dist/index.html
+          cp -a public/battle dist/battle
+          mkdir -p dist/godot
+          # Keep any current top-level Godot loader/assets, if present.
+          find public/godot -maxdepth 1 -type f -exec cp -a {} dist/godot/ \;
+          BUILD_ID="5df57b6f9ffbce7c77bc159f22cd874f25517a63"
+          mkdir -p "dist/godot/builds/$BUILD_ID"
+          cp -a "public/godot/builds/$BUILD_ID/." "dist/godot/builds/$BUILD_ID/"
+          cat > dist/READ-ME-BEFORE-SUBMITTING.txt <<'EOF'
+          JJ Legends - CrazyGames package
+
+          This package contains the published public game files, with the currently
+          referenced Godot build only. The game source files and gameplay have not
+          been edited for this package.
+
+          IMPORTANT: the published game currently sends online API requests and
+          WebSocket connections to relative same-origin paths (/api/online and
+          /api/match-socket). When hosted on CrazyGames, those paths resolve to
+          CrazyGames rather than the existing JJ Legends Render server. Therefore
+          online accounts/multiplayer may not work from this standalone package
+          until a separate, non-gameplay hosting/proxy configuration is approved.
+          The package intentionally does not rewrite the game code.
+
+          Keep index.html at the ZIP root when uploading to CrazyGames.
+          EOF
+          cd dist
+          zip -qr ../JJ-Legends-CrazyGames.zip .
+          cd ..
+          echo "ZIP size:"
+          du -h JJ-Legends-CrazyGames.zip
+          echo "Files:"
+          find dist -type f | sort
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JJ-Legends-CrazyGames
+          path: JJ-Legends-CrazyGames.zip
+          if-no-files-found: error
+          retention-days: 7
