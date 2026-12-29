@@ -449,7 +449,7 @@ function balanceBot(b,rank,recent,playerTaps){
   const base=.12+.29*(1-Math.exp(-(b.rank-1)/13))+intensity+longRamp;
   const adjustment=campaignAdjustment(recent,b.rank);
   const paceSamples=recentTapSamples(playerTaps);
-  const playerCpm=paceSamples.length>=3?averageTapPace(paceSamples):0;
+  const playerCpm=paceSamples.length>=1?averageTapPace(paceSamples):0;
   b.skill=clamp(base+adjustment+(boss?.06:0),.09,.84);
   b.style=styles[styleIndex];
   b.campaign={
@@ -535,17 +535,23 @@ function botTapTiming(bot,skill,defense,quality,duration,defending){
   const finalTapTime=duration-.015;
   const maximumTaps=1+Math.floor((finalTapTime-minimumDelay)*calibratedBotTapLimit);
   const startingTaps=Math.max(1,Math.floor((duration-reaction-.015)*normalRate));
+  // Compare expected contest scores, not raw taps: the player and bot can
+  // receive different attack/defense efficiency multipliers from position.
+  const playerEfficiency=defending?.7+.65*quality:1.3-.55*quality;
+  const botEfficiency=defending?1.3-.55*quality:.7+.65*quality;
+  const scoreCorrection=playerEfficiency/Math.max(.2,botEfficiency);
   let target;
   if(boss){
-    target=Math.max(Math.floor(expected)+1,Math.ceil(expected*(1.16+.05*skill)));
+    target=Math.max(Math.floor(expected*scoreCorrection)+1,
+      Math.ceil(expected*scoreCorrection*(1.18+.05*skill)));
   }else{
-    const difficulty=bot.rank<6?-.025:bot.rank<10?0:.025+.035*skill;
-    const setupShift=(defending?.72-quality:quality-.72)*.34;
-    // Keep a meaningful edge over the player's measured pace while allowing
-    // technique quality and defensive setup to influence the contest.
-    const margin=clamp(.12+difficulty+bot.campaign.adjustment*.45+setupShift+.05*skill,.08,.24);
-    target=Math.round(expected*(1+margin));
-    target=Math.max(target,Math.floor(expected)+1);
+    const difficulty=bot.rank<6?-.005:bot.rank<10?.025:.055+.035*skill;
+    const setupShift=(defending?.72-quality:quality-.72)*.18;
+    // Give the bot a reliable score edge after position-based efficiency,
+    // while retaining rank, setup quality, and campaign-form adjustments.
+    const margin=clamp(.16+difficulty+bot.campaign.adjustment*.35+setupShift+.04*skill,.12,.30);
+    target=Math.ceil(expected*scoreCorrection*(1+margin));
+    target=Math.max(target,Math.floor(expected*scoreCorrection)+1);
   }
   const limit=Math.min(maximumTaps,Math.max(startingTaps,target));
   const firstDelay=clamp(duration/(limit+1),minimumDelay,.24);
