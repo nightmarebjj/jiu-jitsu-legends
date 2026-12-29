@@ -37,20 +37,27 @@ function fixture(names,options={}){
   return {members,send,poll,step,open,ready,controls};
 }
 
-test('online movement expires quickly when a release packet is missed',()=>{
+test('online movement tolerates normal HTTP heartbeat gaps and expires each fighter independently',()=>{
   const f=fixture(['A','B']);
   const [a,b]=f.members;
   f.open('quick');f.ready(a);f.ready(b);
   f.step(3.1);
   const match=f.poll(a).room.liveMatch;
   f.controls(a,match.id,[{kind:'direction',source:'keyboard',x:1,y:0}]);
-  f.step(.1,false);
-  const moving=f.poll(a).room.liveMatch.state.players.find(player=>player.id===a.id);
-  assert.equal(moving.input.x,1);
-  f.step(.125,false);
-  const stopped=f.poll(a).room.liveMatch.state.players.find(player=>player.id===a.id);
-  assert.equal(stopped.input.x,0);
-  assert.equal(stopped.input.y,0);
+  f.controls(b,match.id,[{kind:'direction',source:'touch',x:0,y:1}]);
+  f.step(.3,false); // The HTTP fallback may legitimately heartbeat every ~220 ms.
+  let view=f.poll(a).room.liveMatch.state.players;
+  assert.equal(view.find(player=>player.id===a.id).input.x,1);
+  assert.equal(view.find(player=>player.id===b.id).input.y,1);
+  f.controls(a,match.id,[{kind:'direction',source:'keyboard',x:0,y:0}]);
+  f.step(.025,false);
+  view=f.poll(a).room.liveMatch.state.players;
+  assert.equal(view.find(player=>player.id===a.id).input.x,0);
+  assert.equal(view.find(player=>player.id===b.id).input.y,1);
+  f.step(.475,false);
+  view=f.poll(a).room.liveMatch.state.players;
+  assert.equal(view.find(player=>player.id===b.id).input.x,0);
+  assert.equal(view.find(player=>player.id===b.id).input.y,0);
 });
 
 test('completed Quick Matches update persistent player ratings and show the global leaderboard',()=>{
