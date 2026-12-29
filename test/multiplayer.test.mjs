@@ -60,6 +60,26 @@ test('online movement tolerates normal HTTP heartbeat gaps and expires each figh
   assert.equal(view.find(player=>player.id===b.id).input.y,0);
 });
 
+test('an older movement packet cannot overwrite a newer stop command',()=>{
+  const f=fixture(['A','B']);
+  const [a,b]=f.members;
+  f.open('quick');f.ready(a);f.ready(b);
+  f.step(3.1);
+  const matchId=f.poll(a).room.liveMatch.id;
+  const sendDirection=(sequence,x,y)=>f.send(a,'input',{
+    matchId,connection:'movement-device-01',directionSequence:sequence,
+    entries:[{kind:'direction',source:'keyboard',x,y}]
+  });
+  sendDirection(10,1,0);
+  sendDirection(11,0,0);
+  sendDirection(10,1,0); // Delayed packet from before release.
+  const player=f.poll(a).room.liveMatch.state.players.find(p=>p.id===a.id);
+  assert.deepEqual(player.input,{x:0,y:0});
+  sendDirection(12,0,1);
+  const reversed=f.poll(a).room.liveMatch.state.players.find(p=>p.id===a.id);
+  assert.deepEqual(reversed.input,{x:0,y:1});
+});
+
 test('completed Quick Matches update persistent player ratings and show the global leaderboard',()=>{
   const saved=[];
   const f=fixture(['A','B'],{store:data=>saved.push(data)});
