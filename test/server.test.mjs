@@ -125,12 +125,37 @@ test('Render binds to PORT and preserves a corrupt save before accepting new pla
   assert.equal(landed.contestHistory[0].attackWon,true);
   assert.equal(landed.contestHistory[0].attackTaps,3);
   assert.equal(landed.position,'half guard');
+
+  // Exercise the exact double-leg -> bottom escape -> standing recovery path
+  // over two authenticated live WebSockets, then prove both clients can move.
+  command(computer,'computer-escape',[{kind:'move',source:'keyboard',slot:5}]);
+  const escapeContest=await until(state=>state.contest?.move==='Escape');
+  assert.equal(escapeContest.contest.defender,first.id);
+  command(computer,'computer-escape-tap',[{kind:'tap',source:'keyboard',contestStart:escapeContest.contest.start}]);
+  const escaped=await until(state=>!state.contest&&state.contestHistory.at(-1)?.move==='Escape');
+  assert.equal(escaped.position,'standing');
+  assert.equal(escaped.top,null);
+  assert(escaped.players.every(player=>player.ground===0),'both fighters should be released from ground control');
+
+  const beforeEscapeMovement=escaped.players.map(player=>({id:player.id,x:player.x}));
+  direction(phone,toward);
+  direction(computer,-toward);
+  const bothMoved=await until(state=>beforeEscapeMovement.every(before=>{
+    const after=state.players.find(player=>player.id===before.id);
+    return Math.abs(after.x-before.x)>2;
+  }));
+  assert(bothMoved.players.every(player=>Math.abs(player.input.x)>0),
+    'both players should receive movement after the escape');
+  direction(phone,0);
+  direction(computer,0);
+  await until(state=>state.players.every(player=>player.input.x===0));
+
   const closed=once(phone.socket,'close',timeout);
   phone.socket.close();
   await closed;
   const reconnected=await connect(first,'touch');
   const resumed=await reconnected.next();
   assert.equal(reconnected.matchId,phone.matchId);
-  assert.equal(resumed.liveMatch.state.position,'half guard');
+  assert.equal(resumed.liveMatch.state.position,'standing');
   assert.equal(resumed.liveMatch.state.players.find(player=>player.id===first.id).points,2);
 });
