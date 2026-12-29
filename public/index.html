@@ -3049,7 +3049,7 @@ function smoothNetworkPositions(dt){
     if(moving)network.lastVisualDirection={x:direction.x/strength,y:direction.y/strength,at:now};
     const recent=local&&network.lastVisualDirection;
     const serverMoving=Math.hypot(player.input.x,player.input.y)>.05;
-    const waitingForRelease=!!recent&&!moving&&(serverMoving||now-recent.at<120);
+    const waitingForRelease=!!recent&&!moving&&(serverMoving||now-recent.at<350);
     const intent=recent&&(moving||waitingForRelease)?recent:null;
     const ux=intent?.x??0,uy=intent?.y??0;
     // Limit local prediction only when its path would actually meet the opponent.
