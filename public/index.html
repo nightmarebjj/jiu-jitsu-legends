@@ -4976,6 +4976,7 @@ window.JJLApp={
   isOnline(){return Boolean(online);},
   isSpectating(){return Boolean(online?.spectating);},
   getLocalPlayer(){return me();},
+  getJoystickInput(){return {x:joy.x,y:joy.y};},
   getMovementInput(){return input();},
   controlSlot(key){return getControls().keys.indexOf(String(key||'').toLowerCase());},
   actMove(slot,source){
