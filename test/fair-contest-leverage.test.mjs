@@ -74,7 +74,7 @@ test('a tied score is decided by the higher match-wide clicks per minute in ever
 test('equal CPM preserves tournament overtime while unconfigured quick matches remain draws',()=>{
   const first=R.fighter('first','First',400,250,5);
   const second=R.fighter('second','Second',450,250,5);
-  const tiedContest=[{attacker:'first',attackTaps:10,defenseTaps:10,duration:3.5}];
+  const tiedContest=[{attacker:'first',attackTaps:10,defenseTaps:10,duration:3.5,quality:1,attackScore:10,defenseScore:10}];
   const state=R.create(first,second,{mode:'tournament',duration:60,drawWinner:'second'});
   state.phase='fight';
   state.time=63;
