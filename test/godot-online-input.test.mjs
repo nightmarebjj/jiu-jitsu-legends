@@ -24,10 +24,7 @@ test('the 3D battle host keeps bridged keyboard directions through every match f
     getMatch: () => match,
     getLocalPlayer: () => match.players[0],
     getJoystickInput: () => ({ x: joystick.x, y: joystick.y }),
-    setGodotDirection: (x, y, source) => {
-      joystick.x = x; joystick.y = y;
-      published.push({ x, y, source });
-    },
+    setGodotDirection: (x, y, source) => published.push({ x, y, source }),
     advanceMatch: (dt, x, y, source) => {
       advances.push({ dt, x, y, source });
       return match;
