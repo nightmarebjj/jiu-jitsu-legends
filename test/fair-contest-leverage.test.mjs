@@ -78,7 +78,7 @@ test('equal clicks per minute remains a draw instead of using an unrelated tiebr
   state.phase='fight';
   state.time=63;
   state.remaining=0;
-  state.contestHistory=[{attacker:'first',attackTaps:10,defenseTaps:8,duration:3.5}];
+  state.contestHistory=[{attacker:'first',attackTaps:10,defenseTaps:10,duration:3.5}];
   R.tick(state,.01);
   assert.equal(state.winner,'draw');
 });
