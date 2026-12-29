@@ -654,7 +654,7 @@ test('keyboard keyup and focus loss immediately flush the combined stop directio
   assert.match(html,/resetJoystick\(\);\s*flushLiveDirection\(activeMovementSource\(\)\);\s*flushKeyboardMovement\(\)/);
   const sent=[];
   const context={
-    keys:{l:false,r:false,u:false,d:false},joystickPointer:null,joystickSource:null,godotTouchDirection:{x:0,y:0},
+    keys:{l:false,r:false,u:false,d:false},joystickPointer:null,joystickSource:null,godotTouchDirection:{x:0,y:0},godotTouchDirection:{x:0,y:0},
     onlineControlSource:()=>'keyboard',network:{enabled:true,matchSocket:{ready:true,lastMessageAt:100},matchStream:null},
     playing:true,online:{spectating:false},ending:false,performance:{now:()=>110},
     input:()=>({x:0,y:0}),updateLiveMovement:(channel,fresh,streaming,direction,source,now)=>{
