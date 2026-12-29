@@ -126,12 +126,14 @@
       if (running) {
         if (app) {
           const keyboard = keyboardDirection();
-          const controls = app.getJoystickInput?.() ?? { x, y };
+          // The arena HUD owns the only touch stick during embedded 3D matches.
+          // Use its per-frame vector; the old parent-page stick is intentionally hidden.
+          const touch = { x: Number(x) || 0, y: Number(y) || 0 };
           const keyboardActive = movementKeys.size > 0;
-          const stickActive = Math.hypot(controls.x, controls.y) > 0.05;
+          const stickActive = Math.hypot(touch.x, touch.y) > 0.05;
           const source = keyboardActive ? "keyboard" : stickActive ? "touch" : "";
-          const directionX = keyboardActive ? keyboard.x : controls.x;
-          const directionY = keyboardActive ? keyboard.y : controls.y;
+          const directionX = keyboardActive ? keyboard.x : touch.x;
+          const directionY = keyboardActive ? keyboard.y : touch.y;
           if (app.isOnline?.()) {
             app.setGodotDirection?.(directionX, directionY, source);
             match = app.getMatch();
