@@ -3061,9 +3061,7 @@ function smoothNetworkPositions(dt){
     const serverFollowsDirection=moving&&serverAlignment>0;
     const predictionDistance=serverFollowsDirection?63+Math.min(elapsed,1.9)*245:63;
     const predictionRoom=Math.max(0,(gap-57)/2);
-    // Remote fighters render only positions confirmed by the server. Extrapolating their
-    // last direction after a delayed snapshot makes them appear to keep running after release.
-    const serverLead=0;
+    const serverLead=standing&&!ownFighter?Math.min(elapsed*245,38,predictionRoom):0;
     const targetX=Math.max(55,Math.min(845,player.targetX+player.input.x*serverLead));
     const targetY=Math.max(55,Math.min(445,player.targetY+player.input.y*serverLead));
     const leash=moving?Math.min(predictionDistance,moveLimit):local?8:0;
