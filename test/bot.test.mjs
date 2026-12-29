@@ -49,3 +49,14 @@ test('calibrated bots target a clear but capped edge over player click pace',()=
   assert.ok(timing.limit>=5,'bot should target more taps than the four expected at 120 CPM');
   assert.ok(timing.interval>=1/12.5,'bot tap cadence must stay under the configured safety cap');
 });
+
+test('bot adjusts for positional score efficiency when defending',()=>{
+  const bot={rank:20,campaign:{playerCpm:180,boss:false,adjustment:0}};
+  const timing=R.botTapTiming(bot,.7,0,.8,2,true);
+  assert.ok(timing.limit>=10,'defending bot should compensate for the player attack-efficiency advantage');
+});
+test('bot uses a valid recorded pace even with fewer than three samples',()=>{
+  const bot=R.fighter('bot','Rival',470,250,12,true);
+  R.balanceBot(bot,12,[],[{taps:8,seconds:2}]);
+  assert.equal(bot.campaign.playerCpm,240,'one valid contest sample should calibrate the bot instead of leaving it at baseline');
+});
