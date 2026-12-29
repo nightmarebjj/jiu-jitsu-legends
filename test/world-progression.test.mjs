@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 test('gym challenges are temporarily disabled while the spawn gym remains available',()=>{
   const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
-  assert.match(html,/id="exploreGym"[^>]*>Explore the Gym/);
+  assert.match(html,/id="exploreGym"[^>]*>JJ WORLD/);
   assert.match(html,/function gymWalk\(startAt=null\)/);
   assert.match(html,/function drawNeighborhoodDojo\(x,z\)/);
   assert.match(html,/drawNeighborhoodDojo\(0,66\)/);
