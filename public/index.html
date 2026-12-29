@@ -4904,7 +4904,18 @@ window.jjThreeReady=(async()=>{
 </script><style id="godotBattleIntegration">
 #match.godot-battle-active{position:fixed!important;inset:0!important;z-index:1000!important;display:block!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;overflow:hidden!important;background:#07090f!important}
 #match.godot-battle-active>*:not(#godotBattleFrame):not(#godotLeave){display:none!important}
-#godotBattleFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#07090f;touch-action:none}
+#match.godot-battle-active.godot-online-fight>*:not(#godotBattleFrame):not(#godotLeave):not(#combatSlots):not(#quick):not(#joy):not(#hud):not(#tapContest):not(#onlineMatchStatus){display:none!important}
+#godotBattleFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#07090f;touch-action:none;z-index:1}
+#match.godot-battle-active.godot-online-fight #combatSlots,
+#match.godot-battle-active.godot-online-fight #quick,
+#match.godot-battle-active.godot-online-fight #joy,
+#match.godot-battle-active.godot-online-fight #hud,
+#match.godot-battle-active.godot-online-fight #tapContest,
+#match.godot-battle-active.godot-online-fight #onlineMatchStatus{z-index:1002!important;pointer-events:auto!important}
+#match.godot-battle-active.godot-online-fight #combatSlots{display:grid!important;visibility:visible!important}
+#match.godot-battle-active.godot-online-fight #quick{display:grid!important}
+#match.godot-battle-active.godot-online-fight #joy{display:block!important}
+#match.godot-battle-active.godot-online-fight #hud{display:flex!important}
 #godotLeave{position:absolute;z-index:1001;top:max(8px,env(safe-area-inset-top));left:8px;min-height:38px;padding:6px 12px;background:#13243ddd;border-color:#8ab8f0;font-size:12px;opacity:.88}
 </style>
 <script>
@@ -4931,13 +4942,14 @@ function stopGodotBattle(){
   godotMovementKeys.clear();
   document.getElementById('godotLeave')?.remove();
   if(godotFrame){godotFrame.remove();godotFrame=null;}
-  document.getElementById('match')?.classList.remove('godot-battle-active');
+  document.getElementById('match')?.classList.remove('godot-battle-active','godot-online-fight');
 }
 function startGodotBattle(){
   stopGodotBattle();
   playing=Boolean(online);
   const matchScreen=document.getElementById('match');
   matchScreen.classList.add('godot-battle-active');
+  matchScreen.classList.toggle('godot-online-fight',Boolean(online));
   godotFrame=document.createElement('iframe');
   godotFrame.id='godotBattleFrame';
   godotFrame.title='Jiu-Jitsu Legends 3D match';
@@ -4964,6 +4976,7 @@ window.JJLApp={
   isOnline(){return Boolean(online);},
   isSpectating(){return Boolean(online?.spectating);},
   getLocalPlayer(){return me();},
+  getMovementInput(){return input();},
   controlSlot(key){return getControls().keys.indexOf(String(key||'').toLowerCase());},
   actMove(slot,source){
     if(online){onlineAction('move',{slot,source:source||onlineControlSource()});return;}
@@ -4979,13 +4992,12 @@ window.JJLApp={
     if(!online||online.spectating)return;
     joy={x:Number(x)||0,y:Number(y)||0};
     if(source==='keyboard'||source==='touch')joystickSource=source;
-    if(!paused&&!ending)flushKeyboardMovement();
+    if(!paused&&!ending)flushLiveDirection(source||activeMovementSource());
   },
   advanceMatch(dt,x,y,source){
     if(online){
       joy=online.spectating?{x:0,y:0}:{x:Number(x)||0,y:Number(y)||0};
       if(!online.spectating&&(source==='keyboard'||source==='touch'))joystickSource=source;
-      if(!online.spectating&&!paused&&!ending)flushKeyboardMovement();
       return state;
     }
     if(!state||ending||state.winner)return state;
