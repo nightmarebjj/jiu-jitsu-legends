@@ -181,6 +181,18 @@ const server=createServer(async(req,res)=>{
       res.end(req.method==='HEAD'?'':engineFile);
       return;
     }
+    if((req.method==='GET'||req.method==='HEAD')&&url.pathname==='/sitemap.xml'){
+      const sitemap=readFileSync(resolve(directory,'public','sitemap.xml'));
+      res.writeHead(200,{'content-type':'application/xml; charset=utf-8','cache-control':'public, max-age=3600','x-content-type-options':'nosniff'});
+      res.end(req.method==='HEAD'?'':sitemap);
+      return;
+    }
+    if((req.method==='GET'||req.method==='HEAD')&&url.pathname==='/robots.txt'){
+      const robots='User-agent: *\\nAllow: /\\nSitemap: https://jiu-jitsu-legends.onrender.com/sitemap.xml\\n';
+      res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=3600','x-content-type-options':'nosniff'});
+      res.end(req.method==='HEAD'?'':robots);
+      return;
+    }
     if((req.method==='GET'||req.method==='HEAD')&&['/','/index.html','/Jiu-Jitsu-Legends.html'].includes(url.pathname)){
       res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-cache','x-content-type-options':'nosniff','x-frame-options':'DENY','referrer-policy':'strict-origin-when-cross-origin'});
       res.end(req.method==='HEAD'?'':page);
