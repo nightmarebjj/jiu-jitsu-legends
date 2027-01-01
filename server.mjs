@@ -188,7 +188,7 @@ const server=createServer(async(req,res)=>{
       return;
     }
     if((req.method==='GET'||req.method==='HEAD')&&url.pathname==='/robots.txt'){
-      const robots='User-agent: *\\nAllow: /\\nSitemap: https://jiu-jitsu-legends.onrender.com/sitemap.xml\\n';
+      const robots='User-agent: *\nAllow: /\nSitemap: https://jiu-jitsu-legends.onrender.com/sitemap.xml\n';
       res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=3600','x-content-type-options':'nosniff'});
       res.end(req.method==='HEAD'?'':robots);
       return;
