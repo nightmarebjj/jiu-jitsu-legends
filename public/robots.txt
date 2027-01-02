@@ -1,5 +1,7 @@
+User-agent: Googlebot
+Allow: /
+
 User-agent: *
 Allow: /
-Allow: /sitemap.xml
 
 Sitemap: https://jiu-jitsu-legends.onrender.com/sitemap.xml
