@@ -26,3 +26,54 @@ jobs:
         run: npm audit --omit=dev
       - name: Run multiplayer and game tests
         run: npm test
+      - name: Verify live Google crawling endpoints
+        env:
+          SITE_URL: https://jiu-jitsu-legends.onrender.com
+        run: |
+          node --input-type=module <<'NODE'
+          const base = process.env.SITE_URL;
+          const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+          async function get(path) {
+            let lastError;
+            for (let attempt = 1; attempt <= 12; attempt++) {
+              try {
+                const response = await fetch(new URL(path, base), {
+                  headers: { 'user-agent': 'Googlebot' },
+                  redirect: 'manual',
+                  signal: AbortSignal.timeout(15000)
+                });
+                if (response.status === 200) return response;
+                lastError = new Error(path + ' returned HTTP ' + response.status);
+              } catch (error) {
+                lastError = error;
+              }
+              if (attempt < 12) await wait(5000);
+            }
+            throw lastError;
+          }
+          const robotsResponse = await get('/robots.txt');
+          const robots = await robotsResponse.text();
+          if (!robots.includes('User-agent: Googlebot') || !/User-agent: Googlebot\s+Allow:\s*\//i.test(robots))
+            throw new Error('robots.txt does not explicitly allow Googlebot: ' + robots);
+          if (/Disallow:\s*\//i.test(robots))
+            throw new Error('robots.txt contains a site-wide disallow rule: ' + robots);
+          if (!robots.includes(base + '/sitemap.xml'))
+            throw new Error('robots.txt does not advertise the production sitemap.');
+          console.log('PASS /robots.txt: HTTP 200; Googlebot allowed; sitemap declared.');
+          const sitemapResponse = await get('/sitemap.xml');
+          const sitemap = await sitemapResponse.text();
+          if (!/application\/xml|text\/xml/i.test(sitemapResponse.headers.get('content-type') || ''))
+            throw new Error('/sitemap.xml has an unexpected content type: ' + sitemapResponse.headers.get('content-type'));
+          if (!sitemap.includes('<loc>' + base + '/</loc>'))
+            throw new Error('/sitemap.xml does not contain the canonical homepage URL: ' + sitemap);
+          console.log('PASS /sitemap.xml: HTTP 200; XML content type; homepage URL present.');
+          const homeResponse = await get('/');
+          const home = await homeResponse.text();
+          if (!home.includes('<link rel="canonical" href="' + base + '/">'))
+            throw new Error('Homepage canonical URL is missing or incorrect.');
+          if (/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(home))
+            throw new Error('Homepage contains a noindex robots meta tag.');
+          if (!home.includes('name="google-site-verification"'))
+            throw new Error('Google Search Console verification meta tag is missing.');
+          console.log('PASS /: HTTP 200; canonical homepage; no noindex; verification tag present.');
+          NODE
